@@ -1,13 +1,32 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist/site");
+const { version } = JSON.parse(readFileSync(join(root, "extension/manifest.json"), "utf8"));
+const filename = `annotation-all-chrome-v${version}.zip`;
+const releaseUrl = `https://github.com/aigotowork/annotation-all/releases/download/v${version}/${filename}`;
+const checksum = "81446bd98acfca1778ebb763860bbc6f05515cf70f85d0edc1331a48f403c01b";
+
+async function releasePackage() {
+  if (process.env.ANNOTATION_ZIP) return readFileSync(process.env.ANNOTATION_ZIP);
+  const response = await fetch(releaseUrl);
+  if (!response.ok) throw new Error(`Cannot download ${filename}: ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+const archive = await releasePackage();
+if (createHash("sha256").update(archive).digest("hex") !== checksum) {
+  throw new Error(`Unexpected checksum for ${filename}`);
+}
 
 rmSync(output, { recursive: true, force: true });
 mkdirSync(join(output, "docs"), { recursive: true });
 mkdirSync(join(output, "brand"), { recursive: true });
+mkdirSync(join(output, "downloads"), { recursive: true });
+writeFileSync(join(output, "downloads", filename), archive);
 
 function copy(source, destination) {
   cpSync(join(root, source), join(output, destination), { recursive: true });
@@ -25,12 +44,14 @@ copy("brand/brand-sheet.html", "brand/index.html");
 
 // Keep repository-relative links usable when opening the source HTML directly.
 const home = readFileSync(join(root, "site/index.html"), "utf8")
+  .replaceAll(releaseUrl, `downloads/${filename}`)
   .replaceAll("../assets/video/", "assets/video/")
   .replaceAll("../docs/docs-site/index.html", "docs/index.html")
   .replaceAll("../brand/brand-sheet.html", "brand/index.html")
   .replaceAll("../brand/brand-guidelines.md", "brand/brand-guidelines.md")
   .replaceAll("../brand/design-tokens.css", "brand/design-tokens.css");
 const docs = readFileSync(join(root, "docs/docs-site/index.html"), "utf8")
+  .replaceAll(releaseUrl, `../downloads/${filename}`)
   .replaceAll("../../site/index.html", "../index.html")
   .replaceAll("../../brand/", "../brand/")
   .replaceAll('href="../QUICKSTART.md"', 'href="#quickstart"')
