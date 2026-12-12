@@ -6,6 +6,18 @@
 (function () {
   'use strict';
 
+  const promo = document.getElementById('promo');
+  const film = promo.querySelector('video');
+  document.getElementById('watch-promo').addEventListener('click', () => {
+    promo.showModal();
+    film.play().catch(() => film.focus());
+  });
+  promo.addEventListener('close', () => {
+    film.pause();
+    if (location.hash === '#promo') history.replaceState(null, '', location.pathname + location.search);
+  });
+  if (location.hash === '#promo') promo.showModal();
+
   /* ---------- 1. Theme Toggle ---------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById('theme-toggle');

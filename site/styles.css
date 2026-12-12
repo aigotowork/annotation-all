@@ -431,6 +431,21 @@ input {
   margin-top: 2rem;
 }
 
+#promo {
+  margin: auto;
+  width: min(94%, 1080px);
+  padding: 1rem;
+  border: none;
+  border-radius: 8px;
+  background: #101216;
+  color: white;
+}
+#promo::backdrop { background: rgb(0 0 0 / 80%); }
+#promo form { text-align: right; }
+#promo form button { color: white; background: transparent; }
+#promo video { display: block; width: 100%; aspect-ratio: 16/9; max-height: 70dvh; margin: .75rem 0; }
+#promo a { color: #aacbff; }
+
 .hero-facts {
   list-style: none;
   margin: 2rem 0 0;

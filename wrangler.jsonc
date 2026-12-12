@@ -1,0 +1,7 @@
+{
+  "name": "annotation-all",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./dist/site" },
+  "routes": [{ "pattern": "annotation-all.aigotowork.work", "custom_domain": true }],
+  "workers_dev": false
+}

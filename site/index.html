@@ -7,7 +7,8 @@
   <meta name="description" content="本机优先的网页批注与结构化反馈协议。将反馈定位到页面元素，保留截图、布局草稿与组件诊断，并通过本机 SQLite 与 MCP 交给已接入的 AI Agent。" />
   <meta property="og:title" content="Annotation All — 把网页反馈，交给你的 Agent。" />
   <meta property="og:description" content="Local-first web annotation for people and AI agents. Pin feedback to page elements, keep the evidence, and hand it off over MCP." />
-  <meta property="og:image" content="assets/images/og-background.jpg" />
+  <link rel="canonical" href="https://annotation-all.aigotowork.work/" />
+  <meta property="og:image" content="https://annotation-all.aigotowork.work/assets/video/poster.jpg" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="assets/logo/logo-badge.svg" />
   <link rel="stylesheet" href="assets/design-tokens.css" />
@@ -141,14 +142,7 @@
                 <path d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </a>
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/aigotowork/annotation-all"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>查看 GitHub 仓库</span>
-            </a>
+            <button class="btn btn-secondary" id="watch-promo" aria-haspopup="dialog" type="button">观看 30 秒介绍</button>
           </div>
 
           <ul class="hero-facts stagger-4" aria-label="核心架构特性">
@@ -194,6 +188,13 @@
         </div>
       </div>
     </section>
+
+    <dialog id="promo" aria-label="Annotation All 产品介绍">
+      <form method="dialog"><button class="btn btn-secondary" autofocus>关闭</button></form>
+      <video controls playsinline preload="none" aria-label="Annotation All 介绍，背景音乐与界面音效，无旁白"
+        src="../assets/video/annotation-all-promo.mp4" poster="../assets/video/poster.jpg"></video>
+      <a href="../assets/video/annotation-all-promo.mp4" download>下载视频 · MP4</a>
+    </dialog>
 
     <!-- ==================== Interactive Spatial Sandbox ==================== -->
     <section id="sandbox" class="section sandbox-section" aria-labelledby="sandbox-title">

@@ -10,7 +10,7 @@
   </p>
   <p>本机优先的网页与截图批注工具：将页面目标、评论、布局和组件证据组织成资源图，交给人或已连接的 AI Agent。</p>
   <p><a href="https://github.com/aigotowork/annotation-all">GitHub</a> · <a href="docs/QUICKSTART.md">快速开始</a> · <a href="docs/MCP-AGENT-GUIDE.md">MCP 接入</a> · <a href="README.en.md">English</a></p>
-  <img src="assets/images/hero-key-visual.jpg" width="960" alt="Annotation All 品牌主视觉：页面反馈的空间定位" />
+  <a href="https://annotation-all.aigotowork.work/#promo"><img src="assets/video/poster.jpg" width="960" alt="观看 30 秒 Annotation All 产品介绍" /></a>
 </div>
 
 ## 从「哪个按钮？」到带证据的反馈

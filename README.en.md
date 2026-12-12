@@ -10,7 +10,7 @@
   </p>
   <p>A local-first Chrome extension for annotating pages and screenshots, organizing evidence in an addressable resource graph, and handing confirmed feedback to people or connected AI agents.</p>
   <p><a href="https://github.com/aigotowork/annotation-all">GitHub</a> · <a href="docs/QUICKSTART.md">Quick start</a> · <a href="docs/MCP-AGENT-GUIDE.md">MCP guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
-  <img src="assets/images/hero-key-visual.jpg" width="960" alt="Annotation All spatial feedback brand visual" />
+  <a href="https://annotation-all.aigotowork.work/#promo"><img src="assets/video/poster.jpg" width="960" alt="Watch the 30-second Annotation All introduction" /></a>
 </div>
 
 ## Keep the target and the evidence together

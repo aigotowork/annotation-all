@@ -1,5 +1,9 @@
 # Annotation All
 
+[官网](https://annotation-all.aigotowork.work/) · [观看 30 秒介绍](https://annotation-all.aigotowork.work/#promo)
+
+[![观看 Annotation All 产品介绍](assets/video/poster.jpg)](https://annotation-all.aigotowork.work/#promo)
+
 [中文概览](README.zh-CN.md) · [English](README.en.md) · [快速开始](docs/QUICKSTART.md) · [官网部署](docs/site-deployment.md)
 
 **在网页上指出哪里要改，把截图、评论和组件位置一起交给开发者或 AI 编程助手。**
