@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96" fill="none" role="img" aria-label="Annotation All Wordmark (Dark Ground)">
+  <defs>
+    <linearGradient id="aa-wm-dark-node" x1="92" y1="14" x2="112" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3c82f7"/>
+    </linearGradient>
+  </defs>
+  <!-- Locked Mark (64x64 at x=16, y=16) -->
+  <g transform="translate(16 16) scale(0.5)">
+    <path
+      d="M 74 18 H 38 C 26.954 18 18 26.954 18 38 V 90 C 18 101.046 26.954 110 38 110 H 90 C 101.046 110 110 101.046 110 90 V 54"
+      stroke="#f5f6f8"
+      stroke-opacity="0.88"
+      stroke-width="10"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="102" cy="26" r="12" fill="url(#aa-wm-dark-node)"/>
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M 57 38 H 67 L 88 90 H 77.5 L 73.1 79 H 50.9 L 46.5 90 H 36 L 57 38 Z M 62 50.5 L 54.1 70 H 69.9 L 62 50.5 Z"
+      fill="#f5f6f8"
+    />
+  </g>
+  <!-- Locked Wordmark -->
+  <text
+    x="98"
+    y="61"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="38"
+    font-weight="600"
+    letter-spacing="-0.03em"
+    fill="#f5f6f8"
+  >Annotation <tspan fill="#3c82f7">All</tspan></text>
+</svg>

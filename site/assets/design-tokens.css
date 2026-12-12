@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Annotation All — Brand & Marketing Design Tokens
+   Aesthetic: Precision Spatial Studio
+   Aligned with product native UI tokens (ui/design-system/tokens.scss)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* ---- Surface (Obsidian Dark) ---- */
+  --aa-surface-canvas: #0f1013;           /* Marketing / Hero deep obsidian canvas */
+  --aa-surface-subtle: #16171a;           /* Product --ba-surface-subtle */
+  --aa-surface-base: #1e1f22;             /* Product --ba-surface */
+  --aa-surface-elevated: #282a2e;         /* Product --ba-surface-elevated */
+  --aa-surface-glass: rgba(30, 31, 34, 0.78);
+  --aa-surface-input: rgba(255, 255, 255, 0.06);
+  --aa-surface-hover: rgba(255, 255, 255, 0.10);
+  --aa-surface-active: rgba(255, 255, 255, 0.16);
+  --aa-surface-scrim: rgba(0, 0, 0, 0.52);
+
+  /* ---- Ink (Crisp Ink) ---- */
+  --aa-ink-primary: #f5f6f8;              /* Product --ba-ink (14.8:1 on #1e1f22) */
+  --aa-ink-secondary: rgba(245, 246, 248, 0.78);
+  --aa-ink-muted: rgba(245, 246, 248, 0.68);   /* Product --ba-ink-muted */
+  --aa-ink-subtle: rgba(245, 246, 248, 0.48);  /* Product --ba-ink-subtle */
+  --aa-ink-on-accent: #ffffff;
+
+  /* ---- Hairline Borders ---- */
+  --aa-border-subtle: rgba(255, 255, 255, 0.08);
+  --aa-border-default: rgba(255, 255, 255, 0.12); /* Product --ba-border */
+  --aa-border-strong: rgba(255, 255, 255, 0.24);  /* Product --ba-border-strong */
+  --aa-border-focus: #3c82f7;
+
+  /* ---- Brand Accent (Electric Cobalt — Protected Action Role) ---- */
+  --aa-accent-300: #93c5fd;
+  --aa-accent-400: #60a5fa;               /* Product --ba-accent-foreground */
+  --aa-accent-500: #3c82f7;               /* Product --ba-accent (Primary Brand) */
+  --aa-accent-600: #2563eb;               /* Product --ba-action */
+  --aa-accent-700: #1d4ed8;               /* Product --ba-action-hover */
+  --aa-accent-soft: rgba(60, 130, 247, 0.16);
+  --aa-accent-glow: rgba(60, 130, 247, 0.28);
+
+  /* ---- Semantic Status & Syntax ---- */
+  --aa-success: #4ade80;                  /* Product --ba-success (Emerald) */
+  --aa-success-soft: rgba(74, 222, 128, 0.16);
+  --aa-warning: #f59e0b;                  /* Product --ba-warning (Amber) */
+  --aa-warning-soft: rgba(245, 158, 11, 0.16);
+  --aa-danger: #ff6b6b;                   /* Product --ba-danger */
+  --aa-danger-soft: rgba(255, 107, 107, 0.18);
+  --aa-info: #60a5fa;                     /* Product --ba-info */
+  --aa-info-soft: rgba(96, 165, 250, 0.16);
+  --aa-code-violet: #c792ea;              /* Product --ba-code-property */
+  --aa-code-violet-soft: rgba(199, 146, 234, 0.14);
+
+  /* ---- Spatial Annotation Grammar ---- */
+  --aa-reticle-line: #3c82f7;
+  --aa-reticle-fill: rgba(60, 130, 247, 0.10);
+  --aa-pin-bg: #2563eb;
+  --aa-pin-ink: #ffffff;
+  --aa-pin-ring: rgba(60, 130, 247, 0.35);
+  --aa-grid-line: rgba(255, 255, 255, 0.045);
+
+  /* ---- Typography ---- */
+  --aa-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+  --aa-font-display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", sans-serif;
+  --aa-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --aa-text-xs: 0.75rem;      /* 12px */
+  --aa-text-sm: 0.875rem;     /* 14px */
+  --aa-text-base: 1rem;       /* 16px */
+  --aa-text-lg: 1.125rem;     /* 18px */
+  --aa-text-xl: 1.375rem;     /* 22px */
+  --aa-text-2xl: 1.75rem;     /* 28px */
+  --aa-text-3xl: 2.25rem;     /* 36px */
+  --aa-text-4xl: 3rem;        /* 48px */
+  --aa-text-5xl: 4rem;        /* 64px */
+
+  --aa-leading-tight: 1.12;
+  --aa-leading-snug: 1.28;
+  --aa-leading-normal: 1.55;
+  --aa-leading-relaxed: 1.7;
+
+  --aa-tracking-display: -0.035em;
+  --aa-tracking-heading: -0.025em;
+  --aa-tracking-body: -0.005em;
+  --aa-tracking-mono: 0.01em;
+  --aa-tracking-eyebrow: 0.08em;
+
+  /* ---- Spacing Scale (4px / 8px spatial rhythm) ---- */
+  --aa-space-1: 4px;
+  --aa-space-2: 6px;
+  --aa-space-3: 8px;
+  --aa-space-4: 12px;
+  --aa-space-5: 16px;
+  --aa-space-6: 20px;
+  --aa-space-7: 24px;
+  --aa-space-8: 32px;
+  --aa-space-9: 48px;
+  --aa-space-10: 64px;
+  --aa-space-11: 96px;
+  --aa-space-12: 128px;
+
+  /* ---- Control Density ---- */
+  --aa-control-xs: 24px;
+  --aa-control-sm: 28px;
+  --aa-control-md: 32px;
+  --aa-control-lg: 40px;
+
+  /* ---- Radius (Nested rule: inner = max(0, outer - padding)) ---- */
+  --aa-radius-xs: 4px;
+  --aa-radius-sm: 6px;
+  --aa-radius-md: 10px;
+  --aa-radius-lg: 14px;
+  --aa-radius-xl: 20px;
+  --aa-radius-pill: 9999px;
+
+  /* ---- Elevation & Glass ---- */
+  --aa-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.20);
+  --aa-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --aa-shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.36);
+  --aa-shadow-float: 0 16px 48px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --aa-blur-glass: 14px;
+
+  /* ---- Motion ---- */
+  --aa-ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* Product --ba-ease-out */
+  --aa-ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --aa-duration-micro: 100ms;
+  --aa-duration-fast: 150ms;                          /* Product --ba-duration-fast */
+  --aa-duration-panel: 200ms;                         /* Product --ba-duration-panel */
+  --aa-duration-modal: 280ms;
+
+  /* ---- Layout & Grid ---- */
+  --aa-container-sm: 720px;
+  --aa-container-md: 960px;
+  --aa-container-lg: 1200px;
+  --aa-container-xl: 1360px;
+  --aa-grid-columns: 12;
+  --aa-grid-gutter: 24px;
+}
+
+[data-theme="light"] {
+  /* ---- Surface (Studio Paper Light) ---- */
+  --aa-surface-canvas: #f8f9fb;
+  --aa-surface-subtle: #f5f6f8;           /* Product --ba-surface-subtle */
+  --aa-surface-base: #ffffff;             /* Product --ba-surface */
+  --aa-surface-elevated: #ffffff;         /* Product --ba-surface-elevated */
+  --aa-surface-glass: rgba(255, 255, 255, 0.82);
+  --aa-surface-input: rgba(23, 24, 28, 0.04);
+  --aa-surface-hover: rgba(23, 24, 28, 0.06);
+  --aa-surface-active: rgba(23, 24, 28, 0.12);
+  --aa-surface-scrim: rgba(15, 23, 42, 0.32);
+
+  /* ---- Ink ---- */
+  --aa-ink-primary: #17181c;              /* Product --ba-ink (17.6:1 on #ffffff) */
+  --aa-ink-secondary: rgba(23, 24, 28, 0.78);
+  --aa-ink-muted: rgba(23, 24, 28, 0.66);
+  --aa-ink-subtle: rgba(23, 24, 28, 0.48);
+  --aa-ink-on-accent: #ffffff;
+
+  /* ---- Hairline Borders ---- */
+  --aa-border-subtle: rgba(23, 24, 28, 0.08);
+  --aa-border-default: rgba(23, 24, 28, 0.12);
+  --aa-border-strong: rgba(23, 24, 28, 0.24);
+  --aa-border-focus: #2563eb;
+
+  /* ---- Brand Accent ---- */
+  --aa-accent-300: #93c5fd;
+  --aa-accent-400: #3c82f7;
+  --aa-accent-500: #2563eb;               /* Product --ba-accent (Light) */
+  --aa-accent-600: #1d4ed8;               /* Product --ba-action (Light) */
+  --aa-accent-700: #1e40af;               /* Product --ba-action-hover (Light) */
+  --aa-accent-soft: rgba(37, 99, 235, 0.10);
+  --aa-accent-glow: rgba(37, 99, 235, 0.18);
+
+  /* ---- Semantic Status & Syntax ---- */
+  --aa-success: #15803d;
+  --aa-success-soft: rgba(21, 128, 61, 0.10);
+  --aa-warning: #d97706;
+  --aa-warning-soft: rgba(217, 119, 6, 0.10);
+  --aa-danger: #dc2626;
+  --aa-danger-soft: rgba(220, 38, 38, 0.10);
+  --aa-info: #2563eb;
+  --aa-info-soft: rgba(37, 99, 235, 0.10);
+  --aa-code-violet: #7c3aed;
+  --aa-code-violet-soft: rgba(124, 58, 237, 0.10);
+
+  /* ---- Spatial Annotation Grammar ---- */
+  --aa-reticle-line: #2563eb;
+  --aa-reticle-fill: rgba(37, 99, 235, 0.08);
+  --aa-pin-bg: #2563eb;
+  --aa-pin-ink: #ffffff;
+  --aa-pin-ring: rgba(37, 99, 235, 0.24);
+  --aa-grid-line: rgba(23, 24, 28, 0.05);
+
+  /* ---- Elevation ---- */
+  --aa-shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.08);
+  --aa-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.12);
+  --aa-shadow-panel: 0 8px 32px rgba(15, 23, 42, 0.16);
+  --aa-shadow-float: 0 16px 40px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(23, 24, 28, 0.08);
+}

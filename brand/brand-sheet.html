@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotation All — Brand Identity & Design System Sheet</title>
+  <link rel="stylesheet" href="./design-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--aa-surface-canvas);
+      color: var(--aa-ink-primary);
+      font-family: var(--aa-font-sans);
+      line-height: var(--aa-leading-normal);
+      -webkit-font-smoothing: antialiased;
+      padding: 40px 48px 56px;
+      background-image:
+        linear-gradient(to right, var(--aa-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--aa-grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .sheet {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--aa-border-default);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .header-wordmark { height: 44px; width: auto; display: block; }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--aa-font-mono);
+      font-size: 12px;
+      color: var(--aa-ink-muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--aa-radius-pill);
+      border: 1px solid var(--aa-border-default);
+      background: var(--aa-surface-base);
+      color: var(--aa-ink-secondary);
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    .pill-accent {
+      background: var(--aa-accent-soft);
+      border-color: rgba(60, 130, 247, 0.36);
+      color: var(--aa-accent-400);
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: var(--aa-tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--aa-ink-muted);
+      font-family: var(--aa-font-mono);
+    }
+    .section-note {
+      font-size: 12px;
+      color: var(--aa-ink-subtle);
+      font-family: var(--aa-font-mono);
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      border-radius: var(--aa-radius-lg);
+      border: 1px solid var(--aa-border-default);
+      background: var(--aa-surface-base);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-dark {
+      background: #16171a;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #f5f6f8;
+    }
+    .card-light {
+      background: #ffffff;
+      border-color: rgba(23, 24, 28, 0.14);
+      color: #17181c;
+    }
+    .card-tag {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      opacity: 0.55;
+    }
+
+    /* Logo Showcase */
+    .logo-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 24px;
+      min-height: 116px;
+      padding-top: 10px;
+    }
+    .logo-stage img { display: block; }
+    .mono-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.4fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .mini-box {
+      border-radius: var(--aa-radius-md);
+      border: 1px solid var(--aa-border-default);
+      background: var(--aa-surface-base);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .mini-box.light {
+      background: #f5f6f8;
+      color: #17181c;
+      border-color: rgba(23, 24, 28, 0.12);
+    }
+    .mini-caption {
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      color: var(--aa-ink-muted);
+    }
+    .mini-box.light .mini-caption { color: rgba(23, 24, 28, 0.62); }
+
+    /* Size Legibility Test */
+    .size-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-radius: var(--aa-radius-lg);
+      border: 1px solid var(--aa-border-default);
+      background: var(--aa-surface-base);
+    }
+    .size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .size-item span {
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      color: var(--aa-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .size-divider {
+      width: 1px;
+      height: 76px;
+      background: var(--aa-border-default);
+    }
+
+    /* Color Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .swatch {
+      border-radius: var(--aa-radius-md);
+      border: 1px solid var(--aa-border-default);
+      background: var(--aa-surface-base);
+      overflow: hidden;
+    }
+    .swatch-chip {
+      height: 56px;
+      width: 100%;
+      position: relative;
+    }
+    .swatch-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-family: var(--aa-font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.42);
+      color: #ffffff;
+    }
+    .swatch-info {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .swatch-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--aa-ink-primary);
+    }
+    .swatch-hex {
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      color: var(--aa-ink-muted);
+    }
+    .swatch-role {
+      font-size: 11px;
+      color: var(--aa-ink-subtle);
+      margin-top: 2px;
+    }
+
+    /* Bottom Row: Typography + Spatial Annotation Specimen */
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--aa-border-subtle);
+    }
+    .type-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .type-meta {
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      color: var(--aa-ink-subtle);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Spatial Annotation Specimen */
+    .spatial-canvas {
+      border-radius: var(--aa-radius-md);
+      border: 1px solid var(--aa-border-default);
+      background: #141518;
+      padding: 22px;
+      position: relative;
+      height: 100%;
+      min-height: 228px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .reticle-target {
+      position: relative;
+      border: 1.5px solid var(--aa-reticle-line);
+      background: var(--aa-reticle-fill);
+      border-radius: var(--aa-radius-sm);
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+    .reticle-pin {
+      position: absolute;
+      top: -12px;
+      left: 12px;
+      background: var(--aa-pin-bg);
+      color: var(--aa-pin-ink);
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: var(--aa-radius-pill);
+      box-shadow: 0 0 0 3px var(--aa-pin-ring);
+    }
+    .corner-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #3c82f7;
+      border: 1px solid #ffffff;
+      border-radius: 1px;
+    }
+    .corner-dot.tl { top: -3.5px; left: -3.5px; }
+    .corner-dot.tr { top: -3.5px; right: -3.5px; }
+    .corner-dot.bl { bottom: -3.5px; left: -3.5px; }
+    .corner-dot.br { bottom: -3.5px; right: -3.5px; }
+    .hud-popover {
+      margin-top: 16px;
+      background: var(--aa-surface-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--aa-border-strong);
+      border-radius: var(--aa-radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--aa-shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--aa-font-mono);
+      font-size: 11px;
+    }
+    .hud-selector { color: var(--aa-code-violet); }
+    .hud-status { color: var(--aa-success); }
+    .hud-comment {
+      font-size: 13px;
+      color: var(--aa-ink-primary);
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <img class="header-wordmark" src="./logo/logo-wordmark-dark.svg" alt="Annotation All" />
+      </div>
+      <div class="header-meta">
+        <span class="pill pill-accent">Precision Spatial Studio</span>
+        <span class="pill">Brand Identity Sheet · v0.1.0</span>
+        <span class="pill">Obsidian / Electric Cobalt</span>
+      </div>
+    </header>
+
+    <!-- Section 1: Logo System -->
+    <section>
+      <div class="section-label">
+        <span class="section-title">01 / Logo System &amp; Ground Polarity</span>
+        <span class="section-note">128×128 canonical grid · 10px stroke · symmetrical 12.1px anchor aperture</span>
+      </div>
+      <div class="grid-2">
+        <div class="card card-dark">
+          <span class="card-tag">DARK GROUND · #16171A</span>
+          <div class="logo-stage">
+            <img src="./logo/logo-mark-dark.svg" width="84" height="84" alt="Dark Mark" />
+            <img src="./logo/logo-wordmark-dark.svg" width="290" height="66" alt="Dark Wordmark" />
+          </div>
+        </div>
+        <div class="card card-light">
+          <span class="card-tag">LIGHT GROUND · #FFFFFF</span>
+          <div class="logo-stage">
+            <img src="./logo/logo-mark-light.svg" width="84" height="84" alt="Light Mark" />
+            <img src="./logo/logo-wordmark-light.svg" width="290" height="66" alt="Light Wordmark" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mono-row">
+        <div class="mini-box">
+          <img src="./logo/logo-mark.svg" width="64" height="64" alt="Primary Color Mark" />
+          <span class="mini-caption">logo-mark.svg · Brand Cobalt</span>
+        </div>
+        <div class="mini-box">
+          <img src="./logo/logo-badge.svg" width="64" height="64" alt="App Badge" />
+          <span class="mini-caption">logo-badge.svg · Extension / Avatar</span>
+        </div>
+        <div class="mini-box">
+          <svg width="64" height="64" viewBox="0 0 128 128" fill="none" style="color: #f5f6f8;">
+            <path d="M 74 18 H 38 C 26.954 18 18 26.954 18 38 V 90 C 18 101.046 26.954 110 38 110 H 90 C 101.046 110 110 101.046 110 90 V 54" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="102" cy="26" r="12" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M 57 38 H 67 L 88 90 H 77.5 L 73.1 79 H 50.9 L 46.5 90 H 36 L 57 38 Z M 62 50.5 L 54.1 70 H 69.9 L 62 50.5 Z" fill="currentColor"/>
+          </svg>
+          <span class="mini-caption">logo-mark-mono.svg · White</span>
+        </div>
+        <div class="mini-box light">
+          <svg width="64" height="64" viewBox="0 0 128 128" fill="none" style="color: #17181c;">
+            <path d="M 74 18 H 38 C 26.954 18 18 26.954 18 38 V 90 C 18 101.046 26.954 110 38 110 H 90 C 101.046 110 110 101.046 110 90 V 54" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="102" cy="26" r="12" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M 57 38 H 67 L 88 90 H 77.5 L 73.1 79 H 50.9 L 46.5 90 H 36 L 57 38 Z M 62 50.5 L 54.1 70 H 69.9 L 62 50.5 Z" fill="currentColor"/>
+          </svg>
+          <span class="mini-caption">logo-mark-mono.svg · B&amp;W SAD Check</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Multi-size Legibility Test -->
+    <section>
+      <div class="section-label">
+        <span class="section-title">02 / Multi-Size Optical Legibility (16px → 128px)</span>
+        <span class="section-note">Chrome Extension PNG Icons + Vector Mark scale parity</span>
+      </div>
+      <div class="size-strip">
+        <div class="size-item">
+          <img src="./logo/png/icon-16.png" width="16" height="16" alt="16px" />
+          <span>16px</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/png/icon-32.png" width="32" height="32" alt="32px" />
+          <span>32px</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/png/icon-48.png" width="48" height="48" alt="48px" />
+          <span>48px</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/png/icon-128.png" width="96" height="96" alt="96px" />
+          <span>96px</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/png/icon-128.png" width="128" height="128" alt="128px" />
+          <span>128px</span>
+        </div>
+        <div class="size-divider"></div>
+        <div class="size-item">
+          <img src="./logo/logo-mark-dark.svg" width="16" height="16" alt="Mark 16px" />
+          <span>Mark 16</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/logo-mark-dark.svg" width="32" height="32" alt="Mark 32px" />
+          <span>Mark 32</span>
+        </div>
+        <div class="size-item">
+          <img src="./logo/logo-mark-dark.svg" width="64" height="64" alt="Mark 64px" />
+          <span>Mark 64</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Color Palette -->
+    <section>
+      <div class="section-label">
+        <span class="section-title">03 / Color System &amp; Native Token Alignment</span>
+        <span class="section-note">Synced with ui/design-system/tokens.scss · WCAG AA+ verified</span>
+      </div>
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #16171a; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span class="swatch-badge">Subtle</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Obsidian Subtle</span>
+            <span class="swatch-hex">#16171A</span>
+            <span class="swatch-role">Recessed canvas</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #1e1f22; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span class="swatch-badge">Base</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Obsidian Base</span>
+            <span class="swatch-hex">#1E1F22</span>
+            <span class="swatch-role">Primary UI surface</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #282a2e; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <span class="swatch-badge">Elevated</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Obsidian Elevated</span>
+            <span class="swatch-hex">#282A2E</span>
+            <span class="swatch-role">HUD &amp; Popovers</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #f5f6f8;">
+            <span class="swatch-badge">14.8:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Crisp Ink</span>
+            <span class="swatch-hex">#F5F6F8</span>
+            <span class="swatch-role">Primary foreground</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #3c82f7;">
+            <span class="swatch-badge">Primary</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Electric Cobalt</span>
+            <span class="swatch-hex">#3C82F7</span>
+            <span class="swatch-role">Brand &amp; Reticle</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #2563eb;">
+            <span class="swatch-badge">5.17:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Action Cobalt</span>
+            <span class="swatch-hex">#2563EB</span>
+            <span class="swatch-role">CTA &amp; Pin #100.1</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #4ade80;">
+            <span class="swatch-badge">9.8:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Emerald</span>
+            <span class="swatch-hex">#4ADE80</span>
+            <span class="swatch-role">Synced / MCP Live</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #f59e0b;">
+            <span class="swatch-badge">7.9:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Amber</span>
+            <span class="swatch-hex">#F59E0B</span>
+            <span class="swatch-role">Offline Queue</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #ff6b6b;">
+            <span class="swatch-badge">5.8:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Coral Danger</span>
+            <span class="swatch-hex">#FF6B6B</span>
+            <span class="swatch-role">Destructive / Error</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #c792ea;">
+            <span class="swatch-badge">6.9:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Code Violet</span>
+            <span class="swatch-hex">#C792EA</span>
+            <span class="swatch-role">DOM / MCP Property</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #ffffff; border-bottom: 1px solid rgba(23,24,28,0.12);">
+            <span class="swatch-badge">Light</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Studio Paper</span>
+            <span class="swatch-hex">#FFFFFF</span>
+            <span class="swatch-role">Light mode base</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background: #17181c;">
+            <span class="swatch-badge">17.6:1</span>
+          </div>
+          <div class="swatch-info">
+            <span class="swatch-name">Studio Ink</span>
+            <span class="swatch-hex">#17181C</span>
+            <span class="swatch-role">Light mode text</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Typography & Spatial Grammar -->
+    <section class="grid-2">
+      <div>
+        <div class="section-label">
+          <span class="section-title">04 / Typography Scale</span>
+          <span class="section-note">Inter + PingFang SC + JetBrains Mono</span>
+        </div>
+        <div class="card">
+          <div class="type-list">
+            <div class="type-row">
+              <div style="font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12;">Point. Annotate. Ship.</div>
+              <span class="type-meta">Display · 600 · -0.03em</span>
+            </div>
+            <div class="type-row">
+              <div style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em;">给网页批注，直接交给 AI Agent 执行</div>
+              <span class="type-meta">Heading · 600 · ZH/EN</span>
+            </div>
+            <div class="type-row">
+              <div style="font-size: 14px; color: var(--aa-ink-secondary);">Capture DOM elements &amp; screenshots offline, sync to your local studio, and expose structured context via MCP.</div>
+              <span class="type-meta">Body · 14/16px</span>
+            </div>
+            <div class="type-row">
+              <div style="font-family: var(--aa-font-mono); font-size: 13px; color: var(--aa-accent-400); font-variant-numeric: tabular-nums;">#100.1 · button.primary-cta · ⌘⇧Y · synced</div>
+              <span class="type-meta">Mono · tabular-nums</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span class="section-title">05 / Spatial Annotation Grammar</span>
+          <span class="section-note">Signature motif · passes cover-the-logo</span>
+        </div>
+        <div class="spatial-canvas">
+          <div class="reticle-target">
+            <span class="reticle-pin">#100.1</span>
+            <span class="corner-dot tl"></span>
+            <span class="corner-dot tr"></span>
+            <span class="corner-dot bl"></span>
+            <span class="corner-dot br"></span>
+            <div style="font-size: 13px; font-weight: 500; color: var(--aa-ink-primary);">Deploy Preview Header · Navigation CTA</div>
+            <div style="font-family: var(--aa-font-mono); font-size: 11px; color: var(--aa-ink-muted); margin-top: 4px;">rect: 240×44 · x: 1024, y: 18 · contrast: 14.8:1</div>
+          </div>
+          <div class="hud-popover">
+            <div class="hud-top">
+              <span class="hud-selector">header &gt; button.cta-primary</span>
+              <span class="hud-status">● MCP Ready</span>
+            </div>
+            <div class="hud-comment">统一按钮圆角为 8px（遵循内嵌圆角公式），Hover 态切换至 #1d4ed8。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

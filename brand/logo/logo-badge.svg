@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Annotation All App Badge">
+  <defs>
+    <linearGradient id="aa-badge-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#25272d"/>
+      <stop offset="55%" stop-color="#1b1c20"/>
+      <stop offset="100%" stop-color="#131417"/>
+    </linearGradient>
+    <radialGradient id="aa-badge-glow" cx="0.78" cy="0.22" r="0.58">
+      <stop offset="0%" stop-color="#3c82f7" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#3c82f7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#3c82f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aa-badge-stroke" x1="64" y1="4" x2="64" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="aa-badge-node" x1="92" y1="14" x2="112" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- Obsidian Squircle Container -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#aa-badge-bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#aa-badge-glow)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" stroke="url(#aa-badge-stroke)" stroke-width="1.5"/>
+  <!-- Canonical Mark centered inside badge -->
+  <g transform="translate(14 14) scale(0.78125)">
+    <path
+      d="M 74 18 H 38 C 26.954 18 18 26.954 18 38 V 90 C 18 101.046 26.954 110 38 110 H 90 C 101.046 110 110 101.046 110 90 V 54"
+      stroke="#f5f6f8"
+      stroke-opacity="0.9"
+      stroke-width="10.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="102" cy="26" r="12.5" fill="url(#aa-badge-node)"/>
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M 57 38 H 67 L 88 90 H 77.5 L 73.1 79 H 50.9 L 46.5 90 H 36 L 57 38 Z M 62 50.5 L 54.1 70 H 69.9 L 62 50.5 Z"
+      fill="#f5f6f8"
+    />
+  </g>
+</svg>

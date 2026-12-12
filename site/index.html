@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotation All — 把网页反馈，交给你的 Agent。</title>
+  <meta name="description" content="本机优先的网页批注与结构化反馈协议。将反馈定位到页面元素，保留截图、布局草稿与组件诊断，并通过本机 SQLite 与 MCP 交给已接入的 AI Agent。" />
+  <meta property="og:title" content="Annotation All — 把网页反馈，交给你的 Agent。" />
+  <meta property="og:description" content="Local-first web annotation for people and AI agents. Pin feedback to page elements, keep the evidence, and hand it off over MCP." />
+  <meta property="og:image" content="assets/images/og-background.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo-badge.svg" />
+  <link rel="stylesheet" href="assets/design-tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('aa-site-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <!-- ==================== Top Navigation ==================== -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="#top" aria-label="Annotation All 首页">
+        <img
+          class="brand-logo brand-logo--dark"
+          src="assets/logo/logo-wordmark-dark.svg"
+          alt="Annotation All"
+          width="175"
+          height="40"
+        />
+        <img
+          class="brand-logo brand-logo--light"
+          src="assets/logo/logo-wordmark-light.svg"
+          alt="Annotation All"
+          width="175"
+          height="40"
+        />
+      </a>
+
+      <nav class="primary-nav" aria-label="主导航">
+        <a href="#sandbox">体验演示</a>
+        <a href="#features">核心能力</a>
+        <a href="#architecture">架构协议</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#brand-kit">品牌套件</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="切换明暗主题"
+          title="切换明暗主题"
+        >
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.75" stroke="currentColor" stroke-width="1.6" />
+            <path d="M10 2.25V4M10 16v1.75M2.25 10H4M16 10h1.75M4.52 4.52l1.24 1.24M14.24 14.24l1.24 1.24M15.48 4.52l-1.24 1.24M5.76 14.24l-1.24 1.24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.9 6.9 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <a
+          class="btn btn-github"
+          href="https://github.com/aigotowork/annotation-all"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.667a8.333 8.333 0 0 0-2.634 16.24c.417.076.567-.18.567-.4 0-.198-.007-.722-.011-1.418-2.317.503-2.806-1.117-2.806-1.117-.379-.962-.925-1.219-.925-1.219-.756-.517.057-.506.057-.506.836.059 1.276.858 1.276.858.743 1.273 1.95.905 2.425.692.075-.538.29-.905.529-1.113-1.85-.21-3.795-.925-3.795-4.117 0-.91.325-1.653.858-2.236-.086-.211-.372-1.058.082-2.205 0 0 .7-.224 2.292.854a7.99 7.99 0 0 1 4.174 0c1.591-1.078 2.29-.854 2.29-.854.455 1.147.169 1.994.083 2.205.534.583.857 1.326.857 2.236 0 3.2-1.948 3.904-3.803 4.11.298.257.565.764.565 1.54 0 1.112-.01 2.008-.01 2.281 0 .222.15.48.573.399A8.334 8.334 0 0 0 10 1.667Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button
+          id="mobile-menu-toggle"
+          class="icon-btn mobile-only"
+          type="button"
+          aria-label="打开导航菜单"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="移动端导航" hidden>
+      <a href="#sandbox">体验演示</a>
+      <a href="#features">核心能力</a>
+      <a href="#architecture">架构协议</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="#brand-kit">品牌套件</a>
+      <a href="https://github.com/aigotowork/annotation-all" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== Hero Section ==================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true">
+        <img class="hero-grid-texture" src="assets/images/brand-texture-grid.jpg" alt="" />
+        <div class="hero-zenith-glow"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="version-pill stagger-1">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="mono">v0.1.0 · Chrome MV3 · Local-First · MCP Native</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title stagger-2">
+            把网页反馈，<br />交给你的 Agent。
+          </h1>
+          <p class="hero-en-sub stagger-3" lang="en">Web feedback, handed to your agent.</p>
+
+          <p class="hero-lead stagger-3">
+            选中页面元素，附上评论、截图、布局草稿与组件诊断。Annotation All 将反馈整理成带有
+            <code class="addr-chip">[100.1.1]</code>
+            稳定地址的资源图，并通过本机 SQLite 服务交给你配置的 MCP Agent。
+          </p>
+
+          <div class="hero-cta-row stagger-4">
+            <a class="btn btn-primary" href="#sandbox">
+              <span>立即体验交互演示</span>
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+                <path d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/aigotowork/annotation-all"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>查看 GitHub 仓库</span>
+            </a>
+          </div>
+
+          <ul class="hero-facts stagger-4" aria-label="核心架构特性">
+            <li><span class="mono">IndexedDB</span> 离线草稿工作区</li>
+            <li><span class="mono">127.0.0.1:4400</span> 本机 SQLite</li>
+            <li><span class="mono">/mcp</span> Streamable HTTP + SSE</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual stagger-3">
+          <div class="spatial-frame">
+            <span class="reticle-corner reticle-tl" aria-hidden="true"></span>
+            <span class="reticle-corner reticle-tr" aria-hidden="true"></span>
+            <span class="reticle-corner reticle-bl" aria-hidden="true"></span>
+            <span class="reticle-corner reticle-br" aria-hidden="true"></span>
+
+            <div class="spatial-frame-bar">
+              <div class="frame-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="mono frame-title">annotation-all · spatial-graph</span>
+              <span class="pin-badge">#100.1</span>
+            </div>
+
+            <div class="spatial-media">
+              <img
+                src="assets/images/hero-key-visual.jpg"
+                alt="Annotation All 空间批注与资源图节点示意图"
+                width="1024"
+                height="1024"
+                fetchpriority="high"
+              />
+              <div class="hud-float hud-float--top">
+                <span class="pin-badge">#100.1.1</span>
+                <span class="mono">OrdersPage &gt; OrderStatus</span>
+              </div>
+              <div class="hud-float hud-float--bottom">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="mono">MCP /mcp · 127.0.0.1:4400</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Interactive Spatial Sandbox ==================== -->
+    <section id="sandbox" class="section sandbox-section" aria-labelledby="sandbox-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="sandbox-title" class="section-title">交互式空间批注沙盒</h2>
+          <p class="section-desc">
+            点击下方模拟 <code class="mono-inline">OrdersPage</code> 订单管理界面的任意按钮、状态标签或表格行，实时生成带编号的
+            <span class="pin-inline">#100.x</span> 批注锚点；切换「组件结构」或「线框布局」，在右侧同步预览结构化 Markdown 与 MCP <code class="mono-inline">get_submission</code> JSON。
+          </p>
+        </div>
+
+        <div class="sandbox-shell">
+          <!-- Studio HUD Toolbar -->
+          <div class="sandbox-toolbar">
+            <div class="mode-switcher" role="tablist" aria-label="沙盒视图模式">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                role="tab"
+                aria-selected="true"
+                data-mode="annotate"
+              >
+                <span class="mode-dot" aria-hidden="true"></span>
+                批注模式
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="tab"
+                aria-selected="false"
+                data-mode="react"
+              >
+                组件结构
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="tab"
+                aria-selected="false"
+                data-mode="wireframe"
+              >
+                线框布局
+              </button>
+            </div>
+
+            <div class="sandbox-meta">
+              <span id="sandbox-count" class="mono meta-pill">已标注 2 个目标</span>
+              <button id="sandbox-reset" type="button" class="btn-ghost-sm">重置示例</button>
+            </div>
+          </div>
+
+          <!-- Split Workspace -->
+          <div class="sandbox-workspace">
+            <!-- Left: Interactive Simulated OrdersPage -->
+            <div class="mock-browser" id="mock-browser" data-view-mode="annotate">
+              <div class="mock-browser-bar">
+                <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="mock-url mono">https://app.example.local/orders</div>
+                <span class="mock-ext-badge mono">Shadow DOM · Active</span>
+              </div>
+
+              <!-- React Tree Overlay Bar (visible in react mode) -->
+              <div class="react-tree-bar" id="react-tree-bar" hidden>
+                <span class="mono react-tree-label">React Fiber</span>
+                <div class="react-crumbs mono" id="react-crumbs" aria-live="polite">
+                  <span class="crumb">OrdersPage</span>
+                  <span class="crumb-sep">→</span>
+                  <span class="crumb">OrderTable</span>
+                  <span class="crumb-sep">→</span>
+                  <span class="crumb">OrderRow</span>
+                  <span class="crumb-sep">→</span>
+                  <span class="crumb is-leaf">OrderStatus</span>
+                </div>
+                <span class="mono react-source-tag" id="react-source-tag">src/components/OrderStatus.tsx:19:6</span>
+              </div>
+
+              <!-- Wireframe Legend Bar (visible in wireframe mode) -->
+              <div class="wireframe-bar" id="wireframe-bar" hidden>
+                <span class="mono">LayoutDraft · Wireframe</span>
+                <span class="mono">Canvas 640×420 · Grid 12col · Flex/Gap 12px</span>
+              </div>
+
+              <!-- Simulated OrdersPage Surface -->
+              <div class="orders-app" id="orders-app">
+                <div class="orders-header" data-wf-label="OrdersHeader · flex · h:48">
+                  <div>
+                    <div class="orders-title">订单管理</div>
+                    <div class="orders-subtitle">OrdersPage · 实时回调监控</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="mock-btn-export sandbox-target"
+                    data-target-id="export-btn"
+                    data-wf-label="ExportButton · 108×32"
+                  >
+                    导出报表
+                  </button>
+                </div>
+
+                <div class="orders-metrics" data-wf-label="MetricsStrip · grid 2col">
+                  <div
+                    class="metric-box sandbox-target"
+                    role="button"
+                    tabindex="0"
+                    data-target-id="metric-pending"
+                    data-wf-label="MetricCard · x:0 y:64"
+                  >
+                    <span class="metric-label">今日待处理</span>
+                    <strong class="metric-val mono">24 单</strong>
+                  </div>
+                  <div
+                    class="metric-box sandbox-target"
+                    role="button"
+                    tabindex="0"
+                    data-target-id="filter-chip"
+                    data-wf-label="FilterChip · x:312 y:64"
+                  >
+                    <span class="metric-label">筛选条件</span>
+                    <strong class="metric-val">待审核 (12) · 仅异常</strong>
+                  </div>
+                </div>
+
+                <div class="orders-table-wrap" data-wf-label="OrderTable · flex-col · gap:6">
+                  <div class="orders-table-head mono">
+                    <span>订单号</span>
+                    <span>状态</span>
+                    <span>金额</span>
+                    <span>操作</span>
+                  </div>
+
+                  <div class="orders-row" data-wf-label="OrderRow#1 · h:44">
+                    <span class="mono order-id">#ORD-9041</span>
+                    <button
+                      type="button"
+                      class="status-chip status-chip--warn sandbox-target"
+                      data-target-id="status-delay"
+                      data-wf-label="OrderStatus · badge"
+                    >
+                      同步延迟
+                    </button>
+                    <span class="mono order-amt">¥6,280.00</span>
+                    <span class="row-muted">详情</span>
+                  </div>
+
+                  <div class="orders-row" data-wf-label="OrderRow#2 · h:44">
+                    <span class="mono order-id">#ORD-9042</span>
+                    <span class="status-chip status-chip--ok">已回调</span>
+                    <span class="mono order-amt">¥12,900.00</span>
+                    <button
+                      type="button"
+                      class="row-action-btn sandbox-target"
+                      data-target-id="retry-btn"
+                      data-wf-label="RetryAction · 72×26"
+                    >
+                      重试回调
+                    </button>
+                  </div>
+
+                  <div class="orders-row" data-wf-label="OrderRow#3 · h:44">
+                    <span class="mono order-id">#ORD-9043</span>
+                    <span class="status-chip status-chip--ok">已完成</span>
+                    <button
+                      type="button"
+                      class="amount-btn mono sandbox-target"
+                      data-target-id="amount-cell"
+                      data-wf-label="AmountCell · tabular"
+                    >
+                      ¥18,420.00
+                    </button>
+                    <span class="row-muted">详情</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Selected Pin Comment Editor -->
+              <div class="pin-editor" id="pin-editor">
+                <div class="pin-editor-head">
+                  <span id="editor-pin-badge" class="pin-badge">#100.1</span>
+                  <span id="editor-component-path" class="mono editor-comp">OrdersPage &gt; OrdersHeader &gt; ExportButton</span>
+                  <button id="editor-remove-btn" type="button" class="btn-danger-text">移除锚点</button>
+                </div>
+                <label class="sr-only" for="pin-note-input">编辑选中批注说明</label>
+                <input
+                  id="pin-note-input"
+                  class="pin-note-input"
+                  type="text"
+                  value=""
+                  placeholder="输入批注说明，右侧 Markdown 与 MCP JSON 实时同步..."
+                />
+              </div>
+            </div>
+
+            <!-- Right: Real-time Markdown / MCP JSON Output -->
+            <div class="output-panel">
+              <div class="output-header">
+                <div class="output-tabs" role="tablist" aria-label="输出格式切换">
+                  <button
+                    type="button"
+                    class="output-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-output="markdown"
+                  >
+                    Markdown 反馈
+                  </button>
+                  <button
+                    type="button"
+                    class="output-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-output="mcp"
+                  >
+                    MCP get_submission
+                  </button>
+                </div>
+
+                <button id="copy-output-btn" type="button" class="copy-btn">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5A1.25 1.25 0 0 0 3.75 10.5H5.5" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                  <span>复制</span>
+                </button>
+              </div>
+
+              <div class="output-body">
+                <pre id="output-code" class="code-block mono" aria-live="polite"></pre>
+              </div>
+
+              <div class="output-footer mono">
+                <span id="output-hint">默认 Markdown 仅含定位与组件摘要，不展开完整诊断 JSON</span>
+                <span>Root #100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Before vs. After ==================== -->
+    <section class="section compare-section" aria-labelledby="compare-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="compare-title" class="section-title">从“你说的是哪一块？”到一份可寻址的提交</h2>
+          <p class="section-desc">
+            把散落在聊天记录里的截图、追问与组件上下文，收束进同一份人与 Agent 都能读取的结构化反馈。
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-card--before">
+            <header class="compare-card-head">
+              <span class="compare-tag compare-tag--muted mono">BEFORE</span>
+              <h3>截图 + 聊天来回</h3>
+            </header>
+            <ul class="compare-list">
+              <li>
+                <strong>目标指代模糊</strong>
+                <p>“第二张图左边那个按钮？”——红框截图脱离 DOM 与页面上下文，修复前总要反复确认。</p>
+              </li>
+              <li>
+                <strong>证据散落各处</strong>
+                <p>截图、组件名、样式差异与复现说明分散在不同消息线程，难以归档或再次打开。</p>
+              </li>
+              <li>
+                <strong>交接给 Agent 成本高</strong>
+                <p>复制给 AI 后仍需手工补充选择器与状态，也无法确认 Agent 读取了哪一版快照。</p>
+              </li>
+            </ul>
+          </article>
+
+          <article class="compare-card compare-card--after">
+            <header class="compare-card-head">
+              <span class="compare-tag compare-tag--cobalt mono">AFTER · ANNOTATION ALL</span>
+              <h3>空间批注 + 结构化交付</h3>
+            </header>
+            <ul class="compare-list">
+              <li>
+                <strong>点选即绑定页面目标</strong>
+                <p>直接选中网页元素或开放 Shadow DOM 控件，一条评论可关联多个目标并生成 <code class="addr-chip">[100.1.1]</code> 地址。</p>
+              </li>
+              <li>
+                <strong>证据随跨页草稿同行</strong>
+                <p>目标、评论、编号截图、布局线框与可用 React/DOM 诊断归入同一份本地 IndexedDB 草稿。</p>
+              </li>
+              <li>
+                <strong>复制、保存、发送三态清晰</strong>
+                <p>复制为 Markdown、保存到本机 SQLite 素材库，或发送固定提交快照供已接入的 MCP Agent 读取并原线程回复。</p>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6 Core Capabilities Bento Grid ==================== -->
+    <section id="features" class="section features-section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="features-title" class="section-title">面向人机协作的六大核心能力</h2>
+          <p class="section-desc">
+            从浏览器 Shadow DOM 标注层，到本机 SQLite 资源图与 Streamable HTTP MCP 协议，每一步都建立在可检查的工程事实之上。
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Spatial Annotation & Resource Graph (Span 7) -->
+          <article class="bento-card bento-span-7">
+            <div class="bento-eyebrow mono">01 · RESOURCE GRAPH</div>
+            <h3>网页空间批注与 <span class="mono accent-text">[100.1.1]</span> 资源图</h3>
+            <p>
+              点选页面元素、开放 Shadow DOM 或同源 iframe 创建批注目标，一条评论支持关联多个目标。所有资源以根与嵌套树组织，通过
+              <code class="mono-inline">owns</code>、<code class="mono-inline">references</code>、<code class="mono-inline">annotates</code>
+              关系构成可遍历资源图；普通重命名与同树排序不改变地址。
+            </p>
+            <div class="mini-graph mono" aria-label="资源图层级示例">
+              <div class="graph-node is-root"><span>[100]</span> 订单评审草稿</div>
+              <div class="graph-children">
+                <div class="graph-node"><span>[100.1]</span> 导出按钮权限提示 <em class="rel-tag">annotates</em></div>
+                <div class="graph-node"><span>[100.1.1]</span> dom-element · ExportButton</div>
+                <div class="graph-node"><span>[100.2]</span> 同步延迟状态卡 <em class="rel-tag">references</em></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: React Diagnostics (Span 5) -->
+          <article class="bento-card bento-span-5">
+            <div class="bento-eyebrow mono">02 · REACT DIAGNOSTICS</div>
+            <h3>React 组件路径与源码诊断</h3>
+            <p>
+              查看并聚焦 React 组件路径，目标详情可保存组件路径、可用开发源码行列来源、props、state、hooks、Fiber 关系及 DOM 计算样式快照。
+            </p>
+            <div class="mini-code mono">
+              <div class="mini-code-line"><span class="tok-violet">path</span>: OrdersPage &gt; OrderTable &gt; OrderStatus</div>
+              <div class="mini-code-line"><span class="tok-violet">source</span>: src/components/OrderStatus.tsx:19:6</div>
+              <div class="mini-code-line"><span class="tok-muted">// 源码位置依赖页面 React 开发元数据</span></div>
+            </div>
+          </article>
+
+          <!-- Card 3: Visual Layout & Wireframe (Span 4) -->
+          <article class="bento-card bento-span-4">
+            <div class="bento-eyebrow mono">03 · LAYOUT &amp; WIREFRAME</div>
+            <h3>可视化布局与线框模式</h3>
+            <p>
+              评论卡内可实时预览文字、颜色、间距与 Flex/Grid 属性，退出即撤销、绝不改写源文件。布局编辑器支持导入真实元素并切换线框模式，将父子层级与局部坐标保存为反馈快照。
+            </p>
+          </article>
+
+          <!-- Card 4: Screenshot & Paint Editor (Span 4) -->
+          <article class="bento-card bento-span-4">
+            <div class="bento-eyebrow mono">04 · SCREENSHOT &amp; PAINT</div>
+            <h3>内置截图编辑器与页面画笔</h3>
+            <p>
+              在草稿中直接截取带批注编号的页面截图；页面画笔支持绘制与撤销并随草稿进入截图；内置图片编辑器提供文本、图形、移动与橡皮擦，支持像素点与矩形锚点。
+            </p>
+          </article>
+
+          <!-- Card 5: Offline-First & Local SQLite (Span 4) -->
+          <article class="bento-card bento-span-4">
+            <div class="bento-eyebrow mono">05 · LOCAL-FIRST SYNC</div>
+            <h3>离线优先与本机 SQLite 同步</h3>
+            <p>
+              草稿与待同步变更先写入浏览器 IndexedDB（已初始化工作区且有预留根编号时支持离线编辑），连接恢复后按幂等键重试同步至本机
+              <code class="mono-inline">node:sqlite</code>，并发冲突保留双方内容，不静默覆盖。
+            </p>
+          </article>
+
+          <!-- Card 6: AI Agent Streamable HTTP MCP Protocol (Span 12, Architecture Anchor) -->
+          <article id="architecture" class="bento-card bento-span-12 bento-arch">
+            <div class="arch-copy">
+              <div class="bento-eyebrow mono">06 · STREAMABLE HTTP MCP ARCHITECTURE</div>
+              <h3>原生 MCP 协议，把确认后的提交交给你的 Agent</h3>
+              <p>
+                无需云账号，本机服务默认仅监听回环地址 <code class="mono-inline">127.0.0.1:4400</code>。点击「发送」会固定当前版本快照并排入代理协作队列，已连接的 MCP 客户端可通过 Streamable HTTP <code class="mono-inline">/mcp</code> 与 Bearer SSE/Webhook 接收通知、读取获授权证据并在原线程回复。
+              </p>
+
+              <div class="arch-pipeline mono">
+                <div class="pipe-step">
+                  <span class="pipe-num">01</span>
+                  <div>
+                    <strong>Chrome MV3 扩展</strong>
+                    <span>Shadow DOM 标注 · IndexedDB · window.annotation</span>
+                  </div>
+                </div>
+                <div class="pipe-step">
+                  <span class="pipe-num">02</span>
+                  <div>
+                    <strong>本机 SQLite 服务</strong>
+                    <span>Node.js 24+ · node:sqlite · 127.0.0.1:4400</span>
+                  </div>
+                </div>
+                <div class="pipe-step">
+                  <span class="pipe-num">03</span>
+                  <div>
+                    <strong>MCP / SSE / Webhook</strong>
+                    <span>/mcp 工具集 · 幂等回执 · 仅开放已发送冻结快照</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="arch-boundary">
+                透明边界：Annotation All 不托管也不自动启动 AI Agent，也不会向 Agent 暴露未发送草稿；代理客户端由使用者在本地自行配置。
+              </p>
+            </div>
+
+            <div class="arch-visual">
+              <img
+                src="assets/images/agent-mcp-visual.jpg"
+                alt="浏览器批注界面通过结构化数据流连接到本机 SQLite 与 MCP Agent 协议栈"
+                width="1024"
+                height="1024"
+              />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Interactive Quick Start ==================== -->
+    <section id="quickstart" class="section quickstart-section" aria-labelledby="quickstart-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="quickstart-title" class="section-title">三步快速开始</h2>
+          <p class="section-desc">
+            安装和构建要求 <code class="mono-inline">Node.js 24+</code>（使用原生 <code class="mono-inline">node:sqlite</code>）。切换下方标签查看扩展加载、本机服务与 MCP 接入配置。
+          </p>
+        </div>
+
+        <div class="install-card">
+          <div class="install-tabs" role="tablist" aria-label="快速开始步骤">
+            <button type="button" class="install-tab is-active" role="tab" aria-selected="true" data-install="chrome">
+              Chrome 加载扩展
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="opencode">
+              OpenCode 桌面端
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="sqlite">
+              本机 SQLite 服务
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="mcp">
+              接入 AI Agent (MCP)
+            </button>
+          </div>
+
+          <div class="install-body">
+            <div class="install-info">
+              <h3 id="install-panel-title">构建并加载 Chrome Manifest V3 扩展</h3>
+              <p id="install-panel-desc">克隆仓库并构建扩展产物，随后在 Chrome 扩展管理页开启「开发者模式」加载已解压的扩展目录。</p>
+            </div>
+
+            <div class="code-shell">
+              <div class="code-shell-bar">
+                <span id="install-lang" class="mono">bash</span>
+                <button id="copy-install-btn" type="button" class="copy-btn">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5A1.25 1.25 0 0 0 3.75 10.5H5.5" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                  <span>复制命令</span>
+                </button>
+              </div>
+              <pre id="install-code" class="code-block mono"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Brand Kit & Documentation Hub ==================== -->
+    <section id="brand-kit" class="section brandkit-section" aria-labelledby="brandkit-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="brandkit-title" class="section-title">品牌套件与文档入口</h2>
+          <p class="section-desc">
+            所有 Logo 与 Design Tokens 均作为锁定资产交付，遵循 Precision Spatial Studio 视觉规范。
+          </p>
+        </div>
+
+        <div class="logo-showcase-grid">
+          <div class="logo-tile logo-tile--dark">
+            <img src="assets/logo/logo-wordmark-dark.svg" alt="Annotation All 深色背景横向字标" width="210" height="48" />
+            <span class="mono tile-caption">logo-wordmark-dark.svg · Obsidian Ground</span>
+          </div>
+
+          <div class="logo-tile logo-tile--light">
+            <img src="assets/logo/logo-wordmark-light.svg" alt="Annotation All 浅色背景横向字标" width="210" height="48" />
+            <span class="mono tile-caption">logo-wordmark-light.svg · Paper Light Ground</span>
+          </div>
+
+          <div class="logo-tile logo-tile--marks">
+            <div class="mark-pair">
+              <img src="assets/logo/logo-mark.svg" alt="Annotation All 主色图标" width="56" height="56" />
+              <img src="assets/logo/logo-badge.svg" alt="Annotation All 应用徽章" width="56" height="56" />
+              <img class="mono-mark-img" src="assets/logo/logo-mark-mono.svg" alt="Annotation All 单色图标" width="56" height="56" />
+            </div>
+            <span class="mono tile-caption">logo-mark · logo-badge · logo-mark-mono</span>
+          </div>
+        </div>
+
+        <div class="docs-entry-grid">
+          <a class="doc-link-card" href="../docs/docs-site/index.html">
+            <span class="mono doc-tag">DOCS SITE</span>
+            <h3>产品文档中心</h3>
+            <p>快速上手指南、资源图寻址规则、React 诊断边界与 MCP 接口契约说明。</p>
+            <span class="doc-arrow">进入文档站 →</span>
+          </a>
+
+          <a class="doc-link-card" href="../brand/brand-guidelines.md">
+            <span class="mono doc-tag">BRAND GUIDELINES</span>
+            <h3>品牌视觉规范手册</h3>
+            <p>Logo 网格与安全间距、深浅双主题色板、空间批注语法与动效曲线规范。</p>
+            <span class="doc-arrow">查看品牌手册 →</span>
+          </a>
+
+          <a class="doc-link-card" href="../brand/brand-sheet.html">
+            <span class="mono doc-tag">BRAND SHEET</span>
+            <h3>品牌视觉总览页</h3>
+            <p>完整色卡对比度、字体排印层级与锁定资产预览看板。</p>
+            <span class="doc-arrow">打开总览页 →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand-lockup" href="#top" aria-label="返回顶部">
+          <img class="brand-logo brand-logo--dark" src="assets/logo/logo-wordmark-dark.svg" alt="Annotation All" width="150" height="34" />
+          <img class="brand-logo brand-logo--light" src="assets/logo/logo-wordmark-light.svg" alt="Annotation All" width="150" height="34" />
+        </a>
+        <p class="footer-tagline">把网页反馈，交给你的 Agent。本机优先的网页空间批注与结构化反馈协议。</p>
+        <p class="footer-meta mono">v0.1.0 · Local-First · Node.js 24+ · Chrome MV3</p>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="#sandbox">交互式沙盒</a>
+          <a href="#features">核心能力</a>
+          <a href="#architecture">MCP 架构协议</a>
+          <a href="#quickstart">快速开始</a>
+        </div>
+        <div class="footer-col">
+          <h4>文档与品牌</h4>
+          <a href="../docs/docs-site/index.html">产品文档站</a>
+          <a href="../brand/brand-guidelines.md">品牌规范手册</a>
+          <a href="../brand/design-tokens.css">Design Tokens CSS</a>
+          <a href="../brand/brand-sheet.html">品牌视觉总览</a>
+        </div>
+        <div class="footer-col">
+          <h4>开源仓库</h4>
+          <a href="https://github.com/aigotowork/annotation-all" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="https://github.com/aigotowork/annotation-all/issues" target="_blank" rel="noopener noreferrer">Issues 反馈</a>
+          <a href="https://github.com/aigotowork/annotation-all/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

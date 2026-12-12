@@ -1,5 +1,7 @@
 # Annotation All
 
+[中文概览](README.zh-CN.md) · [English](README.en.md) · [快速开始](docs/QUICKSTART.md) · [官网部署](docs/site-deployment.md)
+
 **在网页上指出哪里要改，把截图、评论和组件位置一起交给开发者或 AI 编程助手。**
 
 Annotation All 是一款 Chrome Manifest V3 扩展，配有本机素材库。评审结账流程时，你可以在购物车页圈出价格，在确认页点选提交按钮，再把两页的意见放进同一份反馈。开发者打开反馈，就能看到每条评论对应的页面和元素。

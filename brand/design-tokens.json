@@ -1,0 +1,156 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "brand": "Annotation All",
+    "version": "0.1.0",
+    "aesthetic": "Precision Spatial Studio",
+    "sourceOfTruth": "ui/design-system/tokens.scss",
+    "updatedAt": "2026-12-09"
+  },
+  "color": {
+    "dark": {
+      "surface": {
+        "canvas": { "value": "#0f1013", "role": "Deep obsidian marketing canvas" },
+        "subtle": { "value": "#16171a", "role": "Recessed panel & secondary canvas (--ba-surface-subtle)" },
+        "base": { "value": "#1e1f22", "role": "Primary workspace surface (--ba-surface)" },
+        "elevated": { "value": "#282a2e", "role": "Popover, card, and toolbar surface (--ba-surface-elevated)" },
+        "glass": { "value": "rgba(30, 31, 34, 0.78)", "role": "Frosted glass annotation HUD overlay" },
+        "input": { "value": "rgba(255, 255, 255, 0.06)", "role": "Input field fill" },
+        "hover": { "value": "rgba(255, 255, 255, 0.10)", "role": "Interactive hover state" },
+        "active": { "value": "rgba(255, 255, 255, 0.16)", "role": "Interactive active/pressed state" },
+        "scrim": { "value": "rgba(0, 0, 0, 0.52)", "role": "Modal backdrop" }
+      },
+      "ink": {
+        "primary": { "value": "#f5f6f8", "contrastOnBase": "14.8:1", "role": "Primary headings and body copy (--ba-ink)" },
+        "secondary": { "value": "rgba(245, 246, 248, 0.78)", "role": "Lead paragraphs and subtitles" },
+        "muted": { "value": "rgba(245, 246, 248, 0.68)", "contrastOnBase": "7.2:1", "role": "Metadata and captions (--ba-ink-muted)" },
+        "subtle": { "value": "rgba(245, 246, 248, 0.48)", "role": "Placeholders and hairline labels (--ba-ink-subtle)" },
+        "onAccent": { "value": "#ffffff", "contrastOnAction": "5.17:1", "role": "Text inside Electric Cobalt buttons and badges" }
+      },
+      "border": {
+        "subtle": { "value": "rgba(255, 255, 255, 0.08)", "role": "Low-emphasis hairlines" },
+        "default": { "value": "rgba(255, 255, 255, 0.12)", "role": "Standard structural 1px border (--ba-border)" },
+        "strong": { "value": "rgba(255, 255, 255, 0.24)", "role": "Active card and keyboard focus separator (--ba-border-strong)" },
+        "focus": { "value": "#3c82f7", "role": "Focus ring and active annotation outline" }
+      },
+      "accent": {
+        "300": { "value": "#93c5fd", "role": "Highlight specular sheen" },
+        "400": { "value": "#60a5fa", "role": "Text links and dark-ground accent text (--ba-accent-foreground)" },
+        "500": { "value": "#3c82f7", "role": "Primary brand Electric Cobalt (--ba-accent)" },
+        "600": { "value": "#2563eb", "role": "Primary CTA button & anchor badge fill (--ba-action)" },
+        "700": { "value": "#1d4ed8", "role": "Primary CTA hover state (--ba-action-hover)" },
+        "soft": { "value": "rgba(60, 130, 247, 0.16)", "role": "Selected region fill and badge tint" }
+      },
+      "semantic": {
+        "success": { "value": "#4ade80", "soft": "rgba(74, 222, 128, 0.16)", "role": "Synced / resolved / MCP connected" },
+        "warning": { "value": "#f59e0b", "soft": "rgba(245, 158, 11, 0.16)", "role": "Offline queue / pending sync" },
+        "danger": { "value": "#ff6b6b", "soft": "rgba(255, 107, 107, 0.18)", "role": "Delete / error / broken selector" },
+        "info": { "value": "#60a5fa", "soft": "rgba(96, 165, 250, 0.16)", "role": "Neutral informational callout" },
+        "codeViolet": { "value": "#c792ea", "soft": "rgba(199, 146, 234, 0.14)", "role": "MCP schema / DOM selector / code property token" }
+      }
+    },
+    "light": {
+      "surface": {
+        "canvas": { "value": "#f8f9fb", "role": "Light marketing studio ground" },
+        "subtle": { "value": "#f5f6f8", "role": "Secondary container surface (--ba-surface-subtle)" },
+        "base": { "value": "#ffffff", "role": "Primary light surface (--ba-surface)" },
+        "elevated": { "value": "#ffffff", "role": "Elevated cards and overlays" },
+        "glass": { "value": "rgba(255, 255, 255, 0.82)", "role": "Light frosted glass HUD" }
+      },
+      "ink": {
+        "primary": { "value": "#17181c", "contrastOnBase": "17.6:1", "role": "Primary light-mode ink (--ba-ink)" },
+        "muted": { "value": "rgba(23, 24, 28, 0.66)", "contrastOnBase": "6.9:1", "role": "Secondary metadata" },
+        "subtle": { "value": "rgba(23, 24, 28, 0.48)", "role": "Tertiary labels" },
+        "onAccent": { "value": "#ffffff", "contrastOnAction": "6.7:1", "role": "Text on primary blue CTA" }
+      },
+      "border": {
+        "default": { "value": "rgba(23, 24, 28, 0.12)" },
+        "strong": { "value": "rgba(23, 24, 28, 0.24)" },
+        "focus": { "value": "#2563eb" }
+      },
+      "accent": {
+        "500": { "value": "#2563eb", "role": "Primary light-mode Electric Cobalt (--ba-accent)" },
+        "600": { "value": "#1d4ed8", "role": "Primary light-mode CTA (--ba-action)" },
+        "700": { "value": "#1e40af", "role": "Hover state (--ba-action-hover)" },
+        "soft": { "value": "rgba(37, 99, 235, 0.10)" }
+      },
+      "semantic": {
+        "success": { "value": "#15803d", "soft": "rgba(21, 128, 61, 0.10)" },
+        "warning": { "value": "#d97706", "soft": "rgba(217, 119, 6, 0.10)" },
+        "danger": { "value": "#dc2626", "soft": "rgba(220, 38, 38, 0.10)" },
+        "info": { "value": "#2563eb", "soft": "rgba(37, 99, 235, 0.10)" },
+        "codeViolet": { "value": "#7c3aed", "soft": "rgba(124, 58, 237, 0.10)" }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "sans": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Segoe UI\", Roboto, sans-serif",
+      "display": "\"Inter\", -apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+      "mono": "\"JetBrains Mono\", \"SF Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    },
+    "scale": {
+      "xs": { "size": "12px", "lineHeight": 1.4, "use": "Coordinate badges (#100.1), micro labels, keyboard shortcuts" },
+      "sm": { "size": "14px", "lineHeight": 1.5, "use": "UI controls, metadata, code snippets" },
+      "base": { "size": "16px", "lineHeight": 1.55, "use": "Body copy and documentation" },
+      "lg": { "size": "18px", "lineHeight": 1.5, "use": "Lead paragraphs and feature descriptions" },
+      "xl": { "size": "22px", "lineHeight": 1.35, "use": "Card headings and section subheads" },
+      "2xl": { "size": "28px", "lineHeight": 1.25, "use": "Section headings" },
+      "3xl": { "size": "36px", "lineHeight": 1.18, "use": "Feature showcase titles" },
+      "4xl": { "size": "48px", "lineHeight": 1.12, "use": "Hero display headlines (compact)" },
+      "5xl": { "size": "64px", "lineHeight": 1.08, "use": "Hero display headlines (desktop)" }
+    }
+  },
+  "spacing": {
+    "1": "4px",
+    "2": "6px",
+    "3": "8px",
+    "4": "12px",
+    "5": "16px",
+    "6": "20px",
+    "7": "24px",
+    "8": "32px",
+    "9": "48px",
+    "10": "64px",
+    "11": "96px",
+    "12": "128px"
+  },
+  "radius": {
+    "xs": "4px",
+    "sm": "6px",
+    "md": "10px",
+    "lg": "14px",
+    "xl": "20px",
+    "pill": "9999px",
+    "nestedRule": "innerRadius = max(0, outerRadius - padding)"
+  },
+  "elevation": {
+    "sm": "0 1px 4px rgba(0, 0, 0, 0.20)",
+    "md": "0 4px 16px rgba(0, 0, 0, 0.28)",
+    "panel": "0 8px 32px rgba(0, 0, 0, 0.36)",
+    "float": "0 16px 48px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08)",
+    "glassBlur": "14px"
+  },
+  "motion": {
+    "easing": {
+      "out": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "snappy": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+    },
+    "duration": {
+      "micro": "100ms",
+      "fast": "150ms",
+      "panel": "200ms",
+      "modal": "280ms"
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "gutter": "24px",
+    "containers": {
+      "sm": "720px",
+      "md": "960px",
+      "lg": "1200px",
+      "xl": "1360px"
+    }
+  }
+}

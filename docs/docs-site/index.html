@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annotation All 文档 · 本地网页批注与 MCP Agent</title><meta name="description" content="Annotation All v0.1.0 快速开始、架构、页面 API、MCP 认证与工具、SSE、Webhook、贡献与安全指南。"><link rel="stylesheet" href="../../brand/design-tokens.css"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#content">跳到文档正文</a><aside><a class="brand" href="../../site/index.html"><img src="../../brand/logo/logo-wordmark-dark.svg" alt="Annotation All"></a><div class="workspace-label">DOCUMENTATION <span>v0.1.0</span></div><nav aria-label="文档章节"><a href="#quickstart"><span>01</span>快速开始</a><a href="#architecture"><span>02</span>架构设计与页面 API</a><a href="#mcp"><span>03</span>MCP 协议与 Agent</a><a href="#contributing"><span>04</span>贡献指南</a><a href="#security"><span>05</span>安全与隐私</a></nav><div class="aside-bottom"><a href="../../site/index.html">← 返回官网</a><a href="https://github.com/aigotowork/annotation-all">GitHub ↗</a><p>LOCAL-FIRST<br>STRUCTURED FEEDBACK</p></div></aside><div class="shell"><header><label for="search">搜索文档</label><input id="search" type="search" placeholder="搜索 MCP、离线、页面 API…" autocomplete="off"><span id="result-count" role="status" aria-live="polite">5 篇指南</span></header><main id="content"><section class="intro"><div class="eyebrow">THE FIELD GUIDE / 031</div><h1>让每条反馈<br>都有地址。</h1><p>从页面批注，到本机资源图，再到你的 Agent。<br>按步骤接入，沿证据继续工作。</p><div class="tags"><span>Chrome MV3</span><span>Node 24+</span><span>Local SQLite</span><span>MCP Native</span></div><div class="flow" aria-label="数据流"><span>页面目标</span><b>→</b><span>本地资源图</span><b>→</b><span>确认提交</span><b>→</b><span>MCP Agent</span></div></section><div id="empty" hidden>没有匹配结果。试试「MCP」「离线」或「React」。</div><article id="quickstart"><div class="section-meta">GUIDE 01 <a href="../QUICKSTART.md">Markdown ↗</a></div><h2>3 分钟快速开始</h2>
+<p>Annotation All v0.1.0 · 从页面批注到结构化交付。以下时间指完成依赖安装后的操作路径；首次下载与构建耗时取决于环境。</p>
+<h3>0. 安装与构建</h3>
+<p>需要 Node.js 24+、npm，以及支持本地扩展的 Chrome / OpenCode 桌面端。所有 npm 命令在 Annotation All 源码仓库根目录执行。</p>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>git clone https://github.com/aigotowork/annotation-all.git
+cd annotation-all
+npm ci
+npm run build</code></pre></div>
+<h3>1. Chrome：加载本地扩展</h3>
+<ol><li>打开 <code>chrome://extensions</code>，开启「开发者模式」。</li><li>选择「加载已解压的扩展程序」，选取仓库内的 <code>extension/</code>。</li><li>打开普通网页，点击 Annotation All 图标。支持快捷键的宿主可使用 <code>Cmd/Ctrl + Shift + Y</code>。</li><li>点选元素、填写评论；继续点选其他元素可把多个目标加入同一评论。</li></ol>
+<p>更新：执行 <code>npm run build</code> 后，在扩展管理页重新加载，再刷新标注页面。开发时可用 <code>npm run dev</code> 自动构建；安装中的扩展仍需按宿主流程更新。</p>
+<h3>2. OpenCode 桌面端：安装文件夹快照</h3>
+<p>在浏览器设置的扩展管理中选择添加本地文件夹，选取同一个 <code>extension/</code>。OpenCode 安装的是文件夹快照。更新后再次选择原安装文件夹，确认替换，以保留扩展 ID 和既有素材。刷新网页或重启本机服务不会更新插件。</p>
+<h3>3. 启动本机 SQLite 素材库</h3>
+<p>在第二个终端、同一仓库根目录运行：</p>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>export ANNOTATION_DB=&quot;$HOME/.local/state/annotation-all/annotation-all-library.sqlite&quot;
+# 如需 Agent 协作，启动前设置自己的长随机令牌
+export ANNOTATION_AGENT_TOKEN=&#x27;replace-with-your-long-random-token&#x27;
+npm run server</code></pre></div>
+<p>打开 <a href="http://127.0.0.1:4400/library/">http://127.0.0.1:4400/library/</a>。服务使用 Node.js 内置 <code>node:sqlite</code>，默认仅监听回环地址。素材库本身无需代理令牌；MCP / SSE 要求 Bearer 令牌。端口可通过 <code>ANNOTATION_PORT</code> 调整，并须在扩展选项中同步设置，重新打开标注会话与素材库标签页。</p>
+<p>首次连接初始化本地工作区并预领根编号。先完成这一步，再验证离线采集。</p>
+<h3>4. React 练习：给按钮带上组件证据</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>npm run example:react</code></pre></div>
+<p>打开 <a href="http://127.0.0.1:4397/">http://127.0.0.1:4397/</a>。选中订单状态或操作按钮，打开「组件结构」：可查看 <code>OrdersPage → OrderTable → OrderRow → OrderStatus / OrderActions</code>，以及开发环境可采集的 <code>examples/react/orders.jsx</code> 行列来源。添加「请调整此按钮间距」评论，预览样式或布局，截取带编号的画面。</p>
+<p>示例数据仅存在页面内存中，刷新恢复；开发服务器关闭 HMR，修改后手动刷新。生产构建会移除 React 开发元数据，练习源码定位请使用开发命令。静态 HTML 练习可用：</p>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>python3 -m http.server 4398 --bind 127.0.0.1 --directory examples</code></pre></div>
+<h3>5. 选择交付方式</h3>
+<div class="table-wrap"><table><tr><th>操作</th><th>结果</th><th>适合什么场景</th></tr><tr><td>复制反馈</td><td>输出当前跨页草稿 Markdown，不发布、不发送</td><td>PR、Issue、聊天、尚未接 MCP 的 Agent</td></tr><tr><td>完成并保存批注</td><td>发布到本机素材库，可重开编辑</td><td>保留评审记录、组织资源关系</td></tr><tr><td>发送反馈</td><td>固定当前版本并排队交付</td><td>已配置 MCP 的 Agent 读取并回复</td></tr></table></div>
+<p>发送确认面板中检查全部页面与附件。React 诊断 JSON 默认包含，可取消；图片按需授权。发送成功代表本地接受排队，后续同步和 Agent 处理分别完成。</p>
+<h3>6. 验证离线与恢复同步</h3>
+<ol><li>服务在线时确认已初始化工作区，并保存一份有编号的反馈。</li><li>停止本机服务，保留扩展启用。在普通页面继续编辑、截图、保存。可用预留编号时，离线发布沿用正式地址；号段耗尽时保留草稿，等待重连。</li><li>恢复 <code>npm run server</code>。等待后台重试或点击「立即同步」。</li><li>打开素材库，检查正文、地址、截图和附件。重启服务再检查一次，确认 SQLite 持久化。</li><li>可另在网页素材库和扩展离线副本编辑同一资源，验证冲突保留双方；独立记录仍可同步。不要把冲突当作自动覆盖的成功。</li></ol>
+<h3>排查入口</h3>
+<ul><li>无工具栏：确认扩展已加载，在普通可注入网页启用；浏览器内部页面可能限制扩展注入。</li><li>无源码位置：使用 React 开发示例；任意生产网站并不保证保留开发元数据。</li><li>无同步：核对端口、本机服务与工作区绑定；首次连接和补充号段需要服务。</li><li>Agent 无提交：核对令牌、服务在线状态、是否选择「发送」，再调用 <code>list_submissions</code>。保存与复制不会自动授权代理读取。</li></ul>
+<p>下一步：<a href="../ARCHITECTURE.md">架构</a> · <a href="../MCP-AGENT-GUIDE.md">MCP Agent 接入</a> · <a href="../../CONTRIBUTING.md">贡献</a></p></article><article id="architecture"><div class="section-meta">GUIDE 02 <a href="../ARCHITECTURE.md">Markdown ↗</a></div><h2>架构设计</h2>
+<p>Annotation All v0.1.0 是 Chrome Manifest V3 扩展与单工作区本机服务的组合。页面采集、资源模型、离线同步和代理交付有明确边界。</p>
+<h3>系统全景</h3>
+<figure class="architecture-figure"><svg viewBox="0 0 784 112" role="img" aria-label="架构关系简图"><rect x="12" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="98" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">页面 / Shadow DOM</text><text x="194" y="61" fill="#60a5fa" font-size="14">→</text><rect x="205" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="291" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">IndexedDB 离线副本</text><text x="387" y="61" fill="#60a5fa" font-size="14">→</text><rect x="398" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="484" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">Node + SQLite</text><text x="580" y="61" fill="#60a5fa" font-size="14">→</text><rect x="591" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="677" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">MCP Agent</text></svg><figcaption>结构概览；完整关系与事务时序见下方 Mermaid 定义。</figcaption></figure>
+<div class="code-block"><div class="code-head"><span>架构图 · Mermaid 源码</span><button class="copy-code" type="button">复制代码</button></div><pre><code>flowchart LR
+  P[真实网页 / React / 同源 iframe] --&gt; O[MV3 注入覆盖层\nShadow DOM]
+  API[window.annotation\n会话对象句柄] &lt;--&gt; O
+  O --&gt; B[扩展后台\n消息来源校验]
+  B &lt;--&gt; I[(IndexedDB\n草稿 / 附件 / 离线资源 / 待同步队列)]
+  I &lt;--&gt;|HTTP / 幂等键 / 版本戳| S[Node.js 24+\n127.0.0.1:4400]
+  S &lt;--&gt; Q[(SQLite\n资源 / BLOB / 回执 / 提交快照)]
+  L[React 网页素材库] &lt;--&gt; S
+  A[用户配置的 Agent] &lt;--&gt;|MCP / Bearer| S
+  S --&gt; E[SSE / 可选 Webhook]
+  E --&gt; A</code></pre></div>
+<h3>扩展：采集与隔离</h3>
+<p>扩展使用 <code>activeTab</code>、<code>alarms</code>、<code>scripting</code>、<code>storage</code>，本机服务 host permission 限于 <code>http://127.0.0.1/*</code>。后台在指定标签页和文档注入脚本，并处理截图、存储与内部消息来源验证。批注 UI 在 Shadow DOM 中呈现，覆盖层不改写网页源文件。</p>
+<p>点选 DOM 元素生成目标资源；一个评论可关联多个目标。开放 Shadow DOM 与同源 iframe 可向内选择；跨源 iframe 和 canvas 以外层元素为目标。样式面板临时预览文字、颜色、尺寸、间距、Flex/Grid；取消、删除或退出撤销预览。布局草稿保留父子层级与容器局部坐标，线框模式使用同一份草稿。</p>
+<h3>资源图与地址 <code>[100.1.1]</code></h3>
+<figure class="architecture-figure"><svg viewBox="0 0 784 112" role="img" aria-label="架构关系简图"><rect x="12" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="98" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">[100] 反馈根</text><text x="194" y="61" fill="#60a5fa" font-size="14">→</text><rect x="205" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="291" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">[100.1] 评论</text><text x="387" y="61" fill="#60a5fa" font-size="14">→</text><rect x="398" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="484" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">[100.1.1] 文件</text><text x="580" y="61" fill="#60a5fa" font-size="14">→</text><rect x="591" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="677" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">[100.2] DOM 目标</text></svg><figcaption>结构概览；完整关系与事务时序见下方 Mermaid 定义。</figcaption></figure>
+<div class="code-block"><div class="code-head"><span>架构图 · Mermaid 源码</span><button class="copy-code" type="button">复制代码</button></div><pre><code>graph TD
+  R[&quot;[100] page-feedback&quot;] --&gt;|owns| C[&quot;[100.1] comment&quot;]
+  C --&gt;|owns| F[&quot;[100.1.1] file&quot;]
+  R --&gt;|owns| T[&quot;[100.2] dom-element&quot;]
+  C --&gt;|annotates| T
+  C -. references .-&gt; X[&quot;[101] 已发布资源&quot;]</code></pre></div>
+<p>这是示意树，实际编号依创建顺序分配。<code>ResourceAddress {rootId, localPath}</code> 是值对象，根编号从 <code>100</code> 起、子编号从 <code>1</code> 起。一个根与其 <code>owns</code> 子树构成聚合。<code>ResourceTree</code> 修改树；<code>ResourceGraph</code> 解析引用、反向批注和导出。改名与同树排序保持地址；跨归属移动或独立发布会分配新地址，旧引用可能缺失。导出包含入口、可达资源和缺失地址。</p>
+<p>DOM 目标的 <code>component</code>、<code>diagnostic</code>、<code>details</code> 属于同一目标，不因 props/state 或 CSS 诊断另建子资源。React 来源依赖开发元数据；Markdown 默认显示定位与组件摘要，不展开完整诊断。</p>
+<h3>IndexedDB：离线事务与号段</h3>
+<p>首次连接本机服务取得库标识，并为副本预留连续根号段。创建跨页草稿时消费编号，草稿从一开始即有正式数字地址；发布和复制保留该地址。离线能力要求初始化完成且有剩余号段。耗尽时保留草稿，重连后继续。</p>
+<figure class="architecture-figure"><svg viewBox="0 0 784 112" role="img" aria-label="架构关系简图"><rect x="12" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="98" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">扩展 UI</text><text x="194" y="61" fill="#60a5fa" font-size="14">→</text><rect x="205" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="291" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">IndexedDB 事务</text><text x="387" y="61" fill="#60a5fa" font-size="14">→</text><rect x="398" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="484" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">幂等提交</text><text x="580" y="61" fill="#60a5fa" font-size="14">→</text><rect x="591" y="24" width="172" height="64" rx="8" fill="#1e1f22" stroke="#3c82f7" stroke-opacity=".6"/><text x="677" y="61" text-anchor="middle" fill="#f5f6f8" font-size="12">SQLite + 回执</text></svg><figcaption>结构概览；完整关系与事务时序见下方 Mermaid 定义。</figcaption></figure>
+<div class="code-block"><div class="code-head"><span>架构图 · Mermaid 源码</span><button class="copy-code" type="button">复制代码</button></div><pre><code>sequenceDiagram
+  participant UI as 扩展 UI
+  participant IDB as IndexedDB
+  participant S as 本机服务
+  participant DB as SQLite
+  UI-&gt;&gt;IDB: 发布资源 + 同步意图 + 稳定幂等键（同一事务）
+  IDB-&gt;&gt;S: 排队提交（base / stamp / key）
+  S-&gt;&gt;DB: 校验版本、写资源与回执（同一事务）
+  DB--&gt;&gt;S: 提交确认
+  S--&gt;&gt;IDB: 回执
+  Note over IDB,S: 回复丢失时沿用原键重放
+  IDB-&gt;&gt;IDB: 确认后清除待同步意图</code></pre></div>
+<p>共同根的写入按序同步，版本冲突保留双方并留在队列，不阻塞无关根。拉取快照时跳过仍有本地待提交变更的根。不能因响应丢失而换新键创建第二次写入；<code>WRITE_OUTCOME_UNKNOWN</code> 需要按原意图确认/重放。</p>
+<h3>本机 Node + SQLite</h3>
+<p>服务默认仅监听 <code>127.0.0.1:4400</code>。Node.js 24+ 的 <code>node:sqlite</code> 保存资源聚合、摘要、库标识、版本戳、附件 BLOB、提交快照、事件与幂等回执。附件与所属记录同事务更新；请求上限为 32 MiB。普通素材库 HTTP 不开放跨源访问。</p>
+<p><code>GET /library/</code> 提供 React 素材库；<code>POST /api/v1/library</code> 承载显式业务操作；<code>GET /api/v1/library/resources/100.1</code> 返回资源视图，带文件扩展名时返回附件字节。根级 <code>stamp</code> 是不透明并发令牌，写入使用已观察版本。跨根移动在一个事务内提交双方，不留半棵树。</p>
+<p>扩展和网页复用对象 SDK 与 React 界面，TanStack Query 只缓存目录和目标摘要。编辑会话持有自己的草稿与观察版本，不能用查询缓存替换编辑前提。</p>
+<h3><code>window.annotation</code> 页面 API</h3>
+<p>开启扩展后，当前文档获得跨环境对象句柄。使用 <code>Object.keys(handle)</code> 发现公开成员，读取 <code>state</code> 得到快照。</p>
+<div class="code-block"><div class="code-head"><span>js</span><button class="copy-code" type="button">复制代码</button></div><pre><code>const api = window.annotation;
+if (!api) throw new Error(&#x27;请先在当前页面启用 Annotation All&#x27;);
+console.log(api.session.state);
+console.log(Object.keys(api.feedback));
+const markdown = await api.feedback.format();
+console.log(markdown);
+await api.session.flush();</code></pre></div>
+<div class="table-wrap"><table><tr><th>对象</th><th>公开能力</th></tr><tr><td><code>session</code></td><td><code>state</code>、<code>flush()</code></td></tr><tr><td><code>toolbar</code> / <code>settings</code></td><td>暂停、画笔、结构、布局开关；标记可见性、autoSubmit</td></tr><tr><td><code>selection</code> / <code>structure</code></td><td>选择目标、聚焦组件、深度、返回完整路径、发起批注</td></tr><tr><td><code>layout</code> / <code>drawing</code></td><td>样式属性、移动、排序；撤销与清空笔迹</td></tr><tr><td><code>layout.canvas</code></td><td>page/wireframe 模式、导入元素、放置、编辑、换父级、移除</td></tr><tr><td><code>feedback</code></td><td><code>active</code>、<code>list()</code>、<code>get(id)</code>、<code>add(target,text)</code>、<code>format()</code></td></tr><tr><td><code>images</code></td><td><code>items</code>、<code>result</code>、<code>active</code>、<code>open(id)</code></td></tr></table></div>
+<div class="code-block"><div class="code-head"><span>js</span><button class="copy-code" type="button">复制代码</button></div><pre><code>const api = window.annotation;
+const comment = api.feedback.add(&#x27;button.primary&#x27;, &#x27;请检查按钮间距&#x27;);
+// 选择器应唯一；也支持视口坐标 {x, y}
+console.log(comment.state);
+const unsubscribe = api.subscribe((event) =&gt; console.log(event));
+// 完成观察后：unsubscribe();</code></pre></div>
+<p>选择器用 <code> &gt;&gt;&gt; </code> 进入开放 Shadow DOM，用 <code> ::frame </code> 进入同源 iframe。恢复失败返回 <code>missing</code> 或 <code>ambiguous</code>，不会给不确定元素应用预览。删除批注、关闭编辑器、切换地址或结束会话后，相应旧句柄调用会抛错，应重新读取。文件列表只含元数据；截图、发送、保存到素材库通过扩展 UI 执行。</p>
+<h3>代理交付边界</h3>
+<p>发送在固定版本上创建提交快照。MCP 沿快照自有关系读取，不遍历外部引用，不读取未发送草稿。授权图片是当次成品，不包含原始图片；取消 React 诊断只影响提交，本地仍保留。SSE 与 Webhook 负责通知，Agent 的运行、连接和处理由用户配置。</p>
+<p>详见 <a href="../MCP-AGENT-GUIDE.md">MCP Agent 指南</a>。来源：上游 <code>README.md</code>、<code>design.md</code>、<code>server/design.md</code>、<code>docs/feedback-delivery.md</code>；事实口径以 v0.1.0 为准。</p></article><article id="mcp"><div class="section-meta">GUIDE 03 <a href="../MCP-AGENT-GUIDE.md">Markdown ↗</a></div><h2>AI Coding Agent 接入指南</h2>
+<p>Annotation All v0.1.0 · 适用于支持 Streamable HTTP 与自定义请求头的 Claude Code、Cursor、OpenCode 和自定义 MCP 客户端。客户端须由用户安装、运行和授权；本产品不托管或自动启动 Agent。</p>
+<h3>1. 启动与认证</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>export ANNOTATION_DB=&quot;$HOME/.local/state/annotation-all/annotation-all-library.sqlite&quot;
+export ANNOTATION_AGENT_TOKEN=&#x27;replace-with-your-long-random-token&#x27;
+npm run server</code></pre></div>
+<p>连接地址 <code>http://127.0.0.1:4400/mcp</code>，transport 为 <strong>Streamable HTTP</strong>，每个请求携带 <code>Authorization: Bearer &lt;token&gt;</code>。<code>/mcp</code> 是无状态 JSON 响应接口。不要把 <code>/api/v1/events</code> 当作旧版 MCP SSE transport。</p>
+<p>通用客户端配置示意；具体配置文件与字段由客户端版本决定，请对照客户端文档映射 <code>url</code> 与 <code>headers</code>：</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;annotation-all&quot;: {
+      &quot;url&quot;: &quot;http://127.0.0.1:4400/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer REPLACE_WITH_LOCAL_TOKEN&quot;
+      }
+    }
+  }
+}</code></pre></div>
+<p>OpenCode 配置格式示意（确认所用版本支持 remote MCP 自定义头）：</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code>{
+  &quot;mcp&quot;: {
+    &quot;annotation-all&quot;: {
+      &quot;type&quot;: &quot;remote&quot;,
+      &quot;url&quot;: &quot;http://127.0.0.1:4400/mcp&quot;,
+      &quot;enabled&quot;: true,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer REPLACE_WITH_LOCAL_TOKEN&quot; }
+    }
+  }
+}</code></pre></div>
+<p>Claude Code / Cursor 可在各自 MCP 设置中添加同一 URL 和认证头；以客户端的连接验证结果和 <code>tools/list</code> 返回为准。示例中的令牌必须在本机替换，不提交到 Git。</p>
+<h3>2. 工具契约</h3>
+<div class="table-wrap"><table><tr><th>工具</th><th>参数</th><th>作用与使用约束</th></tr><tr><td><code>list_submissions</code></td><td><code>{after}</code></td><td>按事件序号翻页；从返回数据推进游标，不用资源 ID 替代事件序号</td></tr><tr><td><code>get_submission</code></td><td><code>{id}</code></td><td>读取冻结提交、证据清单与回复；使用列表返回的真实提交 ID</td></tr><tr><td><code>read_attachment</code></td><td><code>{id, hash}</code></td><td>读取该提交获授权的内容与 Base64；hash 取自证据清单</td></tr><tr><td><code>reply_to_feedback</code></td><td><code>{id, stamp, feedbackId, body, requestId}</code></td><td>指向同一提交版本和反馈；在同一提交中按 requestId 去重</td></tr></table></div>
+<p>工具的精确 JSON Schema 通过 MCP <code>tools/list</code> 发现。不要假设参数类型、响应包装或额外状态字段；<code>stamp</code> 是不透明版本令牌。反馈 ID 与附件 hash 来自 <code>get_submission</code>，不从可见编号推算。地址 <code>[100.1.1]</code> 是资源地址，不是提交 ID。</p>
+<h3>3. 原始 MCP 握手与发现</h3>
+<p>以下命令使用 MCP 2025-03-26 协议握手示例；若客户端协商其他受支持版本，以协商结果为准。令牌变量须与服务配置一致。</p>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>curl -sS http://127.0.0.1:4400/mcp \
+  -H &quot;Authorization: Bearer $ANNOTATION_AGENT_TOKEN&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  --data &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;initialize&quot;,&quot;params&quot;:{&quot;protocolVersion&quot;:&quot;2025-03-26&quot;,&quot;capabilities&quot;:{},&quot;clientInfo&quot;:{&quot;name&quot;:&quot;annotation-smoke-test&quot;,&quot;version&quot;:&quot;1.0&quot;}}}&#x27;
+
+curl -sS http://127.0.0.1:4400/mcp \
+  -H &quot;Authorization: Bearer $ANNOTATION_AGENT_TOKEN&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  --data &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/list&quot;,&quot;params&quot;:{}}&#x27;
+
+curl -sS http://127.0.0.1:4400/mcp \
+  -H &quot;Authorization: Bearer $ANNOTATION_AGENT_TOKEN&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  --data &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;list_submissions&quot;,&quot;arguments&quot;:{&quot;after&quot;:0}}}&#x27;</code></pre></div>
+<p>正式 Agent 使用成熟 MCP SDK 完成 initialize、initialized 通知、发现与调用。上面的独立 curl 用于检查本机无状态入口，不替代客户端生命周期实现。</p>
+<h3>4. SSE 事件与断线续传</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code># 首次订阅
+curl -N http://127.0.0.1:4400/api/v1/events \
+  -H &quot;Authorization: Bearer $ANNOTATION_AGENT_TOKEN&quot; \
+  -H &#x27;Accept: text/event-stream&#x27;
+
+# 断线后：42 仅为示例，替换为已持久处理的最后事件 id
+curl -N http://127.0.0.1:4400/api/v1/events \
+  -H &quot;Authorization: Bearer $ANNOTATION_AGENT_TOKEN&quot; \
+  -H &#x27;Accept: text/event-stream&#x27; \
+  -H &#x27;Last-Event-ID: 42&#x27;</code></pre></div>
+<p>事件类型为 <code>submission.created</code> 与 <code>feedback.replied</code>。事件是通知，完整证据通过 MCP 读取。先持久处理结果，再推进本地游标。重连、进程崩溃与重复通知都应沿用原处理标识；不要把连接收到数据等同于开发任务已完成。</p>
+<h3>5. 可选 Webhook 与去重</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>export ANNOTATION_WEBHOOK_URL=&#x27;http://127.0.0.1:4500/annotation-events&#x27;
+export ANNOTATION_WEBHOOK_TOKEN=&#x27;replace-with-your-outbound-token&#x27;
+npm run server</code></pre></div>
+<p>服务顺序投递同一事件序列，成功响应后推进持久游标。未确认事件可能重复。<code>ANNOTATION_WEBHOOK_TOKEN</code> 是可选出站 Bearer 令牌，与 MCP 入站令牌用途不同。</p>
+<p>接收方事务伪代码（须接入自己的持久数据库与后台 worker）：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code>验证 Authorization 与预期出站令牌
+读取 Idempotency-Key；缺失则拒绝
+BEGIN TRANSACTION
+  INSERT webhook_inbox(key UNIQUE, payload)
+  若键已存在：核对原 payload，返回已有接收结果
+  将首次收到的事件写入持久待处理记录
+COMMIT
+返回 2xx
+后台 worker 读取待处理记录，通过 MCP 拉取提交</code></pre></div>
+<p>唯一键检查、事件落库和待处理记录必须原子完成。仅用内存 Set 会在重启后丢失去重。先确认收到再保存可能丢事件；在事务里等待 AI 处理则可能导致长时间超时。MCP 回复另用稳定 <code>requestId</code> 去重，不混用 HTTP 写入键。</p>
+<h3>6. 端到端联调</h3>
+<ol><li>按 <a href="../QUICKSTART.md">快速开始</a> 启动服务、React 示例，加载扩展并初始化工作区。</li><li>连接 MCP，运行 <code>tools/list</code>，确认四个工具可用。同时打开 SSE 订阅。</li><li>在 React 订单页给按钮添加反馈，截图并选择「发送反馈」。检查全部页面、React JSON 与图片授权。记录可见地址，但不把它当作提交 ID。</li><li>从 <code>submission.created</code> 通知或 <code>list_submissions({after:0})</code> 取得真实提交 ID。调用 <code>get_submission({id})</code>。</li><li>检查冻结版本、反馈 ID、资源与证据清单。用 <code>{id,hash}</code> 读取已授权附件；未授权附件不应出现在快照中。</li><li>调用 <code>reply_to_feedback</code>，使用返回的 <code>stamp</code> 与真实反馈 ID，body 写明已检查的证据和处理结论，requestId 使用持久稳定值。</li><li>以相同 requestId 和同一请求重试，检查没有重复回复。打开素材库，确认回复出现在原线程。</li><li>断开 SSE，产生新事件，再用最后持久处理的 <code>Last-Event-ID</code> 重连，确认可补读。Webhook 接收端重复发送同一键，检查只落库一次。</li></ol>
+<p>建议给 Agent 的工作指令：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code>读取 Annotation All 已发送提交。先列出新提交，再获取冻结证据。
+只读取该提交授权的附件；把 React 诊断视为采集时快照。
+任何修改前对照当前工作区源码验证目标。完成后按原提交、版本和反馈 ID 回复，
+重试沿用相同 requestId。不要把保存草稿、收到事件或发送排队当作任务完成。</code></pre></div>
+<h3>7. 权限与故障</h3>
+<p>未发送草稿不经协作工具开放。提交只沿自有关系生成，外部引用不会自动扩大授权；图片只含确认的成品。服务不可达时先核对端口与监听地址；认证失败时核对服务启动时的令牌和客户端头；列表为空时确认发送已同步。当前材料不保证每个客户端版本兼容，连接需实际联调。</p></article><article id="contributing"><div class="section-meta">GUIDE 04 <a href="../../CONTRIBUTING.md">Markdown ↗</a></div><h2>贡献指南</h2>
+<p>欢迎为 Annotation All 提交可复现问题、文档修正、设计评审和代码改进。本文针对 v0.1.0 源码工作流，请在仓库根目录执行测试命令。</p>
+<h3>环境与开发</h3>
+<p>需要 Node.js 24+、npm 和 Chromium。先阅读仓库 <code>AGENTS.md</code>、<code>design.md</code>、<code>server/design.md</code> 与 <code>docs/feedback-delivery.md</code>。</p>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>npm ci
+npm run build
+npm run dev</code></pre></div>
+<p>按 <a href="../QUICKSTART.md">快速开始</a> 加载 <code>extension/</code>，使用普通网页或 React 示例验证。更新扩展须按宿主流程重新加载或替换文件夹快照。</p>
+<h3>自动化验证</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>npm test
+npm exec -- playwright install chromium
+npm run test:browser</code></pre></div>
+<p>单元与契约测试覆盖资源模型、同步、附件校验和服务；浏览器测试使用临时 Chromium 配置与 SQLite，覆盖回复丢失重放、离线保存同步、网页修改拉回及并发冲突。不要用个人真实素材库作为测试 fixture。</p>
+<h3>Storybook 组件工作台</h3>
+<div class="code-block"><div class="code-head"><span>sh</span><button class="copy-code" type="button">复制代码</button></div><pre><code>npm run storybook
+# 另一个终端
+npm run storybook:test
+npm run storybook:verify
+npm run storybook:build</code></pre></div>
+<p>工作台默认 <a href="http://localhost:6012/">http://localhost:6012/</a>，提供设计系统、组件状态与 J1–J5 用户旅程。<code>storybook:verify</code> 需要开发服务器已启动；<code>storybook:test</code> 含交互与严格无障碍检查。状态来自内存 fixture，不接真实服务、剪贴板或扩展权限；仅明确选择「运行场景脚本」并重新挂载后执行交互。</p>
+<p>Storyfeedback 是开发期评审依赖，采用 PolyForm Noncommercial 1.0.0；它不属于 Annotation All 运行时功能。使用其评审集合时，提交 <code>.storybook/collections/</code> 中相关 JSON 与 assets。静态 Storybook 不提供写入服务。不要从依赖许可推断整个项目的许可，采用前核对仓库实际许可文件。</p>
+<h3>Issue 与 PR</h3>
+<p>报告包含：版本、操作系统、宿主/Chrome 版本、复现步骤、预期和实际结果、是否离线、脱敏日志。React 来源问题注明开发/生产构建。安全漏洞走 <a href="../../SECURITY.md">安全报告渠道</a>，避免在公开 Issue 放令牌或原始诊断。</p>
+<p>提交 PR 时：</p>
+<ol><li>说明用户问题与修改边界，关联相关 Issue；大范围模型变化先讨论契约。</li><li>复用现有资源地址、对象 SDK 与仓储事务，不在传输层复制领域规则。</li><li>保持格式与命名；不混入无关重排。保留旧数据、重试和并发写入行为。</li><li>记录运行过的命令与结果；未运行项明确原因。视觉变化附真实截图与相关 Story 状态，说明键盘和无障碍验证。</li><li>涉及同步、幂等键、地址迁移或授权边界时，提供专门回归用例。同步更新受影响的文档和示例。</li></ol>
+<p>讨论与贡献入口：<a href="https://github.com/aigotowork/annotation-all/issues">https://github.com/aigotowork/annotation-all/issues</a> · <a href="https://github.com/aigotowork/annotation-all/pulls">https://github.com/aigotowork/annotation-all/pulls</a></p></article><article id="security"><div class="section-meta">GUIDE 05 <a href="../../SECURITY.md">Markdown ↗</a></div><h2>安全与隐私边界</h2>
+<p>适用 Annotation All v0.1.0。这里说明数据路径与报告方式，不构成安全认证或审计证明。</p>
+<h3>本机服务与权限</h3>
+<ul><li>服务默认仅绑定 <code>127.0.0.1:4400</code>，是单工作区本机服务。普通素材库无需 Agent 令牌，不开放跨源访问。回环绑定不等于可安全暴露公网；共享本机进程与用户仍属于本地信任边界。</li><li>MCP <code>/mcp</code> 与 SSE <code>/api/v1/events</code> 需要 <code>ANNOTATION_AGENT_TOKEN</code> 对应的 Bearer 令牌。使用长随机令牌，仅在可信本机配置保存；发现泄漏后更换令牌、重启服务并更新客户端。</li><li>可选 Webhook 使用 <code>ANNOTATION_WEBHOOK_URL</code>；<code>ANNOTATION_WEBHOOK_TOKEN</code> 是出站认证。启用前确认目的地与数据接收权限。接收方持久处理 <code>Idempotency-Key</code>，不要因重复事件重复执行动作。</li><li>扩展后台验证内部消息来源，host permission 限本机回环地址。目标范围包括开放 Shadow DOM 和同源 iframe；跨源 iframe 与 canvas 不做内部选取承诺。</li></ul>
+<h3>数据保存在何处</h3>
+<p>草稿、离线资源、附件字节与待同步写入在扩展 IndexedDB；本机 SQLite 保存已发布资源、附件、版本、提交和回执。服务恢复后队列同步；产品不要求 Annotation All 云账号，也不内置云同步。连接外部 Agent 或 Webhook 后，数据会遵循你配置的接收方及其数据处理规则。</p>
+<p>React/DOM 诊断可能含 props、state、hooks、属性、表单状态和样式等现场数据，截图可能含可见个人信息。发送前检查确认面板：可取消 React JSON、按需选择图片。复制 Markdown 同样可能带有页面位置和正文，应按接收渠道审阅。</p>
+<h3>Agent 能读取什么</h3>
+<p>MCP 读取已发送的冻结提交，不开放未发送草稿。快照沿自有关系生成，不自动遍历外部引用。未授权附件不进入快照；图片授权只包含当次成品，不包含原图。取消 React 诊断只改变提交内容，本地保存内容仍保留。</p>
+<p>Agent 不是由扩展托管的执行器。收到事件或发送排队不会自动授权代码修改、命令执行或外部发布。用户应在所用 Agent 客户端中决定后续权限。</p>
+<h3>报告漏洞</h3>
+<p>优先使用仓库 <strong>Security → Advisories → Report a vulnerability</strong>（仅在维护者已启用私密报告时可用）：<a href="https://github.com/aigotowork/annotation-all/security/advisories">https://github.com/aigotowork/annotation-all/security/advisories</a>。若未启用，请在普通 Issue 仅请求私密联系渠道，等待维护者提供方式后再提交敏感细节。当前材料未指定安全邮箱或响应 SLA。</p>
+<p>报告包含影响版本、最小脱敏复现、受影响边界、预期/实际行为与影响分析。不要附真实令牌、数据库、私密页面截图或可公开利用的完整载荷。维护者确认后协调修复与披露时间；本文件不宣称已有多版本维护承诺。</p></article><footer>Annotation All v0.1.0 · 当前能力以源码与契约为准。<a href="../../site/index.html">返回官网 ↗</a></footer></main></div><script>
+const search=document.querySelector('#search');const articles=[...document.querySelectorAll('article')];
+search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();let visible=0;for(const article of articles){const match=!q||article.textContent.toLocaleLowerCase().includes(q);article.hidden=!match;if(match)visible++;const link=document.querySelector('nav a[href="#'+article.id+'"]');link.hidden=!match;}document.querySelector('.intro').hidden=!!q;document.querySelector('#empty').hidden=visible>0;document.querySelector('#result-count').textContent=visible+' 篇指南'+(q?'匹配':'');});
+document.querySelectorAll('.copy-code').forEach(button=>button.addEventListener('click',async()=>{const code=button.closest('.code-block').querySelector('code').textContent;try{await navigator.clipboard.writeText(code);button.textContent='已复制';}catch{const range=document.createRange();range.selectNodeContents(button.closest('.code-block').querySelector('code'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='已选中，请复制';}}));
+const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+entry.target.id));}}},{rootMargin:'-10% 0px -75% 0px'});articles.forEach(a=>observer.observe(a));
+</script></body></html>

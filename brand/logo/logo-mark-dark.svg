@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Annotation All Logo Mark (Dark Ground)">
+  <defs>
+    <linearGradient id="aa-dark-node" x1="92" y1="14" x2="112" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3c82f7"/>
+    </linearGradient>
+  </defs>
+  <!-- Open-corner precision viewfinder frame -->
+  <path
+    d="M 74 18 H 38 C 26.954 18 18 26.954 18 38 V 90 C 18 101.046 26.954 110 38 110 H 90 C 101.046 110 110 101.046 110 90 V 54"
+    stroke="#f5f6f8"
+    stroke-opacity="0.88"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Spatial coordinate anchor node -->
+  <circle cx="102" cy="26" r="12" fill="url(#aa-dark-node)"/>
+  <!-- Architectural geometric 'A' -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M 57 38 H 67 L 88 90 H 77.5 L 73.1 79 H 50.9 L 46.5 90 H 36 L 57 38 Z M 62 50.5 L 54.1 70 H 69.9 L 62 50.5 Z"
+    fill="#f5f6f8"
+  />
+</svg>

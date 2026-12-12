@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "dev": "node build.mjs --watch",
     "example:react": "vite --config examples/react/vite.config.mjs",
     "example:react:build": "vite build --config examples/react/vite.config.mjs",
