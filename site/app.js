@@ -446,49 +446,30 @@
   /* ---------- 5. Interactive Quick Start Install Tabs ---------- */
   const INSTALL_TABS = {
     chrome: {
-      title: '构建并加载 Chrome Manifest V3 扩展',
-      desc: '要求 Node.js 24+。克隆仓库并构建扩展后，在 chrome://extensions 开启开发者模式并选择构建产出的扩展目录。',
-      lang: 'bash',
-      code: `# 1. 克隆 Annotation All 仓库 (v0.1.0)
-git clone https://github.com/aigotowork/annotation-all.git
-cd annotation-all
-
-# 2. 安装依赖并构建 Chrome MV3 扩展（要求 Node.js 24+）
-npm install
-npm run build
-
-# 3. 打开 Chrome 扩展管理页：chrome://extensions
-#    开启「开发者模式」→ 点击「加载已解压的扩展程序」→ 选择 extension/dist`
+      title: '在 Chrome 中加载插件',
+      desc: '将右侧地址粘贴到浏览器地址栏，开启「开发者模式」，点击「加载已解压的扩展程序」，选择解压后的文件夹。进入普通网页后，在扩展菜单中固定 Annotation All。',
+      lang: '扩展管理地址',
+      code: 'chrome://extensions/'
     },
     opencode: {
-      title: '在 OpenCode 桌面端 / CLI 接入本机 MCP',
-      desc: '先启动 Annotation All 本机 SQLite 服务（127.0.0.1:4400），然后在 opencode.json 中登记 Streamable HTTP MCP 端点。',
-      lang: 'json · opencode.json',
-      code: `{
-  "mcp": {
-    "annotation-all": {
-      "type": "remote",
-      "url": "http://127.0.0.1:4400/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_LOCAL_AGENT_TOKEN"
-      },
-      "enabled": true
-    }
-  }
-}`
+      title: '在 OpenCode 桌面端加载插件',
+      desc: '在浏览器设置中打开扩展管理，选择「添加本地文件夹」，选中解压后的目录。更新时再次选择同一目录并确认替换，以保留已有素材。',
+      lang: '安装路径',
+      code: '浏览器设置 → 扩展管理 → 添加本地文件夹'
     },
     sqlite: {
       title: '启动本机 Node.js 24+ / SQLite 服务',
       desc: '本机服务使用原生 node:sqlite 持久化资源树、附件与版本戳，默认仅绑定回环地址 127.0.0.1:4400，无需云账号。',
       lang: 'bash',
-      code: `# 确认 Node.js 版本 >= 24（内置 node:sqlite 支持）
-node -v
-
-# 启动单工作区本机服务（默认监听 http://127.0.0.1:4400）
+      code: `# 可选：仅同步、附件链接和 Agent 交付需要服务。使用 Node.js 24+
+git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
+cd annotation-all
+npm ci
+npm run build
 npm run server
 
 # 启动后可访问本机网页素材库：
-# http://127.0.0.1:4400`
+# http://127.0.0.1:4400/library/`
     },
     mcp: {
       title: '标准 MCP Streamable HTTP 客户端配置与工具集',
@@ -542,7 +523,7 @@ npm run server
 
   if (copyInstallBtn && installCode) {
     copyInstallBtn.addEventListener('click', () => {
-      copyTextWithFeedback(installCode.textContent || '', copyInstallBtn, '复制命令');
+      copyTextWithFeedback(installCode.textContent || '', copyInstallBtn, '复制');
     });
   }
 

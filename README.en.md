@@ -22,7 +22,7 @@ Select the actual page element, attach a comment, and include screenshots, layou
 Requires **Node.js 24+**. Run commands from the source repository root. Initial downloads and builds depend on your environment.
 
 ```sh
-git clone https://github.com/aigotowork/annotation-all.git
+git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
 cd annotation-all
 npm ci
 npm run build
@@ -102,7 +102,7 @@ Tools: `list_submissions` → `get_submission` → `read_attachment` → `reply_
 
 ## Local-first, with explicit conditions
 
-Offline work requires an initialized workspace and available reserved root numbers. First connection and replenishing numbers require the local service. Resource changes and sync intents commit in one IndexedDB transaction, then synchronize to SQLite. Version conflicts preserve both sides. The default service binds only to loopback. Annotation All does not require a cloud account and does not include cloud sync, hosted agents, or a managed multiplayer workspace.
+Annotate, save and copy local Markdown without a server from the first launch. Use server v0.1.1 or newer to synchronize offline IDs. Resource changes and sync intents commit in one IndexedDB transaction, then synchronize to SQLite. Version conflicts preserve both sides. The default service binds only to loopback. Annotation All does not require a cloud account and does not include cloud sync, hosted agents, or a managed multiplayer workspace.
 
 ## Roadmap
 

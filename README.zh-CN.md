@@ -22,7 +22,7 @@
 需要 **Node.js 24+**。以下命令在源码仓库根目录执行，首次安装耗时取决于环境。
 
 ```sh
-git clone https://github.com/aigotowork/annotation-all.git
+git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
 cd annotation-all
 npm ci
 npm run build
@@ -102,7 +102,7 @@ npm run server
 
 ## 本地优先的实际边界
 
-离线编辑需已初始化工作区且有预留编号，首次连接与补充号段需要服务。队列和资源在同一 IndexedDB 事务写入，恢复连接后同步；冲突保留双方，不静默覆盖。本机服务默认仅绑定回环地址，产品无需云账号，不内置云同步、托管 Agent 或多人云工作区。
+插件首次启动即可离线编辑、保存和复制本地 Markdown。同步离线编号请使用 v0.1.1 或更高版本的服务。队列和资源在同一 IndexedDB 事务写入，恢复连接后同步；冲突保留双方，不静默覆盖。本机服务默认仅绑定回环地址，产品无需云账号，不内置云同步、托管 Agent 或多人云工作区。
 
 ## 路线图
 

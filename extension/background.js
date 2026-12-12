@@ -227,7 +227,11 @@ async function libraryOperation(message, sender) {
       return dispatchLibrary(localLibrary, { operation: "formatPageDraft", args: [message.id, message.version ?? null, message.page] });
     }
     if (message.action === "copyPageDraft") {
-      if (!await sync()) throw new LibraryCallError("TRANSPORT_UNAVAILABLE", "资源上传失败，未完成复制：无法连接本机素材库服务");
+      if (!await sync()) {
+        if (await replica.isBound()) throw new LibraryCallError("TRANSPORT_UNAVAILABLE", "资源上传失败，未完成复制：无法连接本机素材库服务");
+        const markdown = await dispatchLibrary(localLibrary, { operation: "formatPageDraft", args: [message.id, message.version ?? null, message.page] });
+        return { markdown, local: true };
+      }
       await prepareNumbers();
       const published = await dispatchLibrary(localLibrary, { operation: "publishPageDraft", args: [message.id, message.version ?? null, message.page] });
       const synced = await sync();

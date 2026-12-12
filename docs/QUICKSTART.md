@@ -1,13 +1,15 @@
 # 3 分钟快速开始
 
-Annotation All v0.1.0 · 从页面批注到结构化交付。以下时间指完成依赖安装后的操作路径；首次下载与构建耗时取决于环境。
+Annotation All v0.1.1 · 从页面批注到结构化交付。以下时间指完成依赖安装后的操作路径；首次下载与构建耗时取决于环境。
 
-## 0. 安装与构建
+直接[下载插件 ZIP](https://github.com/aigotowork/annotation-all/releases/download/v0.1.1/annotation-all-chrome-v0.1.1.zip)，解压到固定目录，按下方 Chrome 或 OpenCode 说明选择包含 `manifest.json` 的文件夹即可。无需先构建或启动服务。
 
-需要 Node.js 24+、npm，以及支持本地扩展的 Chrome / OpenCode 桌面端。所有 npm 命令在 Annotation All 源码仓库根目录执行。
+## 0. 可选：从源码构建
+
+从源码构建或运行本机服务才需要 Node.js 24+、npm，以及支持本地扩展的 Chrome / OpenCode 桌面端。所有 npm 命令在 Annotation All 源码仓库根目录执行。
 
 ```sh
-git clone https://github.com/aigotowork/annotation-all.git
+git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
 cd annotation-all
 npm ci
 npm run build
@@ -39,7 +41,7 @@ npm run server
 
 打开 <http://127.0.0.1:4400/library/>。服务使用 Node.js 内置 `node:sqlite`，默认仅监听回环地址。素材库本身无需代理令牌；MCP / SSE 要求 Bearer 令牌。端口可通过 `ANNOTATION_PORT` 调整，并须在扩展选项中同步设置，重新打开标注会话与素材库标签页。
 
-首次连接初始化本地工作区并预领根编号。先完成这一步，再验证离线采集。
+插件首次启动即可离线采集、保存和复制本地 Markdown。需要同步时，请启动 v0.1.1 或更高版本的服务。
 
 ## 4. React 练习：给按钮带上组件证据
 
@@ -68,7 +70,7 @@ python3 -m http.server 4398 --bind 127.0.0.1 --directory examples
 ## 6. 验证离线与恢复同步
 
 1. 服务在线时确认已初始化工作区，并保存一份有编号的反馈。
-2. 停止本机服务，保留扩展启用。在普通页面继续编辑、截图、保存。可用预留编号时，离线发布沿用正式地址；号段耗尽时保留草稿，等待重连。
+2. 停止本机服务，保留扩展启用。在普通页面继续编辑、截图、保存。没有预留号段时，插件自动分配离线编号。
 3. 恢复 `npm run server`。等待后台重试或点击「立即同步」。
 4. 打开素材库，检查正文、地址、截图和附件。重启服务再检查一次，确认 SQLite 持久化。
 5. 可另在网页素材库和扩展离线副本编辑同一资源，验证冲突保留双方；独立记录仍可同步。不要把冲突当作自动覆盖的成功。

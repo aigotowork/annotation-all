@@ -929,12 +929,15 @@
       render();
       return;
     }
+    let local = false;
     const markdown = (async () => {
       const current = notes;
       persistDraft();
       await draftWrite;
       if (notes !== current) throw new Error("当前文档已变化");
-      return materials.copyPageDraft(draft.id, draft.page?.version, draftContents());
+      const result = await materials.copyPageDraft(draft.id, draft.page?.version, draftContents());
+      local = result.local === true;
+      return local ? result.markdown : result;
     })();
     try {
       if (navigator.clipboard?.write && typeof ClipboardItem === "function") {
@@ -942,7 +945,7 @@
           new Blob([text], { type: "text/plain" })) })]);
         await Promise.all([markdown, clipboardWrite]);
       } else await navigator.clipboard.writeText(await markdown);
-      setNotice("已复制反馈 Markdown");
+      setNotice(local ? "已复制本地 Markdown（不含附件链接）" : "已复制反馈 Markdown");
     } catch (error) {
       setNotice(error.message?.startsWith("资源上传失败") ? error.message : `无法复制反馈：${error.message}`);
     }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Annotation All",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "为网页和截图添加批注，离线保存，并自动同步到网页版素材库。",
   "permissions": [
     "activeTab",
