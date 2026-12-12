@@ -1,0 +1,314 @@
+// Semantic content styles for ShareFeedbackDialog and DiagnosticDialog.
+// Modal shell, header, close button, scrolling body, and footer bar are owned by DialogShell.
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ba-control-h-md);
+  padding: 0 var(--ba-space-4);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-pill);
+  background: transparent;
+  color: var(--ba-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--ba-surface-hover);
+    border-color: var(--ba-border-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.shareBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-4);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-3);
+  padding: var(--ba-space-4);
+  border-radius: var(--ba-radius-md);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-subtle);
+}
+
+.pageHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ba-space-3);
+  flex-wrap: wrap;
+}
+
+.pageTitleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ba-ink);
+}
+
+.currentBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-accent-soft);
+  color: var(--ba-accent-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pageUrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--ba-ink-muted);
+  font-size: 12px;
+  text-decoration: none;
+  border-radius: var(--ba-radius-xs);
+  transition: color var(--ba-duration-fast) ease;
+
+  &:hover {
+    color: var(--ba-accent-foreground);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.pageUrlText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-2);
+}
+
+.itemRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ba-space-2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ba-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.addressTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface-hover);
+  color: var(--ba-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.itemText {
+  min-width: 0;
+  flex: 1;
+}
+
+.subList {
+  margin: 4px 0 0 18px;
+  padding: 0 0 0 10px;
+  list-style: none;
+  border-left: 1px solid var(--ba-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metaNote {
+  font-size: 12px;
+  color: var(--ba-ink-muted);
+  padding-left: 4px;
+  overflow-wrap: anywhere;
+}
+
+.pageStats {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ba-ink-muted);
+}
+
+.consentGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-2);
+  padding: var(--ba-space-3) var(--ba-space-4);
+  border-radius: var(--ba-radius-md);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-subtle);
+}
+
+.policySummary {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ba-ink-muted);
+}
+
+// DiagnosticDialog content
+.diagnosticBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-4);
+}
+
+.summaryGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ba-space-3);
+  padding: var(--ba-space-4);
+  border-radius: var(--ba-radius-md);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-subtle);
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  dt {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ba-ink-subtle);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ba-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.summaryItemWide {
+  grid-column: 1 / -1;
+}
+
+.monoValue {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.rawDetails {
+  border-radius: var(--ba-radius-md);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-subtle);
+  overflow: hidden;
+}
+
+.rawSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ba-space-3) var(--ba-space-4);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ba-ink-muted);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: "展开";
+    font-size: 11px;
+    color: var(--ba-accent-foreground);
+  }
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.rawDetails[open] .rawSummary {
+  border-bottom: 1px solid var(--ba-border);
+
+  &::after {
+    content: "收起";
+  }
+}
+
+.code {
+  margin: 0;
+  max-height: 45vh;
+  overflow: auto;
+  padding: var(--ba-space-4);
+  background: var(--ba-surface-subtle);
+  color: var(--ba-ink-muted);
+  white-space: pre;
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}

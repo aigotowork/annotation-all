@@ -1,0 +1,12 @@
+.preview {
+  --wireframe-stroke: var(--agd-stroke, currentColor);
+  --wireframe-fill: var(--agd-fill, transparent);
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.part { stroke: var(--wireframe-stroke); stroke-width: 1; fill: var(--wireframe-fill); }
+.accent { stroke: var(--wireframe-stroke); stroke-width: 1; fill: var(--agd-bar, currentColor); }
+.caption { fill: var(--agd-text-3, currentColor); font: 8px system-ui, sans-serif; }

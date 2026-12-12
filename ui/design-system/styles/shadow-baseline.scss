@@ -1,0 +1,44 @@
+/* The extension owns its ShadowRoot; document-level resets stay outside it. */
+:host {
+  all: initial;
+  font: 400 16px/1.5 system-ui, sans-serif;
+  direction: ltr;
+  text-align: start;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(*, *::before, *::after) { box-sizing: border-box; border: 0 solid; }
+:where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre, fieldset) { margin: 0; }
+:where(h1, h2, h3, h4, h5, h6, th) { font: inherit; }
+:where(ul, ol, menu) { list-style: none; margin: 0; padding: 0; }
+:where(button, input, textarea, select, optgroup) {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-transform: none;
+}
+:where(button, select, label, input[type="range"]) { cursor: pointer; }
+:where(button, input, select, textarea):disabled { cursor: default; }
+:where(a) { color: inherit; text-decoration: none; }
+:where(img, svg, video, iframe) { vertical-align: middle; }
+:where(img, video) { max-width: 100%; }
+:where(img) { display: block; }
+:where(fieldset) { min-inline-size: 0; padding: 0; }
+:where(legend) { padding: 0; }
+:where(table) { border-collapse: collapse; border-color: inherit; }
+:where(td, th) { padding: 0; vertical-align: top; text-align: start; }
+:where(code, kbd, samp, pre) { font-family: ui-monospace, monospace; font-size: inherit; }
+:where(textarea) { overflow: auto; }
+:where(hr) { margin: 0; block-size: 0; border-block-start-width: 1px; }
+:where([hidden]) { display: none !important; }
+:where(:focus-visible) { outline: 2px solid var(--ba-border-focus, Highlight); outline-offset: 2px; }
+::placeholder { color: var(--ba-text-muted, GrayText); opacity: 1; }
+input[type="number"] { appearance: textfield; }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }

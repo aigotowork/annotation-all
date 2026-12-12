@@ -1,0 +1,37 @@
+.tooltip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--ba-radius-pill);
+  color: var(--ba-ink-subtle);
+  cursor: help;
+  transition:
+    color var(--ba-duration-fast) ease,
+    background-color var(--ba-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ba-ink);
+    background-color: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tooltipIcon {
+  display: block;
+  flex-shrink: 0;
+}

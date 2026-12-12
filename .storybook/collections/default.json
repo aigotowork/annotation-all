@@ -1,0 +1,2115 @@
+{
+  "schemaVersion": 4,
+  "id": "default",
+  "name": "default",
+  "view": "grid",
+  "createdAt": "2026-12-08T21:14:41.246Z",
+  "updatedAt": "2026-12-12T07:11:15.550Z",
+  "revision": 26,
+  "receipts": {},
+  "items": [
+    {
+      "id": "item-f147124a3c3e",
+      "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+      "height": 824,
+      "position": {
+        "x": -27,
+        "y": -10
+      }
+    },
+    {
+      "id": "item-1cfb8db077ac",
+      "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft"
+    }
+  ],
+  "threads": [
+    {
+      "id": "thread-9b7bceb88bde",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-f147124a3c3e",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "span[role=\"status\"]",
+          "html": "<span class=\"_pausedStatus_jeqs2_131\" role=\"status\">已暂停</span>",
+          "text": "已暂停",
+          "role": "status",
+          "component": {
+            "name": "ToolbarOverlay",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "lineNumber": 81,
+              "columnNumber": 21
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 919,
+              "height": 824
+            },
+            "state": {},
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 263,
+              "columnNumber": 31
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-08T21:18:56.962Z",
+      "resolvedAt": "2026-12-11T18:16:00.468Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-f147124a3c3e",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "span[role=\"status\"]",
+              "html": "<span class=\"_pausedStatus_jeqs2_131\" role=\"status\">已暂停</span>",
+              "text": "已暂停",
+              "role": "status",
+              "component": {
+                "name": "ToolbarOverlay",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 81,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 919,
+                  "height": 824
+                },
+                "state": {},
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 263,
+                  "columnNumber": 31
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "span[role=\"status\"]",
+                "html": "<span class=\"_pausedStatus_jeqs2_131\" role=\"status\">已暂停</span>",
+                "text": "已暂停",
+                "role": "status",
+                "component": {
+                  "name": "ToolbarOverlay",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 81,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 919,
+                    "height": 824
+                  },
+                  "state": {},
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 263,
+                    "columnNumber": 31
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 263,
+              "column": 31
+            },
+            {
+              "type": "react",
+              "name": "ToolbarOverlay",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 81,
+              "column": 21
+            }
+          ],
+          "id": "message-3f8c6270052a",
+          "author": "user",
+          "body": "这里是不是没有必要有这些文字啊？我们整个 icon 不都已经能表达状态了吗？包括旁边的这个也是。",
+          "createdAt": "2026-12-08T21:18:56.962Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-702b135589fe",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-f147124a3c3e",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"设置\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_jeqs2_187\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "设置",
+          "component": {
+            "name": "Control",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 502,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 824
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 75,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T18:14:40.534Z",
+      "resolvedAt": "2026-12-12T07:10:02.241Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-f147124a3c3e",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"设置\"]",
+              "html": "<button type=\"button\" class=\"_controlButton_jeqs2_187\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+              "text": "",
+              "role": "button",
+              "name": "设置",
+              "component": {
+                "name": "Control",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 502,
+                  "columnNumber": 29
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 824
+                },
+                "state": {
+                  "aria-pressed": "false",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 75,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"设置\"]",
+                "html": "<button type=\"button\" class=\"_controlButton_jeqs2_187\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+                "text": "",
+                "role": "button",
+                "name": "设置",
+                "component": {
+                  "name": "Control",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 502,
+                    "columnNumber": 29
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 824
+                  },
+                  "state": {
+                    "aria-pressed": "false",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 75,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 75,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "Control",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 502,
+              "column": 29
+            }
+          ],
+          "id": "message-7959fb4d2c95",
+          "author": "user",
+          "body": "这里的 icon 样式画的有点问题",
+          "createdAt": "2026-12-11T18:14:40.534Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-658e85f35a72",
+      "status": "open",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-f147124a3c3e",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"组件结构\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_9efnn_148\" aria-label=\"组件结构\" aria-pressed=\"false\" disabled=\"\" data-ba-control=\"structure\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h10M4 10h8M4 15h7m7-8 1.5 3.5L23 12l-3.5 1.5L18 17l-1.5-3.5L13 12l3.5-1.5Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "组件结构",
+          "component": {
+            "name": "ComponentStructureButton",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/component-structure-button.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 319,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 824
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": true
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/component-structure-button.tsx",
+              "lineNumber": 8,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T18:31:07.422Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-f147124a3c3e",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"组件结构\"]",
+              "html": "<button type=\"button\" class=\"_controlButton_9efnn_148\" aria-label=\"组件结构\" aria-pressed=\"false\" disabled=\"\" data-ba-control=\"structure\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h10M4 10h8M4 15h7m7-8 1.5 3.5L23 12l-3.5 1.5L18 17l-1.5-3.5L13 12l3.5-1.5Z\"></path></svg></button>",
+              "text": "",
+              "role": "button",
+              "name": "组件结构",
+              "component": {
+                "name": "ComponentStructureButton",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/component-structure-button.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 319,
+                  "columnNumber": 29
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 824
+                },
+                "state": {
+                  "aria-pressed": "false",
+                  "disabled": true
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/component-structure-button.tsx",
+                  "lineNumber": 8,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"组件结构\"]",
+                "html": "<button type=\"button\" class=\"_controlButton_9efnn_148\" aria-label=\"组件结构\" aria-pressed=\"false\" disabled=\"\" data-ba-control=\"structure\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h10M4 10h8M4 15h7m7-8 1.5 3.5L23 12l-3.5 1.5L18 17l-1.5-3.5L13 12l3.5-1.5Z\"></path></svg></button>",
+                "text": "",
+                "role": "button",
+                "name": "组件结构",
+                "component": {
+                  "name": "ComponentStructureButton",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/component-structure-button.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 319,
+                    "columnNumber": 29
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 824
+                  },
+                  "state": {
+                    "aria-pressed": "false",
+                    "disabled": true
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/component-structure-button.tsx",
+                    "lineNumber": 8,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/component-structure-button.tsx",
+              "line": 8,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "ComponentStructureButton",
+              "file": "./ui/overlay/toolbar/component-structure-button.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/component-structure-button.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 319,
+              "column": 29
+            }
+          ],
+          "id": "message-0d884bf27a03",
+          "author": "user",
+          "body": "暂停状态和这几个按钮现在看似乎是直接绑定的？是不是本质上没有必要绑定啊？因为它也可以点击这几个按钮进入这个状态嘛。我觉得没有必要把这两个状态绑定，没有意义啊？",
+          "createdAt": "2026-12-11T18:31:07.422Z"
+        },
+        {
+          "sources": [],
+          "id": "message-bf6791dd26a6",
+          "author": "user",
+          "body": "如果真的一定有绑定的必要，那也就没有必要全部展示出来呀。如果一定是绑定的，点击之后再弹开显示这个内容就行，关掉它就自动收起来了，这样才能保证我们 bar 本身的简洁性啊。",
+          "createdAt": "2026-12-11T18:32:07.501Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-5b7a8f19f0c4",
+      "status": "open",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"收起工具栏\"]",
+          "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+          "text": "",
+          "role": "button",
+          "name": "收起工具栏",
+          "component": {
+            "name": "ToolbarOverlay",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "lineNumber": 87,
+              "columnNumber": 21
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 738
+            },
+            "state": {
+              "aria-expanded": "true",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 730,
+              "columnNumber": 27
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T18:54:58.773Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"收起工具栏\"]",
+              "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+              "text": "",
+              "role": "button",
+              "name": "收起工具栏",
+              "component": {
+                "name": "ToolbarOverlay",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 87,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 738
+                },
+                "state": {
+                  "aria-expanded": "true",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 730,
+                  "columnNumber": 27
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"收起工具栏\"]",
+                "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+                "text": "",
+                "role": "button",
+                "name": "收起工具栏",
+                "component": {
+                  "name": "ToolbarOverlay",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 87,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 738
+                  },
+                  "state": {
+                    "aria-expanded": "true",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 730,
+                    "columnNumber": 27
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 730,
+              "column": 27
+            },
+            {
+              "type": "react",
+              "name": "ToolbarOverlay",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 87,
+              "column": 21
+            }
+          ],
+          "id": "message-1d06d04198f5",
+          "author": "user",
+          "body": "这个 icon 画得很奇怪啊，肯定有问题，看一下啥原因。我觉得是不是用一个向右的小箭头，没有横杠的那种比较合适呢？因为它代表的是收起来嘛。",
+          "createdAt": "2026-12-11T18:54:58.773Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-79499e283a51",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"设置\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "设置",
+          "component": {
+            "name": "Control",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 474,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 738
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 77,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T19:41:08.730Z",
+      "resolvedAt": "2026-12-12T05:34:11.931Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"设置\"]",
+              "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+              "text": "",
+              "role": "button",
+              "name": "设置",
+              "component": {
+                "name": "Control",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 474,
+                  "columnNumber": 29
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 738
+                },
+                "state": {
+                  "aria-pressed": "false",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 77,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"设置\"]",
+                "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+                "text": "",
+                "role": "button",
+                "name": "设置",
+                "component": {
+                  "name": "Control",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 474,
+                    "columnNumber": 29
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 738
+                  },
+                  "state": {
+                    "aria-pressed": "false",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 77,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 77,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "Control",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 474,
+              "column": 29
+            }
+          ],
+          "id": "message-0f03b95aa517",
+          "author": "user",
+          "body": "这个 icon 画得很奇怪，包括最后的关闭的按钮，看看是不是 svg 画得有问题。最后的关闭按钮，其实不应该用关闭，而是用 > 这样的符号比较好，因为代表着收起来……\n你可以截图看看效果，很奇怪的",
+          "createdAt": "2026-12-11T19:41:08.730Z"
+        },
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "section.sample-card > div:nth-of-type(2) > article:nth-of-type(1) > button",
+              "html": "<button>查看</button>",
+              "text": "查看",
+              "role": "button",
+              "name": "查看",
+              "context": "#20261207-081 新加坡 · Orchard 更新于今天 10:24 待发货 查看",
+              "lookAlikes": 3,
+              "component": {
+                "name": "SampleHostPage",
+                "source": {
+                  "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 73,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 735
+                },
+                "state": {
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                  "lineNumber": 80,
+                  "columnNumber": 25
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "section.sample-card > div:nth-of-type(2) > article:nth-of-type(1) > button",
+                "html": "<button>查看</button>",
+                "text": "查看",
+                "role": "button",
+                "name": "查看",
+                "context": "#20261207-081 新加坡 · Orchard 更新于今天 10:24 待发货 查看",
+                "lookAlikes": 3,
+                "component": {
+                  "name": "SampleHostPage",
+                  "source": {
+                    "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 73,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 735
+                  },
+                  "state": {
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                    "lineNumber": 80,
+                    "columnNumber": 25
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "line": 80,
+              "column": 25
+            },
+            {
+              "type": "react",
+              "name": "SampleHostPage",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 73,
+              "column": 21
+            },
+            {
+              "type": "screenshot",
+              "asset": {
+                "id": "1797054807521.png",
+                "name": "screenshot.png",
+                "mediaType": "image/png",
+                "size": 65271,
+                "location": {
+                  "type": "local",
+                  "path": "assets/1797054807521.png"
+                }
+              },
+              "width": 480,
+              "height": 735,
+              "capturedAt": "2026-12-11T19:51:12.369Z",
+              "markers": [
+                {
+                  "label": "1.1",
+                  "threadId": "thread-5b7a8f19f0c4",
+                  "messageId": "message-1d06d04198f5",
+                  "x": 452,
+                  "y": 652
+                },
+                {
+                  "label": "2.1",
+                  "threadId": "thread-79499e283a51",
+                  "messageId": "message-0f03b95aa517",
+                  "x": 395,
+                  "y": 658
+                }
+              ]
+            }
+          ],
+          "id": "message-a31d4724c464",
+          "author": "user",
+          "body": "验证自动截图与 payload 预览（临时测试）",
+          "createdAt": "2026-12-11T19:51:12.372Z"
+        },
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "div.sample-card-heading",
+              "html": "<div class=\"sample-card-heading\"><strong>最近发布</strong><span>共 24 条记录</span></div>",
+              "text": "最近发布共 24 条记录",
+              "component": {
+                "name": "SampleHostPage",
+                "source": {
+                  "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 80,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 738
+                },
+                "state": {},
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                  "lineNumber": 37,
+                  "columnNumber": 23
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "div.sample-card-heading",
+                "html": "<div class=\"sample-card-heading\"><strong>最近发布</strong><span>共 24 条记录</span></div>",
+                "text": "最近发布共 24 条记录",
+                "component": {
+                  "name": "SampleHostPage",
+                  "source": {
+                    "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 80,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 738
+                  },
+                  "state": {},
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                    "lineNumber": 37,
+                    "columnNumber": 23
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "line": 37,
+              "column": 23
+            },
+            {
+              "type": "react",
+              "name": "SampleHostPage",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 80,
+              "column": 21
+            }
+          ],
+          "id": "message-f3cd75575e8e",
+          "author": "user",
+          "body": "看看效果",
+          "createdAt": "2026-12-11T20:09:13.367Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-03f42f4855c4",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "h1",
+          "html": "<h1>发布清单</h1>",
+          "text": "发布清单",
+          "role": "heading",
+          "name": "发布清单",
+          "component": {
+            "name": "SampleHostPage",
+            "source": {
+              "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "lineNumber": 80,
+              "columnNumber": 21
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 738
+            },
+            "state": {},
+            "usage": {
+              "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "lineNumber": 16,
+              "columnNumber": 25
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T20:09:49.313Z",
+      "resolvedAt": "2026-12-12T04:44:20.758Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "h1",
+              "html": "<h1>发布清单</h1>",
+              "text": "发布清单",
+              "role": "heading",
+              "name": "发布清单",
+              "component": {
+                "name": "SampleHostPage",
+                "source": {
+                  "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 80,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 738
+                },
+                "state": {},
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                  "lineNumber": 16,
+                  "columnNumber": 25
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "h1",
+                "html": "<h1>发布清单</h1>",
+                "text": "发布清单",
+                "role": "heading",
+                "name": "发布清单",
+                "component": {
+                  "name": "SampleHostPage",
+                  "source": {
+                    "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 80,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 738
+                  },
+                  "state": {},
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                    "lineNumber": 16,
+                    "columnNumber": 25
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "line": 16,
+              "column": 25
+            },
+            {
+              "type": "react",
+              "name": "SampleHostPage",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 80,
+              "column": 21
+            }
+          ],
+          "id": "message-ffe7cfca2727",
+          "author": "user",
+          "body": "看看效果 2",
+          "createdAt": "2026-12-11T20:09:49.313Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-218575f744ab",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "header.sample-header",
+          "html": "<header class=\"sample-header\"><div><p>运营中心 / 订单管理</p><h1>发布清单</h1></div><button class=\"sample-primary\">创建发布</button></header>",
+          "text": "运营中心 / 订单管理发布清单创建发布",
+          "component": {
+            "name": "SampleHostPage",
+            "source": {
+              "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "lineNumber": 80,
+              "columnNumber": 21
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 738
+            },
+            "state": {},
+            "usage": {
+              "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "lineNumber": 9,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-11T20:21:30.212Z",
+      "resolvedAt": "2026-12-12T04:44:25.854Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "header.sample-header",
+              "html": "<header class=\"sample-header\"><div><p>运营中心 / 订单管理</p><h1>发布清单</h1></div><button class=\"sample-primary\">创建发布</button></header>",
+              "text": "运营中心 / 订单管理发布清单创建发布",
+              "component": {
+                "name": "SampleHostPage",
+                "source": {
+                  "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 80,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 738
+                },
+                "state": {},
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                  "lineNumber": 9,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "header.sample-header",
+                "html": "<header class=\"sample-header\"><div><p>运营中心 / 订单管理</p><h1>发布清单</h1></div><button class=\"sample-primary\">创建发布</button></header>",
+                "text": "运营中心 / 订单管理发布清单创建发布",
+                "component": {
+                  "name": "SampleHostPage",
+                  "source": {
+                    "fileName": "./ui/stories/fixtures/SampleHostPage.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 80,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 738
+                  },
+                  "state": {},
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/SampleHostPage.tsx",
+                    "lineNumber": 9,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/SampleHostPage.tsx",
+              "line": 9,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "SampleHostPage",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/fixtures/SampleHostPage.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 80,
+              "column": 21
+            }
+          ],
+          "id": "message-d623b0267b71",
+          "author": "user",
+          "body": "再测试一下，看看效果。",
+          "createdAt": "2026-12-11T20:21:30.212Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-ce7607d05018",
+      "status": "open",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"设置\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "设置",
+          "component": {
+            "name": "Control",
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 474,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 735
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 77,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-12T04:45:18.587Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"设置\"]",
+              "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+              "text": "",
+              "role": "button",
+              "name": "设置",
+              "component": {
+                "name": "Control",
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 474,
+                  "columnNumber": 29
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 735
+                },
+                "state": {
+                  "aria-pressed": "false",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 77,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"设置\"]",
+                "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+                "text": "",
+                "role": "button",
+                "name": "设置",
+                "component": {
+                  "name": "Control",
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 474,
+                    "columnNumber": 29
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 735
+                  },
+                  "state": {
+                    "aria-pressed": "false",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 77,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 77,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "Control",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 474,
+              "column": 29
+            },
+            {
+              "type": "screenshot",
+              "asset": {
+                "id": "1797054807522.png",
+                "name": "screenshot.png",
+                "mediaType": "image/png",
+                "size": 66507,
+                "location": {
+                  "type": "local",
+                  "path": "assets/1797054807522.png"
+                }
+              },
+              "width": 480,
+              "height": 735,
+              "capturedAt": "2026-12-12T04:45:18.580Z",
+              "markers": [
+                {
+                  "label": "1.1",
+                  "threadId": "thread-5b7a8f19f0c4",
+                  "messageId": "message-1d06d04198f5",
+                  "x": 452,
+                  "y": 652
+                },
+                {
+                  "label": "2.1",
+                  "threadId": "thread-79499e283a51",
+                  "messageId": "message-0f03b95aa517",
+                  "x": 395,
+                  "y": 658
+                },
+                {
+                  "label": "2.2",
+                  "threadId": "thread-79499e283a51",
+                  "messageId": "message-a31d4724c464",
+                  "x": 339,
+                  "y": 325.59375
+                },
+                {
+                  "label": "2.3",
+                  "threadId": "thread-79499e283a51",
+                  "messageId": "message-f3cd75575e8e",
+                  "x": 452,
+                  "y": 181
+                }
+              ]
+            }
+          ],
+          "id": "message-75c4a676b8ce",
+          "author": "user",
+          "body": "这个 icon 画得很奇怪，包括最后的关闭的按钮，看看是不是 svg 画得有问题。最后的关闭按钮，其实不应该用关闭，而是用 > 这样的符号比较好，因为代表着收起来……\n你可以截图看看效果，很奇怪的",
+          "createdAt": "2026-12-12T04:45:18.587Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-195d639862ff",
+      "status": "resolved",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"设置\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "设置",
+          "component": {
+            "name": "Control",
+            "tree": [
+              "ToolbarHarness",
+              "ToolbarOverlay",
+              "Control"
+            ],
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 49,
+              "columnNumber": 1
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 474,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 735
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 77,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-12T05:27:49.374Z",
+      "resolvedAt": "2026-12-12T05:28:46.310Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"设置\"]",
+              "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+              "text": "",
+              "role": "button",
+              "name": "设置",
+              "component": {
+                "name": "Control",
+                "tree": [
+                  "ToolbarHarness",
+                  "ToolbarOverlay",
+                  "Control"
+                ],
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 49,
+                  "columnNumber": 1
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 474,
+                  "columnNumber": 29
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 735
+                },
+                "state": {
+                  "aria-pressed": "false",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 77,
+                  "columnNumber": 21
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"设置\"]",
+                "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+                "text": "",
+                "role": "button",
+                "name": "设置",
+                "component": {
+                  "name": "Control",
+                  "tree": [
+                    "ToolbarHarness",
+                    "ToolbarOverlay",
+                    "Control"
+                  ],
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 49,
+                    "columnNumber": 1
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 474,
+                    "columnNumber": 29
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 735
+                  },
+                  "state": {
+                    "aria-pressed": "false",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 77,
+                    "columnNumber": 21
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 77,
+              "column": 21
+            },
+            {
+              "type": "react",
+              "name": "Control",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 49,
+              "column": 1
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 474,
+              "column": 29
+            },
+            {
+              "type": "screenshot",
+              "asset": {
+                "id": "1797053269346.png",
+                "name": "screenshot.png",
+                "mediaType": "image/png",
+                "size": 64937,
+                "location": {
+                  "type": "local",
+                  "path": "assets/1797053269346.png"
+                }
+              },
+              "width": 480,
+              "height": 735,
+              "capturedAt": "2026-12-12T05:27:49.366Z",
+              "markers": [
+                {
+                  "label": "6.1",
+                  "threadId": "thread-195d639862ff",
+                  "messageId": "message-565870901c2d",
+                  "x": 439,
+                  "y": 658
+                }
+              ]
+            }
+          ],
+          "id": "message-565870901c2d",
+          "author": "user",
+          "body": "验收测试：检查组件行号、组件树、时间戳截图和单标号",
+          "createdAt": "2026-12-12T05:27:49.374Z"
+        },
+        {
+          "id": "message-368659635852",
+          "author": "agent",
+          "body": "Agent 端到端接口回复测试通过",
+          "createdAt": "2026-12-12T05:28:46.273Z"
+        },
+        {
+          "id": "message-ab0e2a4dad57",
+          "author": "agent",
+          "body": "已完成验收，自动 resolve",
+          "createdAt": "2026-12-12T05:28:46.299Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-132f4497dca1",
+      "status": "open",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"收起工具栏\"]",
+          "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+          "text": "",
+          "role": "button",
+          "name": "收起工具栏",
+          "component": {
+            "name": "ToolbarOverlay",
+            "tree": [
+              "ToolbarHarness",
+              "ToolbarOverlay"
+            ],
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 115,
+              "columnNumber": 8
+            },
+            "usage": {
+              "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "lineNumber": 94,
+              "columnNumber": 21
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 735
+            },
+            "state": {
+              "aria-expanded": "true",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 730,
+              "columnNumber": 27
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-12T05:34:34.436Z",
+      "messages": [
+        {
+          "anchor": {
+            "type": "element",
+            "itemId": "item-1cfb8db077ac",
+            "target": {
+              "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+              "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+              "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+              "selector": "button[aria-label=\"收起工具栏\"]",
+              "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+              "text": "",
+              "role": "button",
+              "name": "收起工具栏",
+              "component": {
+                "name": "ToolbarOverlay",
+                "tree": [
+                  "ToolbarHarness",
+                  "ToolbarOverlay"
+                ],
+                "source": {
+                  "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 115,
+                  "columnNumber": 8
+                },
+                "usage": {
+                  "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                  "lineNumber": 94,
+                  "columnNumber": 21
+                }
+              },
+              "snapshot": {
+                "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                "viewport": {
+                  "width": 480,
+                  "height": 735
+                },
+                "state": {
+                  "aria-expanded": "true",
+                  "disabled": false
+                },
+                "usage": {
+                  "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                  "lineNumber": 730,
+                  "columnNumber": 27
+                }
+              }
+            }
+          },
+          "sources": [
+            {
+              "type": "html",
+              "target": {
+                "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+                "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+                "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+                "selector": "button[aria-label=\"收起工具栏\"]",
+                "html": "<button type=\"button\" class=\"_toggleContent_12md0_258 _expandedToggle_12md0_285\" aria-label=\"收起工具栏\" data-ba-control=\"toggle\" aria-expanded=\"true\"><span class=\"_toggleIcon_12md0_302\"><svg aria-hidden=\"true\" class=\"_toggleGlyph_12md0_294\" data-active=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path class=\"_toggleTopLine_12md0_320\" d=\"M6 7h12\"></path><path class=\"_toggleMiddleLine_12md0_321\" d=\"M6 12h8\"></path><path class=\"_toggleBottomLine_12md0_325\" d=\"M6 17h5\"></path><path class=\"_toggleSparkle_12md0_339\" d=\"M17 13v7m-3.5-3.5h7\"></path></svg></span></button>",
+                "text": "",
+                "role": "button",
+                "name": "收起工具栏",
+                "component": {
+                  "name": "ToolbarOverlay",
+                  "tree": [
+                    "ToolbarHarness",
+                    "ToolbarOverlay"
+                  ],
+                  "source": {
+                    "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 115,
+                    "columnNumber": 8
+                  },
+                  "usage": {
+                    "fileName": "/ui/stories/fixtures/ToolbarHarness.tsx",
+                    "lineNumber": 94,
+                    "columnNumber": 21
+                  }
+                },
+                "snapshot": {
+                  "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+                  "viewport": {
+                    "width": 480,
+                    "height": 735
+                  },
+                  "state": {
+                    "aria-expanded": "true",
+                    "disabled": false
+                  },
+                  "usage": {
+                    "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+                    "lineNumber": 730,
+                    "columnNumber": 27
+                  }
+                }
+              }
+            },
+            {
+              "type": "code",
+              "file": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx"
+            },
+            {
+              "type": "code",
+              "file": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 730,
+              "column": 27
+            },
+            {
+              "type": "react",
+              "name": "ToolbarOverlay",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx"
+            },
+            {
+              "type": "code",
+              "file": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "line": 115,
+              "column": 8
+            },
+            {
+              "type": "code",
+              "file": "/ui/stories/fixtures/ToolbarHarness.tsx",
+              "line": 94,
+              "column": 21
+            },
+            {
+              "type": "screenshot",
+              "asset": {
+                "id": "1797053674426.png",
+                "name": "screenshot.png",
+                "mediaType": "image/png",
+                "size": 65035,
+                "location": {
+                  "type": "local",
+                  "path": "assets/1797053674426.png"
+                }
+              },
+              "width": 480,
+              "height": 735,
+              "capturedAt": "2026-12-12T05:34:34.431Z",
+              "markers": [
+                {
+                  "label": "7.1",
+                  "threadId": "thread-132f4497dca1",
+                  "messageId": "message-0bdd8b6fb6f0",
+                  "x": 452,
+                  "y": 652
+                }
+              ]
+            }
+          ],
+          "id": "message-0bdd8b6fb6f0",
+          "author": "user",
+          "body": "这个 icon 画得很奇怪，包括最后的关闭的按钮，看看是不是 svg 画得有问题。最后的关闭按钮，其实不应该用关闭，而是用 > 这样的符号比较好，因为代表着收起来……\n你可以截图看看效果，很奇怪的",
+          "createdAt": "2026-12-12T05:34:34.436Z"
+        }
+      ]
+    },
+    {
+      "id": "thread-3d0b9a7894f1",
+      "status": "open",
+      "anchor": {
+        "type": "element",
+        "itemId": "item-1cfb8db077ac",
+        "target": {
+          "storyId": "03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft",
+          "title": "03-User-Journeys/J1 Toolbar Lifecycle",
+          "importPath": "./ui/stories/03-User-Journeys/J1-ToolbarLifecycle.stories.tsx",
+          "selector": "button[aria-label=\"设置\"]",
+          "html": "<button type=\"button\" class=\"_controlButton_12md0_162\" aria-label=\"设置\" data-ba-control=\"settings\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 3-1 3-3 1-2 4 2 3 1 3 4 2 3-2 3-1 2-4-2-3-1-3-4-2Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"></path></svg></button>",
+          "text": "",
+          "role": "button",
+          "name": "设置",
+          "component": {
+            "name": "Control",
+            "tree": [
+              "ToolbarHarness",
+              "ToolbarOverlay",
+              "Control"
+            ],
+            "source": {
+              "fileName": "./ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 49,
+              "columnNumber": 1
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 474,
+              "columnNumber": 29
+            }
+          },
+          "snapshot": {
+            "url": "http://localhost:6012/iframe.html?id=03-user-journeys-j1-toolbar-lifecycle--resume-paused-draft&viewMode=story",
+            "viewport": {
+              "width": 480,
+              "height": 738
+            },
+            "state": {
+              "aria-pressed": "false",
+              "disabled": false
+            },
+            "usage": {
+              "fileName": "/ui/overlay/toolbar/ToolbarOverlay.tsx",
+              "lineNumber": 77,
+              "columnNumber": 21
+            }
+          }
+        }
+      },
+      "createdAt": "2026-12-12T07:11:15.549Z",
+      "messages": [
+        {
+          "sources": [
+            {
+              "type": "screenshot",
+              "asset": {
+                "id": "1797059475531.png",
+                "name": "screenshot.png",
+                "mediaType": "image/png",
+                "size": 64569,
+                "location": {
+                  "type": "local",
+                  "path": "assets/1797059475531.png"
+                }
+              },
+              "width": 480,
+              "height": 738,
+              "capturedAt": "2026-12-12T07:11:15.542Z",
+              "markers": [
+                {
+                  "label": "8.1",
+                  "threadId": "thread-3d0b9a7894f1",
+                  "messageId": "message-dd3e436a5b2f",
+                  "x": 416.66668701171875,
+                  "y": 661.6666870117188
+                }
+              ]
+            }
+          ],
+          "id": "message-dd3e436a5b2f",
+          "author": "user",
+          "body": "这个 icon 画得很奇怪，包括最后的关闭的按钮，看看是不是 svg 画得有问题。最后的关闭按钮，其实不应该用关闭，而是用 > 这样的符号比较好，因为代表着收起来……\n你可以截图看看效果，很奇怪的",
+          "createdAt": "2026-12-12T07:11:15.549Z"
+        }
+      ]
+    }
+  ]
+}

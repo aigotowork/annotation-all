@@ -1,0 +1,144 @@
+.floatingCard {
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-lg);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+.pad_none {
+  padding: 0;
+}
+
+.pad_compact {
+  padding: var(--ba-space-4);
+}
+
+.pad_default {
+  padding: var(--ba-space-5);
+}
+
+.elev_panel {
+  box-shadow: var(--ba-shadow-panel);
+}
+
+.elev_popup {
+  box-shadow: var(--ba-shadow-md);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ba-z-modal);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  padding: var(--ba-space-4);
+  background: var(--ba-surface-scrim);
+  backdrop-filter: blur(4px);
+  color: var(--ba-ink);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-lg);
+  box-shadow: var(--ba-shadow-panel);
+  font: 13px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.width_sm {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.width_md {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.width_lg {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ba-space-3);
+  padding: var(--ba-space-5) var(--ba-space-5) var(--ba-space-4);
+  border-bottom: 1px solid var(--ba-border);
+  flex-shrink: 0;
+}
+
+.headingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ba-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--ba-space-2);
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-accent-soft);
+  color: var(--ba-accent-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ba-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  padding: var(--ba-space-5);
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.footer {
+  padding: var(--ba-space-4) var(--ba-space-5);
+  border-top: 1px solid var(--ba-border);
+  background: var(--ba-surface-subtle);
+  flex-shrink: 0;
+}

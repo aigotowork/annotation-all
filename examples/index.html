@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>标注练习 · 订单列表</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#172520;background:#f2f6f3}main{max-width:44rem;margin:3rem auto;padding:0 1rem}h1{margin:0 0 1.25rem}section{overflow:hidden;border:1px solid #ccdcd2;border-radius:.75rem;background:white}.filters{display:flex;flex-wrap:wrap;gap:.75rem;padding:1rem}select,input{font:inherit;padding:.5rem .75rem;border:1px solid #ccdcd2;border-radius:.5rem;background:white}table{width:100%;text-align:left;border-collapse:collapse}th,td{padding:.75rem 1rem;border-top:1px solid #ccdcd2}th{background:#edf4ef}.badge{background:#f8edca;border-radius:.4rem;padding:.25rem .5rem}.done{background:#e0f3e7}.customer-accent{color:#3fb189}
+</style>
+<main><h1>订单列表</h1>
+<p>这是纯 HTML 静态练习页，没有 React 组件或 JSX 来源。<a href="http://127.0.0.1:4397/">打开可交互的 React 订单示例（组件结构与源码位置）</a></p>
+<section aria-label="近期订单"><div class="filters"><input aria-label="搜索订单" placeholder="搜索订单号或客户"><select id="status" aria-label="订单状态"><option>全部状态</option><option>待处理</option><option>已完成</option></select></div>
+<table><thead><tr><th scope="col">订单</th><th scope="col">客户</th><th scope="col">状态</th></tr></thead><tbody><tr><td>#1042</td><td class="customer-accent">山间咖啡</td><td><span class="badge">待处理</span></td></tr><tr><td>#1041</td><td id="customer">北岸书店</td><td><span class="badge done">已完成</span></td></tr></tbody></table>
+</section></main>

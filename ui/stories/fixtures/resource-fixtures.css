@@ -1,0 +1,2 @@
+.resource-fixture { --resource-width: 1120px; min-height: 100vh; color: var(--ba-ink); background: var(--ba-surface-subtle); max-width: var(--resource-width); padding: var(--ba-space-5); margin: auto; font: 13px/1.5 system-ui, sans-serif; }
+.resource-fixture > .editor, .resource-fixture > .catalog-browser { background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-lg); }

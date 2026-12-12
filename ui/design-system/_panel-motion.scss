@@ -1,0 +1,15 @@
+// Presence attributes are the only lifecycle input; CSS owns reversible motion.
+@mixin panel-motion {
+  --panel-duration: 140ms;
+  --panel-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 var(--panel-offset-y, 4px);
+  scale: 0.98;
+  transform-origin: var(--panel-origin, bottom right);
+  transition: opacity var(--panel-duration) var(--panel-easing), translate var(--panel-duration) var(--panel-easing), scale var(--panel-duration) var(--panel-easing);
+  &[data-panel-present="true"] { visibility: visible; }
+  &[data-panel-open="true"] { opacity: 1; translate: 0 0; scale: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { transition: none; translate: none; scale: none; }
+}

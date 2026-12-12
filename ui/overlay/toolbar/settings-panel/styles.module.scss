@@ -1,0 +1,133 @@
+@use "../../../design-system/panel-motion" as motion;
+
+.settingsPanel {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + var(--ba-space-3));
+  z-index: var(--ba-z-panel);
+  width: 256px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  border-radius: var(--ba-radius-lg);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  box-shadow: var(--ba-shadow-panel);
+  cursor: default;
+  box-sizing: border-box;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  transition:
+    background-color var(--ba-duration-panel) ease,
+    border-color var(--ba-duration-panel) ease,
+    box-shadow var(--ba-duration-panel) ease;
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+
+  @include motion.panel-motion;
+
+  &.below {
+    --panel-offset-y: -4px;
+    --panel-origin: top right;
+  }
+}
+
+.settingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+  min-height: 28px;
+}
+
+.settingsBrand {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ba-ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  margin-block: 10px;
+  background: var(--ba-border);
+}
+
+.settingsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-2);
+}
+
+.settingsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-3);
+  min-height: 24px;
+}
+
+.settingsLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.15px;
+  color: var(--ba-ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.settingsLabelMarker {
+  color: var(--ba-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.colorOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-3);
+  padding: 2px 2px 4px;
+}
+
+.colorOption {
+  display: block;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--ba-radius-pill);
+  border: 2px solid transparent;
+  background-color: var(--swatch);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform var(--ba-duration-fast) var(--ba-ease-out),
+    box-shadow var(--ba-duration-fast) ease;
+
+  &:hover {
+    transform: scale(1.12);
+  }
+
+  &.selected {
+    transform: scale(0.92);
+    box-shadow:
+      0 0 0 2px var(--ba-surface),
+      0 0 0 4px var(--swatch);
+  }
+}

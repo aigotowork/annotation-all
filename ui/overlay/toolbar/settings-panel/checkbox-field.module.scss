@@ -1,0 +1,17 @@
+.container {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  gap: var(--ba-space-2);
+}
+
+.label {
+  padding-inline: 2px;
+  line-height: 20px;
+  font-size: 13px;
+  letter-spacing: -0.15px;
+  color: var(--ba-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+}

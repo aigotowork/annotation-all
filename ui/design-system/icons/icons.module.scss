@@ -1,0 +1,21 @@
+.transition {
+  --icon-duration: 160ms;
+  display: inline-grid;
+  vertical-align: middle;
+}
+.initial, .result {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--icon-duration) ease-out, transform var(--icon-duration) ease-out;
+  transform-origin: center;
+}
+.result { opacity: 0 !important; transform: rotate(-12deg) scale(0.7); }
+.initial { opacity: 1 !important; transform: none; }
+.transition[data-active="true"] {
+  .initial { opacity: 0 !important; transform: rotate(12deg) scale(0.7); }
+  .result { opacity: 1 !important; transform: none; }
+}
+.transition[data-busy="true"] { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .initial, .result { transition: none; transform: none; } }

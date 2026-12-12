@@ -1,0 +1,434 @@
+// Annotation Popup - Semantic --ba-* token stylesheet
+.transparentLayout { display: contents; }
+
+.popup {
+  svg[fill="none"] {
+    fill: none !important;
+  }
+
+  svg[fill="none"] :not([fill]) {
+    fill: none !important;
+  }
+}
+
+@keyframes popupEnter {
+  from { opacity: 0; translate: 0 var(--ba-space-1); scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes popupExit {
+  to { opacity: 0; translate: 0 var(--ba-space-1); scale: 0.98; }
+}
+
+@keyframes shake {
+  25%, 75% { translate: calc(-1 * var(--ba-space-1)) 0; }
+  50% { translate: var(--ba-space-1) 0; }
+}
+
+.popup {
+  position: fixed;
+  transform: translateX(-50%);
+  width: min(280px, calc(100vw - 24px));
+  padding: var(--ba-space-4) var(--ba-space-5);
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-lg);
+  box-shadow: var(--ba-shadow-panel);
+  z-index: 100001;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  will-change: transform, opacity;
+  opacity: 0;
+
+  &.enter {
+    animation: popupEnter var(--ba-duration-panel) var(--ba-ease-out) forwards;
+  }
+
+  &.entered {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) translateY(0);
+  }
+
+  &.exit {
+    pointer-events: none;
+    animation: popupExit var(--ba-duration-fast) ease-in forwards;
+  }
+
+  &.entered.shake {
+    animation: shake 250ms ease-out;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+  margin-bottom: var(--ba-space-3);
+}
+
+.element {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ba-ink-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.headerToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+
+  .element {
+    flex: 1;
+  }
+}
+
+.chevron {
+  color: var(--ba-ink-subtle);
+  transition: transform 250ms var(--ba-ease-out);
+  flex-shrink: 0;
+
+  &.expanded {
+    transform: rotate(90deg);
+  }
+}
+
+.stylesWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms var(--ba-ease-out);
+
+  &.expanded {
+    grid-template-rows: 1fr;
+  }
+}
+
+.stylesInner {
+  overflow: hidden;
+}
+
+.stylesBlock {
+  background: var(--ba-surface-input);
+  border-radius: var(--ba-radius-sm);
+  padding: var(--ba-space-3) var(--ba-space-4);
+  margin-bottom: var(--ba-space-3);
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.styleLine {
+  color: var(--ba-ink);
+  word-break: break-word;
+}
+
+.styleProperty {
+  color: var(--ba-code-property);
+}
+
+.styleValue {
+  color: var(--ba-ink-muted);
+}
+
+.timestamp {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ba-ink-subtle);
+  font-variant-numeric: tabular-nums;
+  margin-left: var(--ba-space-3);
+  flex-shrink: 0;
+}
+
+.quote {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ba-ink-muted);
+  margin-bottom: var(--ba-space-3);
+  padding: var(--ba-space-2) var(--ba-space-3);
+  background: var(--ba-surface-input);
+  border-radius: var(--ba-radius-xs);
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ba-space-3) var(--ba-space-4);
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--ba-surface-input);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-sm);
+  resize: none;
+  outline: none;
+  transition: border-color var(--ba-duration-fast) ease;
+
+  &:focus {
+    border-color: var(--ba-border-focus);
+  }
+
+  &::placeholder {
+    color: var(--ba-ink-subtle);
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ba-border-strong);
+    border-radius: var(--ba-radius-pill);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  margin-top: var(--ba-space-3);
+}
+
+.sourceAction {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: -2px 0 var(--ba-space-3);
+  padding: 2px 0;
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font: inherit;
+  font-size: 11px;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--ba-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--ba-radius-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    &.enter,
+    &.exit {
+      animation-duration: 1ms;
+      animation-delay: 0ms !important;
+    }
+  }
+}
+
+// Preserve the existing preview and editor endpoints. Only geometry and newly
+// available controls transition; the heading and note remain the same nodes.
+.sharedForm {
+  --card-motion: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding: var(--ba-space-4) var(--ba-space-5);
+  transition: padding var(--card-motion);
+
+  .header {
+    transition: margin-bottom var(--card-motion);
+  }
+
+  .element {
+    font-style: italic;
+    color: var(--ba-ink-muted);
+  }
+
+  .previewExcerpt {
+    display: none;
+  }
+
+  .headerToggle .chevron {
+    opacity: 1;
+    margin-left: 0;
+    transition:
+      margin-left var(--card-motion),
+      opacity 100ms ease-out,
+      transform var(--card-motion);
+  }
+
+  .sharedNote {
+    position: relative;
+    height: var(--editor-field-height, 57px);
+    border-radius: var(--ba-radius-sm);
+    overflow: clip;
+    transition: height var(--card-motion);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--field-border, var(--ba-border));
+      border-radius: inherit;
+      background: var(--ba-surface-input);
+      pointer-events: none;
+      transition:
+        opacity var(--card-motion),
+        border-color var(--card-motion);
+    }
+  }
+
+  .sharedNoteContent {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    transition: width var(--card-motion);
+  }
+
+  .sharedNote[data-truncated]::after {
+    content: "…";
+    position: absolute;
+    right: 0;
+    top: 0;
+    color: var(--ba-ink);
+    font-size: 13px;
+    line-height: 1.4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 80ms ease-out;
+  }
+
+  .textarea {
+    display: block;
+    width: calc(280px - 2rem);
+    max-width: calc(100vw - 24px - 2rem);
+    margin: 0;
+    background: transparent !important;
+    border-color: transparent !important;
+    transform: translate(0, 0);
+    transition:
+      transform var(--card-motion),
+      color var(--card-motion);
+  }
+
+  .sharedExtra,
+  .sharedActions {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows var(--card-motion),
+      opacity 80ms ease-out;
+  }
+
+  .sharedActions {
+    transition-delay: 0ms, 120ms;
+  }
+
+  .sharedExtraInner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .actions {
+    min-height: 0;
+    overflow: hidden;
+    transition: margin-top var(--card-motion);
+  }
+
+  &[data-preview] {
+    padding: var(--ba-space-3) var(--ba-space-4);
+
+    .header {
+      margin-bottom: 5px;
+    }
+
+    .previewExcerpt {
+      display: inline;
+    }
+
+    .element {
+      line-height: 1.4;
+    }
+
+    .chevron {
+      opacity: 0;
+      margin-left: -18px;
+    }
+
+    .sharedNote {
+      height: 20.2px;
+      border-radius: 0;
+    }
+
+    .sharedNote::before {
+      opacity: 0;
+    }
+
+    .textarea {
+      transform: translate(-11px, calc(-9px + (1.4em - 1lh) / 2));
+      color: var(--ba-ink);
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .sharedExtra,
+    .sharedActions {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition-delay: 0ms;
+    }
+
+    .actions {
+      margin-top: 0;
+    }
+
+    .stylesWrapper {
+      grid-template-rows: 0fr;
+    }
+
+    .sharedNote[data-truncated] {
+      .sharedNoteContent {
+        width: calc(100% - 12px);
+      }
+
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sharedForm {
+    --card-motion: 1ms linear;
+
+    .sharedActions,
+    .headerToggle .chevron {
+      transition: opacity 100ms ease-out;
+      transition-delay: 0ms;
+    }
+  }
+}

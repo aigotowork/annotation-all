@@ -1,0 +1,1091 @@
+@use "../../design-system/panel-motion" as motion;
+
+// Keep this overlay below the workspace toolbar while preserving internal stacking order.
+:global([data-ba-layout-root]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  .palette {
+    position: fixed;
+    right: var(--ba-space-6);
+    bottom: 76px;
+    max-height: calc(100vh - 108px);
+    pointer-events: auto;
+  }
+}
+
+// =============================================================================
+// Semantic Layout Theme Tokens (Page vs Wireframe)
+// =============================================================================
+
+.layoutRoot {
+  --ba-layout-accent: var(--ba-accent);
+  --ba-layout-accent-soft: var(--ba-accent-soft);
+  --ba-layout-stroke: color-mix(in srgb, var(--ba-layout-accent) 42%, transparent);
+  --ba-layout-fill: color-mix(in srgb, var(--ba-layout-accent) 7%, transparent);
+  --ba-layout-bar: color-mix(in srgb, var(--ba-layout-accent) 20%, transparent);
+  --ba-layout-bar-strong: color-mix(in srgb, var(--ba-layout-accent) 32%, transparent);
+
+  // Skeleton custom properties mapped to semantic tokens
+  --agd-stroke: var(--ba-layout-stroke);
+  --agd-fill: var(--ba-layout-fill);
+  --agd-bar: var(--ba-layout-bar);
+  --agd-bar-strong: var(--ba-layout-bar-strong);
+  --agd-text-3: var(--ba-layout-accent);
+  --agd-surface: var(--ba-surface);
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layoutRoot.wireframe,
+.layoutRoot[data-layout-mode="wireframe"] {
+  --ba-layout-accent: var(--ba-warning);
+  --ba-layout-accent-soft: var(--ba-warning-soft);
+}
+
+// Protect stroke-based SVG icons from host page CSS overrides.
+.overlay,
+.palette,
+.layoutTree,
+.layoutScopePreview {
+  svg[fill="none"] {
+    fill: none !important;
+  }
+
+  svg[fill="none"] :not([fill]) {
+    fill: none !important;
+  }
+}
+
+// =============================================================================
+// Blank Wireframe Canvas Backdrop
+// =============================================================================
+
+.blankCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ba-z-canvas);
+  background: var(--ba-surface-subtle);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ba-ink) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ba-duration-panel) var(--ba-ease-out);
+
+  &.visible {
+    opacity: 1;
+  }
+}
+
+// =============================================================================
+// Interactive Design Canvas Overlay
+// =============================================================================
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ba-z-outline);
+  pointer-events: none;
+  font-family: system-ui, -apple-system, sans-serif;
+
+  &.placing {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+
+  &.passthrough {
+    pointer-events: none;
+  }
+
+  &.overlayExiting {
+    opacity: 0;
+    transition: opacity var(--ba-duration-fast) ease;
+  }
+}
+
+// =============================================================================
+// Tier 1: Editable & Selected Placements (Active Scope)
+// =============================================================================
+
+.placement {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1.5px dashed color-mix(in srgb, var(--ba-layout-accent) 52%, transparent);
+  border-radius: var(--ba-radius-sm);
+  background: color-mix(in srgb, var(--ba-layout-accent) 7%, transparent);
+  box-shadow: var(--ba-shadow-sm);
+  pointer-events: auto;
+  cursor: move;
+  user-select: none;
+  transition:
+    border-color var(--ba-duration-fast) ease,
+    background var(--ba-duration-fast) ease,
+    box-shadow var(--ba-duration-fast) ease,
+    opacity var(--ba-duration-fast) ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--ba-layout-accent) 78%, transparent);
+    background: color-mix(in srgb, var(--ba-layout-accent) 10%, transparent);
+  }
+
+  &.selected {
+    border: 2px solid var(--ba-layout-accent);
+    background: color-mix(in srgb, var(--ba-layout-accent) 11%, transparent);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--ba-layout-accent) 22%, transparent),
+      var(--ba-shadow-md);
+    z-index: 2;
+
+    .handle,
+    .edgeHandle,
+    .deleteButton {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &.exiting {
+    opacity: 0;
+    transform: scale(0.96);
+    pointer-events: none;
+  }
+}
+
+.placementContent {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.componentName {
+  position: absolute;
+  top: -22px;
+  left: -1px;
+  max-width: 220px;
+  padding: 2px var(--ba-space-2);
+  border: 1px solid color-mix(in srgb, var(--ba-layout-accent) 36%, var(--ba-border));
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  font: 600 11px/1.25 system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--ba-shadow-sm);
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ba-layout-accent);
+    border-color: var(--ba-layout-accent);
+    color: var(--ba-ink-on-accent);
+    outline: none;
+  }
+}
+
+.placementAnnotation {
+  position: absolute;
+  bottom: var(--ba-space-2);
+  left: var(--ba-space-2);
+  max-width: calc(100% - 16px);
+  padding: 2px var(--ba-space-2);
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface);
+  border: 1px solid var(--ba-border);
+  color: var(--ba-ink-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ba-duration-fast) ease;
+
+  &.annotationVisible {
+    opacity: 1;
+  }
+}
+
+.placementDimensions {
+  position: absolute;
+  right: var(--ba-space-2);
+  bottom: var(--ba-space-2);
+  padding: 1px var(--ba-space-1);
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface);
+  border: 1px solid var(--ba-border);
+  color: var(--ba-ink-muted);
+  font: 500 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+}
+
+.deleteButton {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ba-border-strong);
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-surface);
+  color: var(--ba-ink-muted);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--ba-shadow-sm);
+  transition:
+    opacity var(--ba-duration-fast) ease,
+    background var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease;
+
+  .placement:hover & {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ba-danger);
+    border-color: var(--ba-danger);
+    color: var(--ba-ink-on-accent);
+    outline: none;
+  }
+}
+
+// Resize handles
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--ba-surface);
+  border: 1.5px solid var(--ba-layout-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ba-duration-fast) ease;
+}
+
+.handleNw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+
+.handleNe {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+
+.handleSe {
+  bottom: -5px;
+  right: -5px;
+  cursor: nwse-resize;
+}
+
+.handleSw {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+
+.edgeHandle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: var(--ba-layout-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ba-duration-fast) ease;
+}
+
+.edgeN {
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 12px;
+  cursor: ns-resize;
+}
+
+.edgeS {
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 12px;
+  cursor: ns-resize;
+}
+
+.edgeE {
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 24px;
+  cursor: ew-resize;
+}
+
+.edgeW {
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 24px;
+  cursor: ew-resize;
+}
+
+// Draw box, selection marquee, size badge, smart guides
+.drawBox,
+.selectBox {
+  position: fixed;
+  z-index: var(--ba-z-marker);
+  pointer-events: none;
+  border: 1.5px dashed var(--ba-layout-accent);
+  border-radius: var(--ba-radius-xs);
+  background: color-mix(in srgb, var(--ba-layout-accent) 10%, transparent);
+}
+
+.sizeIndicator {
+  position: fixed;
+  z-index: var(--ba-z-popover);
+  pointer-events: none;
+  padding: 2px var(--ba-space-2);
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface);
+  border: 1px solid var(--ba-border);
+  color: var(--ba-ink);
+  font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  box-shadow: var(--ba-shadow-sm);
+}
+
+.guideLine {
+  z-index: var(--ba-z-marker);
+  pointer-events: none;
+  background: var(--ba-layout-accent);
+  opacity: 0.72;
+}
+
+// =============================================================================
+// Tier 2 & Tier 3: Current Scope Boundary & Out-of-Scope Previews
+// =============================================================================
+
+.layoutScopePreview {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ba-z-canvas);
+  pointer-events: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.layoutScopeBounds {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1.5px dashed color-mix(in srgb, var(--ba-layout-accent) 72%, transparent);
+  border-radius: var(--ba-radius-sm);
+  background: color-mix(in srgb, var(--ba-layout-accent) 4%, transparent);
+  pointer-events: none;
+}
+
+.scopeBoundsTag {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  padding: 2px var(--ba-space-2);
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-layout-accent);
+  color: var(--ba-ink-on-accent);
+  font: 600 10px/1.3 system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  box-shadow: var(--ba-shadow-sm);
+}
+
+.layoutDropTarget {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--ba-layout-accent);
+  border-radius: var(--ba-radius-sm);
+  background: color-mix(in srgb, var(--ba-layout-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ba-layout-accent) 24%, transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.layoutNestedSection,
+.layoutNestedPlacement {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--ba-layout-accent) 32%, transparent);
+  border-radius: var(--ba-radius-sm);
+  background: color-mix(in srgb, var(--ba-layout-accent) 3%, transparent);
+  opacity: 0.48;
+  pointer-events: none;
+
+  .componentName {
+    opacity: 0.92;
+    font-weight: 500;
+    color: var(--ba-ink-muted);
+    border-color: var(--ba-border);
+  }
+}
+
+// =============================================================================
+// Left Component Tree Rail
+// =============================================================================
+
+.layoutTree {
+  position: fixed;
+  left: var(--ba-space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--ba-z-panel);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 144px;
+  max-height: min(420px, calc(100dvh - 140px));
+  padding: var(--ba-space-2);
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-md);
+  box-shadow: var(--ba-shadow-md);
+  font: 12px/1.4 system-ui, -apple-system, sans-serif;
+  transition:
+    width var(--ba-duration-panel) var(--ba-ease-out),
+    opacity var(--ba-duration-fast) ease;
+
+  &[data-expanded="true"] {
+    width: 224px;
+  }
+
+  &[data-expanded="false"] .layoutTreeList {
+    display: none;
+  }
+}
+
+.layoutTreeToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+  width: 100%;
+  padding: var(--ba-space-1) var(--ba-space-2);
+  border: 0;
+  border-radius: var(--ba-radius-sm);
+  background: transparent;
+  color: var(--ba-ink);
+  font: 600 12px/1.3 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--ba-layout-accent);
+  }
+
+  &:hover {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.layoutTreeToggleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layoutTreeList,
+.layoutTreeSublist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layoutTreeList {
+  margin-top: var(--ba-space-2);
+  padding-top: var(--ba-space-2);
+  border-top: 1px solid var(--ba-border);
+  overflow-y: auto;
+}
+
+.layoutTreeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+  padding: 2px var(--ba-space-1);
+  padding-inline-start: calc(var(--ba-space-1) + var(--tree-depth, 0) * 12px);
+  border-radius: var(--ba-radius-xs);
+  position: relative;
+
+  &[data-selected="true"] {
+    background: var(--ba-layout-accent-soft);
+
+    .layoutTreeLabel {
+      color: var(--ba-layout-accent);
+      font-weight: 600;
+    }
+
+    .layoutTreeDot {
+      background: var(--ba-layout-accent);
+    }
+  }
+
+  &[data-current-scope="true"] .layoutTreeDot {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ba-layout-accent) 35%, transparent);
+  }
+
+  &[data-drop-zone="inside"] {
+    outline: 1.5px solid var(--ba-layout-accent);
+    background: var(--ba-layout-accent-soft);
+  }
+
+  &[data-drop-zone="before"]::before,
+  &[data-drop-zone="after"]::after {
+    content: "";
+    position: absolute;
+    left: var(--ba-space-2);
+    right: var(--ba-space-2);
+    height: 2px;
+    background: var(--ba-layout-accent);
+    border-radius: 1px;
+  }
+
+  &[data-drop-zone="before"]::before {
+    top: -1px;
+  }
+
+  &[data-drop-zone="after"]::after {
+    bottom: -1px;
+  }
+}
+
+.layoutTreeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-ink-subtle);
+  flex-shrink: 0;
+}
+
+.layoutTreeLabel {
+  flex: 1;
+  min-width: 0;
+  padding: 2px var(--ba-space-1);
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: var(--ba-ink);
+  font: 500 12px/1.3 system-ui, -apple-system, sans-serif;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.layoutTreeEnter {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font-size: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+// =============================================================================
+// Right Floating Layout Palette
+// =============================================================================
+
+.palette {
+  position: fixed;
+  right: var(--ba-space-6);
+  bottom: 76px;
+  z-index: var(--ba-z-panel);
+  width: min(264px, calc(100vw - 24px));
+  max-height: calc(100vh - 108px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-3);
+  pointer-events: auto;
+  font: 12px/1.4 system-ui, -apple-system, sans-serif;
+  transition: opacity var(--ba-duration-fast) ease;
+
+  @include motion.panel-motion;
+
+  &.deemphasized,
+  &[data-panel-open="true"].deemphasized {
+    opacity: 0.56;
+
+    &:hover,
+    &:focus-within {
+      opacity: 0.96;
+    }
+  }
+}
+
+.deemphasized {
+  opacity: 0.56;
+
+  &:hover,
+  &:focus-within {
+    opacity: 0.96;
+  }
+}
+
+.paletteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+}
+
+.paletteHeaderTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ba-ink);
+}
+
+// Segmented mode switch (页面 / 线框)
+.modeSegment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--ba-radius-sm);
+  background: var(--ba-surface-input);
+  border: 1px solid var(--ba-border);
+}
+
+.modeOption {
+  height: var(--ba-control-h-xs);
+  padding: 0 var(--ba-space-2);
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font: 500 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition:
+    background var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease;
+
+  &:hover {
+    color: var(--ba-ink);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--ba-layout-accent-soft);
+    color: var(--ba-ink);
+    box-shadow: inset 0 0 0 1px var(--ba-layout-accent);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+// Scope navigation inside palette
+.layoutNavigation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-2);
+  padding: var(--ba-space-2) 0;
+  border-block: 1px solid var(--ba-border);
+}
+
+.layoutNavRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+  min-width: 0;
+}
+
+.layoutBreadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.breadcrumbSegment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.breadcrumbSep {
+  color: var(--ba-ink-subtle);
+}
+
+.breadcrumbLink {
+  padding: 1px var(--ba-space-1);
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font: 500 12px/1.3 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.breadcrumbCurrent {
+  padding: 1px var(--ba-space-1);
+  color: var(--ba-ink);
+  font-weight: 600;
+}
+
+.layoutScopeChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ba-space-1);
+}
+
+.scopeChip {
+  padding: 2px var(--ba-space-2);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-xs);
+  background: var(--ba-surface-input);
+  color: var(--ba-ink-muted);
+  font: 500 11px/1.35 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    border-color: var(--ba-border-strong);
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+// Collapsible component catalog
+.catalogToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+  width: 100%;
+  height: var(--ba-control-h-sm);
+  padding: 0 var(--ba-space-2);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-sm);
+  background: var(--ba-surface-input);
+  color: var(--ba-ink);
+  font: 600 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.catalogToggleLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+}
+
+.catalogActiveTag {
+  padding: 1px var(--ba-space-2);
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-layout-accent-soft);
+  color: var(--ba-layout-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.catalogChevron {
+  display: inline-flex;
+  color: var(--ba-ink-muted);
+  transition: transform var(--ba-duration-fast) var(--ba-ease-out);
+}
+
+.catalogChevronOpen {
+  transform: rotate(90deg);
+}
+
+.placeScroll {
+  overflow-y: auto;
+  max-height: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-3);
+  padding-right: 2px;
+}
+
+.fadeTop {
+  mask-image: linear-gradient(to bottom, transparent, black 12px);
+}
+
+.fadeBottom {
+  mask-image: linear-gradient(to top, transparent, black 12px);
+}
+
+.fadeTop.fadeBottom {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 12px,
+    black calc(100% - 12px),
+    transparent
+  );
+}
+
+.paletteSection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ba-space-1);
+}
+
+.paletteSectionTitle {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ba-ink-subtle);
+  padding: 2px var(--ba-space-1);
+}
+
+.paletteItem {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+  min-width: 0;
+  padding: var(--ba-space-1) var(--ba-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ba-radius-sm);
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font: 500 11px/1.25 system-ui, -apple-system, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    color: var(--ba-ink);
+  }
+
+  &.active {
+    background: var(--ba-layout-accent-soft);
+    border-color: var(--ba-layout-accent);
+    color: var(--ba-layout-accent);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: -1px;
+  }
+}
+
+.paletteItemIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 16px;
+}
+
+.paletteItemLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Footer with rolling count + overflow clear menu
+.paletteFooterWrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ba-duration-panel) var(--ba-ease-out);
+
+  &.footerHidden {
+    grid-template-rows: 0fr;
+  }
+}
+
+.paletteFooterInner {
+  overflow: hidden;
+}
+
+.paletteFooterInnerContent {
+  padding-top: var(--ba-space-2);
+  border-top: 1px solid var(--ba-border);
+}
+
+.paletteFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+}
+
+.paletteFooterCount {
+  color: var(--ba-ink-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.rollingWrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.rollingNum {
+  position: absolute;
+  inset: 0;
+  display: inline-block;
+}
+
+.enterUp {
+  animation: rollEnterUp 220ms var(--ba-ease-out) forwards;
+}
+
+.exitUp {
+  animation: rollExitUp 220ms var(--ba-ease-out) forwards;
+}
+
+.enterDown {
+  animation: rollEnterDown 220ms var(--ba-ease-out) forwards;
+}
+
+.exitDown {
+  animation: rollExitDown 220ms var(--ba-ease-out) forwards;
+}
+
+@keyframes rollEnterUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rollExitUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes rollEnterDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rollExitDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .layoutTree {
+    top: var(--ba-space-4);
+    transform: none;
+    max-height: 44vh;
+  }
+
+  :global([data-ba-layout-root]) .palette,
+  .palette {
+    right: var(--ba-space-4);
+    left: var(--ba-space-4);
+    width: auto;
+    bottom: 68px;
+    max-height: 46vh;
+  }
+}

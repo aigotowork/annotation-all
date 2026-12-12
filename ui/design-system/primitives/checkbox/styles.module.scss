@@ -1,0 +1,50 @@
+.checkboxContainer {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+  border: 1px solid var(--ba-border-strong);
+  border-radius: var(--ba-radius-xs);
+  width: 14px;
+  height: 14px;
+  background-color: var(--ba-surface-input);
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease;
+
+  &:has(.checkboxInput:checked) {
+    border-color: var(--ba-accent);
+    background-color: var(--ba-accent);
+  }
+
+  &:has(.checkboxInput:focus-visible) {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+
+  &:has(.checkboxInput:disabled) {
+    opacity: 0.45;
+  }
+}
+
+.checkboxInput {
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.checkboxCheck {
+  color: var(--ba-ink-on-accent);
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--ba-duration-fast) ease;
+  .checkboxContainer[data-checked] & { opacity: 1; }
+}

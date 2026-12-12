@@ -1,0 +1,94 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="00-Guide/Getting started" />
+
+# Annotation All 设计工作台
+
+在 `annotation-all/` 运行 `npm run storybook`，打开 **http://127.0.0.1:6012/**。工作台复用扩展的真实组件，以内存数据提供可操作的设计场景。
+
+## 顶部四大全局控制项
+
+| 控制项 | 选项 | 使用方式 |
+| --- | --- | --- |
+| 主题 | 暗 / 亮 | 检查语义 Token、表面与控件对比；显式主题输入仍按组件契约生效 |
+| 画布模式 | 纯净画布 / 调试壳 | 视觉审查使用纯净画布；需要 Fixture 辅助入口或本地动作回显时使用调试壳 |
+| 交互回放 | 手动操作 / 运行场景脚本 | 默认手动；切换脚本后重新挂载，在 Interactions 查看编号步骤及断言 |
+| 视口切换 | 390px / 768px / 1440px | 分别检查窄屏、平板和桌面；记录实际宽高，避免只比较缩略预览 |
+
+画布模式控制工作台测试壳的显示，不等同于 J3 的「页面 / 线框」。截图与 `/ui-review` 验收采用纯净画布；调试壳的回显只证明本地回调发生。
+
+## 四层目录结构
+
+**00-Guide → 01-Design-System → 02-Overlay-Components → 03-User-Journeys** 是由工作台说明到真实任务的阅读路径。
+
+| 层级 | 内容与用途 |
+| --- | --- |
+| 00-Guide | 本页与场景地图：找到问题对应入口、验证方式及反馈闭环 |
+| 01-Design-System | Token、图标、状态比较与基础原语；新增四组紧凑原语：IconButton & Monogram、AdaptiveActionBar、DialogShell & FloatingCard、EmptyState & InlineBanner |
+| 02-Overlay-Components | 工具栏、结构、布局、弹窗、素材与图片编辑器的独立状态 |
+| 03-User-Journeys | J1–J5 连续操作；Docs 使用「用户目标 / 前置状态 / 操作步骤与预期（Steps）/ 验证边界」四段说明 |
+
+精确 Story ID 与分支见[场景地图](?path=/docs/00-guide-scenario-and-state-map--docs)。
+
+## 按审视任务选择画布
+
+| 你要判断什么 | 使用方式 | 画布中的内容 |
+| --- | --- | --- |
+| 同一个组件的状态是否一致、清楚 | **状态画板** | 默认、选中、禁用、编辑、校验或主题状态同时排列，直接比较 |
+| 某个状态的精确输入或交互 | **独立 story** | 放大操作一个状态，使用 Controls、Code 与 Interactions |
+| 资源是否真的保存、捕获或送达 | **已安装扩展与集成环境** | 实际浏览器权限、跨页草稿、持久化、同步及代理交付 |
+
+组件的大小不决定组织方式。Switch 的多个状态适合同屏比较；资源编辑器即使是一个组件，也应把编辑、冲突续写和保存作为业务流程审视。独立 stories 同时是设计审视和自动化验证的入口。
+
+
+## 保留上下文的操作方式
+
+- 在 ComparisonBoard 比较状态，在独立旅程 Story 中操作连续步骤。
+- 独立 story 用于精确调试、交互步骤和响应式检查。组件预览使用真实尺寸进行操作检查。
+
+默认保持 **手动操作**，打开页面不会执行场景脚本。需要自动化步骤时，选择 **运行场景脚本** 并重新挂载，在 **Interactions** 查看命名分组和断言。切回手动并重新挂载恢复起始状态。CLI 测试执行已编写的交互检查。
+
+## Preview 与 Autodocs
+
+每个组件组的 **Docs** 说明设计目的、输入、手动步骤、预期结果与 fixture 边界。独立 Docs 预览采用隔离画框，避免固定工具栏及弹窗覆盖其他故事。
+
+| 工具 | 用途 |
+| --- | --- |
+| Controls | 调整公开输入；初始状态类输入在重新挂载时生效 |
+| Code | 查看该状态的调用方式 |
+| Theme / Backgrounds | 检查共享语义主题和画布背景 |
+| Viewport | 检查 390、768、1440px 下的真实布局 |
+| Accessibility | 手动检查当前可见状态；CLI 将违规作为错误 |
+
+主题有明确的输入归属：共享 Theme 控制继承的语义 tokens；组件的显式 `darkMode`、`lightMode`、嵌套主题和 ShadowRoot 样式由其契约控制。背景选择不会替换这些输入。
+
+## 真实组件与数据边界
+
+| 组件 | 输入与状态所有者 | 可观察的行为 |
+| --- | --- | --- |
+| ToolbarOverlay | ToolbarViewModel 与 ToolbarActions | 暂停、模式、标记、设置及反馈动作 |
+| AnnotationPopup | 目标、初始文本、主题；内部编辑状态 | 校验、提交、取消、删除 |
+| ComponentStructure | 组件节点与聚焦状态 | 深度、路径、聚焦及批注入口 |
+| LayoutOverlay | LayoutDraft 与适配器 | 放置、选择、嵌套、调整、笔记和线框 |
+| Catalog | QueryClient 与内存 SDK | 搜索、钻取、返回及重试 |
+| ResourceEditor | 资源快照、编辑会话与操作端口 | 修改、冲突续写、关系与保存意图 |
+| 图片编辑器 | DocumentObject、样例 PNG 与 ShadowRoot | 绘制、文字、撤销、完成及取消 |
+
+fixture 的生命周期是每次挂载。工具栏复制、保存、发送、捕获等动作只记录明确标注的意图；内存 Fixture 不连接真实 HTTP、Chrome API、SQLite、IndexedDB、MCP 或代理。诊断组件的「复制诊断」会尝试系统剪贴板，应单独验证，Journey 脚本不触发。加载、忙碌和错误可以是稳定的检查状态；离线目录重试使用确定性内存结果。目录重试、钻取与素材续写、保存要求可信原生点击，需按 Docs 手动检查；脚本未覆盖的路径不能据此认定通过。完整能力与边界见[场景地图](?path=/docs/00-guide-scenario-and-state-map--docs)。
+
+资源地址及发布语义由项目 `design.md` 定义，安装与页面 API 由 `README.md` 定义。Storybook 的实例重置不会修改真实工作区。
+
+## 开发与验证
+
+```sh
+npm run storybook:typecheck
+npm run storybook:test
+npm run storybook:verify
+npm run storybook:build
+```
+
+`storybook:test` 执行组件交互与严格无障碍检查；`storybook:verify` 在已运行的工作台中使用真实浏览器点击，覆盖原生可信事件、隔离画框及 ShadowRoot。`storybook:build` 生成 `.cache/storybook/`。扩展构建使用 `npm run build`，领域与服务测试使用 `npm test`。
+
+开发服务关闭 HMR，手动刷新加载修改；新增配置或依赖需要重启服务。设计系统以 `ui/design-system/` 为源，展示设施和 fixture 归 `ui/stories/` 所有。
+
+Use the /ui-review skill to see the changed components in Storybook.

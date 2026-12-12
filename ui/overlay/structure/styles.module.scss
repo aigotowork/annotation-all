@@ -1,0 +1,258 @@
+// Component Structure Overlay — Semantic --ba-* tokens only.
+
+.root {
+  pointer-events: none;
+}
+
+.componentOutline {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1px dashed color-mix(in srgb, var(--ba-accent) 55%, transparent);
+  background: transparent;
+  pointer-events: none;
+  z-index: var(--ba-z-outline);
+  transition: border-color var(--ba-duration-fast) var(--ba-ease-out);
+}
+
+.componentOutlineSelected {
+  border: 2px solid var(--ba-accent);
+  background: color-mix(in srgb, var(--ba-accent) 6%, transparent);
+}
+
+.componentOutlineLabel {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--ba-space-2);
+  color: var(--ba-ink);
+  background: var(--ba-surface);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-xs);
+  box-shadow: var(--ba-shadow-sm);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.componentOutlineLabelFocused {
+  border-color: var(--ba-accent);
+  color: var(--ba-accent-foreground);
+}
+
+.outlineButton {
+  max-width: 174px;
+  height: 18px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: 500 11px/1 system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: var(--ba-accent-soft);
+    outline: none;
+  }
+}
+
+.highlight {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid var(--ba-accent);
+  background: var(--ba-accent-soft);
+  z-index: var(--ba-z-outline);
+}
+
+.inspector {
+  position: fixed;
+  right: var(--ba-space-6);
+  bottom: 76px;
+  z-index: var(--ba-z-panel);
+  pointer-events: auto;
+  width: min(296px, calc(100vw - 24px));
+  max-height: min(420px, calc(100dvh - 120px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-3);
+  font: 12px/1.45 system-ui, -apple-system, sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+  padding-bottom: var(--ba-space-2);
+  border-bottom: 1px solid var(--ba-border);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ba-ink);
+  flex-shrink: 0;
+}
+
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  li:not(:last-child)::after {
+    content: "›";
+    color: var(--ba-ink-subtle);
+    font-size: 12px;
+  }
+}
+
+.breadcrumbButton {
+  padding: 2px var(--ba-space-2);
+  border: 0;
+  border-radius: var(--ba-radius-xs);
+  background: transparent;
+  color: var(--ba-ink-muted);
+  font: 500 12px/1.35 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+    color: var(--ba-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.breadcrumbCurrent {
+  background: var(--ba-accent-soft);
+  color: var(--ba-accent-foreground);
+  font-weight: 600;
+}
+
+.domItem {
+  padding: 2px var(--ba-space-1);
+  color: var(--ba-ink-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.emptyHint {
+  color: var(--ba-ink-muted);
+  padding: 2px 0;
+}
+
+.depthControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-2);
+  padding-top: var(--ba-space-2);
+  border-top: 1px solid var(--ba-border);
+}
+
+.depthLabel {
+  color: var(--ba-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.depthButtons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.treeButton {
+  width: 100%;
+  padding: var(--ba-space-1) var(--ba-space-2);
+  border: 0;
+  border-radius: var(--ba-radius-sm);
+  background: transparent;
+  color: var(--ba-ink);
+  font: 500 12px/1.35 system-ui, -apple-system, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 1px;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--ba-accent-soft);
+    color: var(--ba-accent-foreground);
+    font-weight: 600;
+  }
+}
+
+.primary {
+  width: 100%;
+  height: var(--ba-control-h-md);
+  padding: 0 var(--ba-space-4);
+  border: 0;
+  border-radius: var(--ba-radius-sm);
+  background: var(--ba-action);
+  color: var(--ba-ink-on-accent);
+  font: 600 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition: background var(--ba-duration-fast) var(--ba-ease-out);
+
+  &:hover {
+    background: var(--ba-action-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .inspector {
+    right: var(--ba-space-4);
+    left: var(--ba-space-4);
+    width: auto;
+    bottom: 68px;
+  }
+}

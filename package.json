@@ -1,0 +1,59 @@
+{
+  "name": "annotation-all",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "example:react": "vite --config examples/react/vite.config.mjs",
+    "example:react:build": "vite build --config examples/react/vite.config.mjs",
+    "test": "node --test tests/*.test.*",
+    "test:browser": "npm run build && node --test --test-concurrency=1 tests/browser/*.test.mjs",
+    "server": "node server/index.mjs",
+    "storybook": "storybook dev --host 0.0.0.0 -p 6012",
+    "storybook:build": "storybook build -o .cache/storybook",
+    "storybook:test": "vitest --project storybook run",
+    "storybook:verify": "node scripts/verify-storybook.mjs",
+    "storybook:qa-shots": "npm run storybook:build && node scripts/capture-story-screenshots.mjs",
+    "storybook:typecheck": "tsc -p tsconfig.storybook.json --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.5",
+    "lucide-react": "1.91.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-themes": "^11.0.2",
+    "@storybook/addon-vitest": "^11.0.2",
+    "@storybook/react-vite": "^11.0.2",
+    "@types/node": "^22",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "postcss": "^8.5.34",
+    "postcss-modules": "^9.1.4",
+    "react-docgen": "^8.0.2",
+    "sass": "^1.108.2",
+    "storybook": "^11.0.2",
+    "storyfeedback": "https://github.com/aigotowork/storyfeedback/releases/download/v0.1.2/storyfeedback-0.1.2.tgz",
+    "typescript": "^6",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aigotowork/annotation-all.git"
+  },
+  "homepage": "https://github.com/aigotowork/annotation-all#readme"
+}

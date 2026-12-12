@@ -1,0 +1,100 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="00-Guide/Scenario and state map" />
+
+# 状态与流程地图
+
+状态比较和业务旅程使用真实组件与隔离 fixture。这里的覆盖指实际呈现及可操作行为；fixture 的意图提示不代表外部操作已经完成。
+
+在侧栏选择 **01-Design-System / ComparisonBoard** 比较状态；组件和连续任务分别位于 **02-Overlay-Components** 与 **03-User-Journeys**。
+
+## 组件状态比较
+
+### 从用户问题定位 Story
+
+四组紧凑原语位于 **01-Design-System** 的对应命名分组；以该组实际 Story 的地址为反馈锚点，避免用原语名称代替具体状态 ID。
+
+| 用户问题 | Story 入口 | 手动验证方式 |
+| --- | --- | --- |
+| 图标或单字圆标能否看懂、禁用态是否明确？ | [IconButton & Monogram](?path=/story/01-design-system-iconbuttonandmonogram--default) · `01-design-system-iconbuttonandmonogram--default` | 悬停、键盘聚焦并操作；核对 Tooltip、可访问名称与禁用反馈；同组 SingleGlyph 与 BadgeGallery 比较圆标 |
+| 窄窗操作条是否拥挤，危险操作是否隔离？ | [AdaptiveActionBar](?path=/story/01-design-system-adaptiveactionbar--compact-280) · `01-design-system-adaptiveactionbar--compact-280` | 在 280px 容器与 390px 视口检查主操作、次操作及「更多操作」；逐项打开菜单 |
+| 弹窗与浮卡是否统一，关闭后焦点能否返回？ | [DialogShell & FloatingCard](?path=/story/01-design-system-dialogshellandcard--default) · `01-design-system-dialogshellandcard--default` | 切换亮暗主题，使用关闭与 Escape，检查内容滚动、底栏和焦点；同组 FloatingCards 比较浮卡 |
+| 空、加载、离线和冲突是否有恢复入口？ | [EmptyState & InlineBanner](?path=/story/01-design-system-statusprimitives--error-state) · `01-design-system-statusprimitives--error-state` | 逐个进入 Empty、Loading、ErrorState、Warning 等状态并操作恢复入口；核对状态语义与布局密度 |
+| Token 与主题是否一致？ | [Tokens & Icons](?path=/story/01-design-system-tokens-icons--dark-tokens-and-icons) | 切换暗亮主题，对照色板、图标与实际表面 |
+| 单组件极端状态是否清楚？ | 02-Overlay-Components / Toolbar、ComponentStructure、LayoutOverlay、Dialogs、ResourceLibrary、ImageEditor | 分别打开就绪、空、等待、错误、冲突或忙碌、长内容及窄屏状态；按每个 Docs 的边界验证 |
+
+原语负责共享视觉与交互契约；下表 J1–J5 负责组合后的任务连续性。共享问题先复现到原语，业务装配问题回到对应组件状态。
+
+| 对象 | 需要放在一起看的状态 | 审视重点 |
+| --- | --- | --- |
+| Switch 与基础控件 | 开、关、禁用及主题 | 可辨状态、名称、焦点与可用性 |
+| 批注编辑器 | 新建、编辑、校验与明暗 | 文本输入、提交条件、取消和删除 |
+| 工具栏 | 收起、展开、暂停、模式及设置 | 当前会话、选择方式和动作可用性 |
+| 图片编辑 | 已载入、已有标记、解码失败 | 工具、撤销、完成条件及关闭 |
+| 素材目录与编辑 | 就绪、空、加载、错误、缺失、冲突与忙碌 | 状态表达、恢复动作及草稿保留 |
+
+## 业务流程
+
+| 用户问题 / 旅程 | Story 入口与 ID | 手动验证方式与决策分支 |
+| --- | --- | --- |
+| 暂停后还能继续原草稿吗？J1 | [InteractiveLifecycle](?path=/story/03-user-journeys-j1-toolbar-lifecycle--interactive-lifecycle) · `03-user-journeys-j1-toolbar-lifecycle--interactive-lifecycle` | 暂停 → 布局禁用 → 继续 → 隐藏标记 → 收起重开；窄屏操作「更多操作」。分支：`start-with-empty-draft`（输出隐藏）、`resume-paused-draft`（3 条计数保留） |
+| 能否为结构目标添加或取消批注？J2 | [InspectAndAnnotate](?path=/story/03-user-journeys-j2-structure-to-annotate--inspect-and-annotate) · `03-user-journeys-j2-structure-to-annotate--inspect-and-annotate` | 打开批注 → 输入 →「添加」→ 重开保留。分支：`focus-and-return`（返回完整路径）、`cancel-new-comment`（取消后重开为空） |
+| 嵌套布局切换线框后是否保留？J3 | [ActiveNestedCanvas](?path=/story/03-user-journeys-j3-nested-layout-wireframe--active-nested-canvas) · `03-user-journeys-j3-nested-layout-wireframe--active-nested-canvas` | 进入「区块」→ 移动「按钮」→ 返回 →「线框 / 页面」。分支：`target-note-popover-open`（添加与重开批注）、`wireframe-canvas`（线框起点）、`edit-inside-container`（Escape 返回父范围） |
+| 跨页范围与附件同意是否清楚？J4 | [CrossPageWorkspaceReview](?path=/story/03-user-journeys-j4-copy-send-diagnostics--cross-page-workspace-review) · `03-user-journeys-j4-copy-send-diagnostics--cross-page-workspace-review` | 核对 #122、122.1、122.2 →「继续编辑」→ 重开范围。分支：`copy-send-and-inspect`（复制与取消发送）、`send-with-explicit-evidence-consent`（选择证据发送后重开未选）、`inspect-diagnostic-before-sharing`（预览不等于授权） |
+| 搜索无结果、离线或冲突后怎样恢复？J5 | [SearchAndRecoverNoResults](?path=/story/03-user-journeys-j5-resourcerecovery--search-and-recover-no-results) · `03-user-journeys-j5-resourcerecovery--search-and-recover-no-results` | 搜索 no-match → 无匹配 → 清空恢复 → 原生点击钻取与返回。分支：`retry-offline-catalog`（手动重试）、`continue-after-concurrent-edit`（「继续编辑」→ 修改 → 保存）、`wait-for-catalog`、`empty-library`、`missing-address`、`review-agent-reply` |
+
+分支完整 Story ID = 同行主入口 ID 的 `--` 前缀 + 表中的分支后缀；例如 `03-user-journeys-j5-resourcerecovery--continue-after-concurrent-edit`。打开对应 Story 的 Docs 可查看初始条件、编号步骤与 Fixture 边界。J5 可信点击路径使用浏览器手动操作，场景脚本只验证明确列出的搜索与状态断言。
+
+
+## 何时使用独立 story
+
+需要放大操作、检查 Controls 输入、读代码、定位交互断言或验证浏览器视口时，进入对应独立 story。它们是精确检查入口；比较多个状态或理解完整任务时，使用 ComparisonBoard 和独立用户旅程。
+
+## 工作台与扩展的职责
+
+| 能力 | 工作台提供 | 实际宿主验证 |
+| --- | --- | --- |
+| 组件结构 | 合同形状的节点、路径、聚焦与批注 | React Fiber 探测、源码定位、iframe 命中 |
+| 跨页草稿 | 固定 #122 及子地址、全部页面范围与确认 UI | 根编号分配、跨标签版本冲突及持久化 |
+| 截图 | 生成的 PNG、真实原生编辑器 | 权限、页面采集、标记几何及下载 |
+| 素材库 | 内存 SDK、目录与编辑会话 | HTTP、SQLite、离线副本和同步 |
+| 工具栏复制与发送 | 带选项的动作意图及本地反馈 | 剪贴板写入、队列、SSE/MCP 和代理送达；诊断组件「复制诊断」会尝试系统剪贴板，需单独检查 |
+
+上述宿主职责由扩展和服务集成测试承担。工作台使用隔离内存数据，从任意状态开始或重置实例都不会写入真实素材。
+
+## 基于 Story ID 的 UI 反馈与优化闭环
+
+**Story ID + 视口 + 主题 + 视觉审查原则 P1–P7 → 原语/组件治理 → /ui-review 验收 → 回归锁定**。
+
+1. **复现与记录**：打开独立 Story，记录地址中的 Story ID、实际视口宽高、主题、画布模式与初始状态。纯净画布用于截图；必要的测试回显在调试壳检查。没有对应状态时先补最小可复现 Story。
+2. **归因与定级**：引用下表原则，并单独标明严重度 P0（阻塞）、P1（重要体验）或 P2（细节）。原则编号与严重度是两个字段。
+3. **原语/组件治理**：Token 或共享结构问题修到设计系统；业务装配复用现有原语；测试壳污染修到 Fixture。先用 `/component-docs` 查复用契约，再同步 `/write-stories`、四段式 Autodocs 与编号 steps。
+4. **可视化验收**：通过 `/ui-review` 对比同 Story、同视口、同主题、同状态的改前/改后截图。
+5. **回归锁定**：运行类型检查、`npm run storybook:test`（交互与无障碍），可信事件与宿主边界另做相应浏览器或集成验证；归档验收截图、测试结果及未覆盖项，再关闭反馈。
+
+| 原则 | 审查问题 |
+| --- | --- |
+| P1 用户视角与价值剪枝 | 每个视觉块是否帮助当前任务？ |
+| P2 紧凑表达 | 图标、圆标与短标签是否清楚，解释是否退居 Tooltip 或详情？ |
+| P3 窄窗口适配 | 280px 容器、390px 视口是否无挤压、无折行按钮墙？ |
+| P4 主体与层级 | 主操作是否唯一明确，亮暗表面与中文文案是否统一？ |
+| P5 状态自洽 | 危险动作是否隔离，取消、空态与错误恢复是否清晰？ |
+| P6 设计系统复用 | 是否消费语义 Token 与共享原语？ |
+| P7 Story 闭环 | 是否有可定位 Story、步骤、边界与纯净预览？ |
+
+
+```text
+标题：窄屏操作条挤压正文
+Story ID：<从独立 Story 地址复制，必须指向具体状态>
+视口：390×844；主题：dark；画布模式：纯净画布
+前置状态 / 复现步骤：<初始输入、动作、实际结果、预期结果>
+原则：P3 / P4；严重度：P1
+处置：REMOVE / ICONIFY / COLLAPSE / REDESIGN / FIX_FIXTURE（按实际选择）
+归因与治理：<Token / 原语 / 组件装配 / Fixture；复用目标>
+改前证据：<截图路径>
+验收：/ui-review 同条件对比 + 改后截图路径
+回归：类型检查、Story 交互、a11y、可信点击或宿主集成结果
+未覆盖项：<明确未验证的路径>
+```
+
+验收截图证明视觉结果，交互断言证明被执行的状态迁移；本地动作意图与外部保存、捕获、送达分别记录，避免把 UI 回调当作宿主完成凭据。

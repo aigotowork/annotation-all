@@ -1,0 +1,510 @@
+// ToolbarOverlay stylesheet — unified --ba-* semantic tokens, zero legacy theme selectors.
+
+.toolbarContainer {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ba-surface);
+  color: var(--ba-ink);
+  border: 1px solid var(--ba-border);
+  box-shadow: var(--ba-shadow-panel);
+  pointer-events: auto;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  transition:
+    width 0.3s var(--ba-ease-out),
+    transform 0.3s var(--ba-ease-out),
+    background-color var(--ba-duration-panel) ease,
+    border-color var(--ba-duration-panel) ease;
+
+  svg[fill="none"] {
+    fill: none !important;
+  }
+
+  svg[fill="none"] :not([fill]) {
+    fill: none !important;
+  }
+
+  &.collapsed {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ba-radius-pill);
+    padding: 0;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ba-surface-elevated);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  &.expanded {
+    min-height: 44px;
+    border-radius: var(--ba-radius-pill);
+    padding: 4px 44px 4px 6px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+.toolbarContainer.chrome {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100003;
+  touch-action: none;
+}
+
+.controlsContent {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  transition:
+    opacity var(--ba-duration-panel) ease-out,
+    transform 0.3s var(--ba-ease-out);
+
+  &.visible {
+    opacity: 1;
+    transform: scale(1);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  :where(button, input, select, textarea, label) {
+    background: unset;
+    border: unset;
+    border-radius: unset;
+    padding: unset;
+    margin: unset;
+    color: unset;
+    font-family: unset;
+    font-weight: unset;
+    font-style: unset;
+    line-height: unset;
+    letter-spacing: unset;
+    text-transform: unset;
+    text-decoration: unset;
+    box-shadow: unset;
+    outline: unset;
+  }
+}
+
+.toolGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.modePanel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-surface);
+  box-shadow: var(--ba-shadow-panel);
+}
+
+.dragGrip {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 30px;
+  cursor: grab;
+  color: var(--ba-ink-subtle);
+  flex-shrink: 0;
+}
+
+.draftIdentity {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ba-radius-pill);
+  color: var(--ba-ink);
+  background: var(--ba-surface-input);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--ba-duration-fast) ease;
+
+  &:hover {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  margin-inline: 3px;
+  background: var(--ba-border);
+  flex-shrink: 0;
+}
+
+.buttonWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &:hover .buttonTooltip,
+  &:focus-within .buttonTooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) scale(1);
+    transition-delay: 0.45s;
+  }
+
+  &:focus-within .buttonTooltip {
+    transition-delay: 0s;
+  }
+}
+
+.controlButton {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ba-radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ba-ink);
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease,
+    transform 100ms ease,
+    opacity var(--ba-duration-fast) ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  &:hover:not(:disabled):not([data-active="true"]):not([data-primary="true"]):not([data-danger="true"]) {
+    background: var(--ba-surface-hover);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &[data-active="true"] {
+    color: var(--ba-accent-foreground);
+    background: var(--ba-accent-soft);
+    border-color: color-mix(in srgb, var(--ba-accent) 32%, transparent);
+  }
+
+  &[data-wireframe="true"] {
+    color: var(--ba-warning);
+    background: var(--ba-warning-soft);
+    border-color: color-mix(in srgb, var(--ba-warning) 36%, transparent);
+  }
+
+  &[data-primary="true"] {
+    background: var(--ba-action);
+    color: var(--ba-ink-on-accent);
+
+    &:hover:not(:disabled) {
+      background: var(--ba-action-hover);
+    }
+  }
+
+  &[data-danger="true"] {
+    color: var(--ba-ink-muted);
+
+    &:hover:not(:disabled) {
+      background: var(--ba-danger-soft);
+      color: var(--ba-danger);
+    }
+  }
+}
+
+.resumeButton {
+  background: var(--ba-accent-soft);
+  color: var(--ba-accent-foreground);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ba-accent) 26%, transparent);
+  }
+}
+
+.buttonTooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  padding: 5px 9px;
+  border-radius: var(--ba-radius-sm);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-elevated);
+  color: var(--ba-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: var(--ba-z-popover);
+  box-shadow: var(--ba-shadow-md);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 120ms ease;
+}
+
+.buttonWrapper.toggleWrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.toggleContent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--ba-radius-pill);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ba-ink);
+  cursor: pointer;
+  transition: color var(--ba-duration-fast) ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: var(--ba-radius-pill);
+    pointer-events: none;
+    background: transparent;
+    transition:
+      background-color var(--ba-duration-fast) ease,
+      transform 100ms ease;
+  }
+
+  &.expandedToggle {
+    color: var(--ba-ink-muted);
+
+    &:hover {
+      color: var(--ba-ink);
+
+      &::before {
+        background: var(--ba-surface-hover);
+      }
+    }
+
+    &:active::before,
+    &:active .toggleIcon {
+      transform: scale(0.92);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.toggleIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 100ms ease;
+}
+
+.badge {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  -webkit-user-select: none;
+  user-select: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-accent);
+  color: var(--ba-ink-on-accent);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--ba-shadow-sm);
+}
+
+// Compact overflow menu
+.overflowWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.overflowMenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--ba-space-3));
+  min-width: 168px;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: var(--ba-space-1);
+  border-radius: var(--ba-radius-md);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-surface-elevated);
+  color: var(--ba-ink);
+  box-shadow: var(--ba-shadow-panel);
+  z-index: var(--ba-z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.overflowItem {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-3);
+  width: 100%;
+  min-height: var(--ba-control-h-sm);
+  padding: var(--ba-space-2) var(--ba-space-3);
+  border-radius: var(--ba-radius-sm);
+  color: var(--ba-ink);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    color var(--ba-duration-fast) ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.overflowDivider {
+  height: 1px;
+  margin: var(--ba-space-1) var(--ba-space-2);
+  background: var(--ba-border);
+}
+
+.overflowItemDanger {
+  color: var(--ba-danger);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--ba-danger-soft);
+    color: var(--ba-danger);
+  }
+}
+
+// Compact narrow-viewport layout (single-row pill, never wraps into ugly multi-line blocks)
+@media (max-width: 520px) {
+  .toolbarContainer.chrome {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toolbarContainer.expanded {
+    max-width: calc(100vw - 24px);
+    padding: 4px 40px 4px 6px;
+  }
+
+  .controlsContent {
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .toolGroup {
+    gap: 2px;
+  }
+
+  .controlButton {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .divider {
+    margin-inline: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbarContainer,
+  .controlsContent,
+  .toggleContent,
+  .toggleContent::before,
+  .toggleIcon {
+    transition: none;
+  }
+}
