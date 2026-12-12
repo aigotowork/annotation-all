@@ -1,15 +1,15 @@
 # 3 分钟快速开始
 
-Annotation All v0.1.1 · 从页面批注到结构化交付。以下时间指完成依赖安装后的操作路径；首次下载与构建耗时取决于环境。
+Annotation All v0.2.0 · 从页面批注到结构化交付。以下时间指完成依赖安装后的操作路径；首次下载与构建耗时取决于环境。
 
-直接[下载插件 ZIP](https://github.com/aigotowork/annotation-all/releases/download/v0.1.1/annotation-all-chrome-v0.1.1.zip)，解压到固定目录，按下方 Chrome 或 OpenCode 说明选择包含 `manifest.json` 的文件夹即可。无需先构建或启动服务。
+直接[下载插件 ZIP](https://github.com/aigotowork/annotation-all/releases/download/v0.2.0/annotation-all-chrome-v0.2.0.zip)，解压到固定目录，按下方 Chrome 或 OpenCode 说明选择包含 `manifest.json` 的文件夹即可。无需先构建或启动服务。
 
 ## 0. 可选：从源码构建
 
 从源码构建或运行本机服务才需要 Node.js 24+、npm，以及支持本地扩展的 Chrome / OpenCode 桌面端。所有 npm 命令在 Annotation All 源码仓库根目录执行。
 
 ```sh
-git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
+git clone --branch v0.2.0 https://github.com/aigotowork/annotation-all.git
 cd annotation-all
 npm ci
 npm run build
@@ -19,8 +19,10 @@ npm run build
 
 1. 打开 `chrome://extensions`，开启「开发者模式」。
 2. 选择「加载已解压的扩展程序」，选取仓库内的 `extension/`。
-3. 打开普通网页，点击 Annotation All 图标。支持快捷键的宿主可使用 `Cmd/Ctrl + Shift + Y`。
+3. 打开普通网页，点击 Annotation All 图标，或使用浏览器分配给此扩展的快捷键。Chrome 可在 `chrome://extensions/shortcuts` 查看与修改快捷键（默认 `Cmd/Ctrl + Shift + Y`）。
 4. 点选元素、填写评论；继续点选其他元素可把多个目标加入同一评论。
+
+自动注入默认关闭。在扩展选项的「网站自动注入」添加网站根地址，例如 http://127.0.0.1:6012。已打开和新加载的顶层网页仅在协议、主机、端口都匹配时自动显示标注栏。直接点击「可见区域截图」或「选区截图」即可将图片加入反馈。移除网站后刷新页面即可退出。
 
 更新：执行 `npm run build` 后，在扩展管理页重新加载，再刷新标注页面。开发时可用 `npm run dev` 自动构建；安装中的扩展仍需按宿主流程更新。
 
@@ -41,7 +43,7 @@ npm run server
 
 打开 <http://127.0.0.1:4400/library/>。服务使用 Node.js 内置 `node:sqlite`，默认仅监听回环地址。素材库本身无需代理令牌；MCP / SSE 要求 Bearer 令牌。端口可通过 `ANNOTATION_PORT` 调整，并须在扩展选项中同步设置，重新打开标注会话与素材库标签页。
 
-插件首次启动即可离线采集、保存和复制本地 Markdown。需要同步时，请启动 v0.1.1 或更高版本的服务。
+插件首次启动即可离线采集、保存和复制本地 Markdown。需要同步时，请启动 v0.2.0 或更高版本的服务。
 
 ## 4. React 练习：给按钮带上组件证据
 
@@ -65,7 +67,7 @@ python3 -m http.server 4398 --bind 127.0.0.1 --directory examples
 | 完成并保存批注 | 发布到本机素材库，可重开编辑 | 保留评审记录、组织资源关系 |
 | 发送反馈 | 固定当前版本并排队交付 | 已配置 MCP 的 Agent 读取并回复 |
 
-发送确认面板中检查全部页面与附件。React 诊断 JSON 默认包含，可取消；图片按需授权。发送成功代表本地接受排队，后续同步和 Agent 处理分别完成。
+发送前核对页面和附件范围。图片与普通文件（包括 JSON）共用附件授权；DOM 目标的详细 React 诊断单独授权。已排队表示插件已保存，服务端接收后才会生成提交回执。
 
 ## 6. 验证离线与恢复同步
 

@@ -75,6 +75,9 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
         if (previous.request_hash !== hash) throw new HttpError(409, "IDEMPOTENCY_KEY_REUSED", "此请求键已用于其他内容");
         return previous.response;
       }
+      if (command === libraryContract.observed.submit && !token?.trim()) {
+        throw new HttpError(503, "AGENT_NOT_CONFIGURED", "未配置 Agent 服务，请设置 ANNOTATION_AGENT_TOKEN 并重启本机服务");
+      }
       const value = command === libraryContract.resource.format ?
         await library.format(body.args[0], `http://127.0.0.1:${request.socket.localPort}`) : await dispatchLibrary(library, body, command);
       const response = JSON.stringify({ value });

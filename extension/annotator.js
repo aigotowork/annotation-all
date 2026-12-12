@@ -336,7 +336,7 @@
     if (typeof next.confirmBeforeSend === "boolean") confirmBeforeSend = next.confirmBeforeSend;
   }
 
-  globalThis.annotationAllController = { toggle };
+  globalThis.annotationAllController = { activate, toggle };
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     if (message?.type === "annotation.captureState") {
       reply({ capturing: capturing && sessionUrl === location.href, url: location.href });
@@ -372,6 +372,10 @@
     window.addEventListener("focus", refreshDraft);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) void refreshDraft(); });
     void loadDraft();
+  }
+
+  function activate() {
+    if (!overlay) toggle();
   }
 
   function reconcileUrl() {
@@ -544,13 +548,8 @@
       Object.assign(view, next);
       view.writeFailed = false;
       if (draft === view && overlay) {
-        if (selected) {
-          overlay.input.value = overlay.input.value.replace(/\[\.([1-9]\d*)\]/g, (token, id) => {
-            const address = draft.addresses?.[`${selected.id}:${id}`];
-            return address ? `[${addressKey(address)}]` : token;
-          });
-          renderResources();
-        }
+        // Persisted addresses belong to PageResources. Autosave never edits live text or its selection.
+        if (selected) renderResources();
         render();
       }
     }).catch((error) => {
@@ -1084,15 +1083,14 @@
 
   function canSaveComment() {
     return selected && !selected.readingFiles && (!selected.pending || references.hasComment(overlay.input.value) ||
-      selected.changes.length || selected.resources.some(({ kind, target, evidenceFor }) => !evidenceFor && (target || (kind !== "dom-element" && kind !== "viewport-point"))));
+      selected.changes.length || selected.resources.some(({ kind, target }) => target || (kind !== "dom-element" && kind !== "viewport-point")));
   }
 
   function saveEditor() {
     if (!selected || selected.readingFiles) return;
     try {
       const comment = overlay.input.value;
-      if (selected.pending && !references.hasComment(comment) && !selected.changes.length &&
-          !selected.resources.some(({ kind, target, evidenceFor }) => !evidenceFor && (target || (kind !== "dom-element" && kind !== "viewport-point")))) {
+      if (!canSaveComment()) {
         throw new Error("请添加评论、调整样式或添加资料");
       }
       captureReactForSelected(selected, selected.elementResourceId);
@@ -1308,8 +1306,7 @@
   }
 
   function materialMention(entry) {
-    const address = entry.target ?? draft?.addresses?.[`${selected?.id}:${entry.id}`];
-    return `[${address ? addressKey(address) : `.${entry.id}`}]`;
+    return `[${entry.target ? addressKey(entry.target) : `.${entry.id}`}]`;
   }
 
   function resourceSelection() {
@@ -1370,10 +1367,10 @@
     renderResources();
   }
 
-  async function addResourceFiles(chosen, selection, evidenceFor) {
+  async function addResourceFiles(chosen, selection) {
     const editor = selected;
     if (!editor || !chosen.length || editor.readingFiles) return;
-    const existing = editor.resources.filter((entry) => entry.dataUrl && !entry.evidenceFor);
+    const existing = editor.resources.filter((entry) => entry.dataUrl);
     if (existing.length + chosen.length > 5 || chosen.some((file) => file.size > 2 * 1024 * 1024) ||
         [...existing, ...chosen].reduce((sum, file) => sum + (file.byteLength ?? file.size), 0) > 6 * 1024 * 1024) {
       setNotice("每条批注最多 5 个文件，单个 2 MiB，合计 6 MiB");
@@ -1390,12 +1387,11 @@
         reader.onload = () => resolve({
           kind: image ? "image" : "file", name: file.name || "粘贴的图片",
           mimeType: file.type, byteLength: file.size, dataUrl: reader.result,
-          ...(evidenceFor && { evidenceFor }),
         });
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
       })));
-      if (selected === editor && (!evidenceFor || editor.resources.some(({ id }) => id === evidenceFor))) {
+      if (selected === editor) {
         appendResources(editor, entries, selection);
       }
     } catch {
@@ -1412,22 +1408,15 @@
     const target = editor.elementHandles?.get(resourceId);
     if (!target?.isConnected) return;
     const inspection = reactInspection.inspect(target, true);
-    editor.resources = editor.resources.filter((entry) => entry.evidenceFor !== resourceId).map((entry) => entry.id === resourceId ? {
+    editor.resources = editor.resources.map((entry) => entry.id === resourceId ? {
       ...entry, details: elementDetails(target),
       ...(inspection ? { component: inspection.summary, diagnostic: inspection.diagnostic } : { component: undefined, diagnostic: undefined }),
     } : entry);
     renderResources();
   }
 
-  function previewDiagnostic(entry) {
-    if (entry.kind === "dom-element") {
-      const snapshot = { details: entry.details };
-      overlay.chromeShell.openDiagnostic("元素详细信息", JSON.stringify(snapshot, null, 2));
-      return;
-    }
-    const encoded = entry.dataUrl.slice(entry.dataUrl.indexOf(",") + 1);
-    const json = new TextDecoder().decode(Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0)));
-    overlay.chromeShell.openDiagnostic(entry.name, JSON.stringify(JSON.parse(json), null, 2));
+  function previewElementDetails({ details }) {
+    overlay.chromeShell.openDiagnostic("元素详细信息", JSON.stringify({ details }, null, 2));
   }
 
   function editResourceImage(entry) {
@@ -1485,16 +1474,14 @@
   }
 
   function removeResource(editor, entry) {
-    const removed = editor.resources.filter(({ id, evidenceFor }) => id === entry.id || evidenceFor === entry.id);
-    const removedIds = new Set(removed.map(({ id }) => id));
-    editor.resources = editor.resources.filter(({ id }) => !removedIds.has(id));
-    for (const resource of removed) overlay.input.value = overlay.input.value.replaceAll(materialMention(resource), "");
+    editor.resources = editor.resources.filter(({ id }) => id !== entry.id);
+    overlay.input.value = overlay.input.value.replaceAll(materialMention(entry), "");
     editor.elementHandles.delete(entry.id);
     editor.resourceMarkerOrigins.delete(entry.id);
     editor.changes = editor.changes.filter(({ elementResourceId }) => elementResourceId !== entry.id);
     persistDraft();
     syncPreview();
-    if (removedIds.has(activeResource)) {
+    if (activeResource === entry.id) {
       activeResource = null;
       activeClass = "";
       overlay.editor.classList.add("compact");
@@ -1577,7 +1564,7 @@
       const remove = iconButton("移除资料 " + description, "close", () => removeResource(editor, entry), "resource-remove");
       row.append(content);
       if (entry.kind === "dom-element" && entry.details) {
-        row.append(button("详细信息", () => previewDiagnostic(entry), "quiet diagnostic-preview"));
+        row.append(button("详细信息", () => previewElementDetails(entry), "quiet diagnostic-preview"));
       }
       row.append(remove);
       return row;

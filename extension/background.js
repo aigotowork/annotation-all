@@ -7,6 +7,7 @@ import { httpLibraryTransport } from "./infrastructure/server-library.js";
 import { LibraryWrites } from "./infrastructure/library-writes.js";
 import { LibraryReplica } from "./infrastructure/library-replica.js";
 import { RootNumbers } from "./application/root-numbers.js";
+import { SiteActivation } from "./application/site-activation.js";
 
 const resourceRepository = new IndexedDbResourceRepository();
 const replica = new LibraryReplica(resourceRepository);
@@ -29,6 +30,9 @@ const storageReady = chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUST
 const opening = new Set();
 const draftReaders = new Map();
 chrome.tabs.onRemoved.addListener((id) => draftReaders.delete(id));
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (change.status === "complete" && /^https?:/.test(tab.url ?? "")) void sites.open(tabId, tab.url);
+});
 const syncAlarm = "annotation-library-sync";
 let syncTimer;
 const settingsKeyMap = {
@@ -121,21 +125,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 
   opening.add(tab.id);
   try {
-    const target = { tabId: tab.id };
-    const [installed] = await chrome.scripting.executeScript({ target, files: [
-      "domain/random-id-runtime.js", "domain/annotation.js", "application/browser-session.js", "application/comment-references.js", "application/capture-region.js",
-      "infrastructure/document-objects.js", "infrastructure/feedback-destinations.js", "ui-build/picker.js",
-      "capture/react-inspection.js", "application/component-structure.js", "application/page-drawing.js", "ui-build/layout.js", "ui-build/overlay-chrome.js", "preview.js", "overlay-style.js", "image-editor.js", "annotator.js",
-    ] });
-    const documentTarget = { tabId: tab.id, documentIds: [installed.documentId] };
-    await chrome.scripting.executeScript({ target: documentTarget, world: "MAIN",
-      files: ["domain/random-id-runtime.js", "infrastructure/document-objects.js", "capture/react-inspection.js", "page-api.js"] });
-    await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, world: "MAIN",
-      files: ["domain/random-id-runtime.js", "capture/react-inspection.js"] }).catch(() => {});
-    await chrome.scripting.executeScript({
-      target: documentTarget,
-      func: () => globalThis.annotationAllController.toggle(),
-    });
+    await injectAnnotation({ tabId: tab.id }, "toggle");
     await chrome.action.setTitle({ tabId: tab.id, title: "页面标注" });
   } catch (error) {
     console.warn("Opening page annotation failed", error);
@@ -144,6 +134,26 @@ chrome.action.onClicked.addListener(async (tab) => {
     opening.delete(tab.id);
   }
 });
+
+async function injectAnnotation(target, mode) {
+  const { tabId } = target;
+  const [installed] = await chrome.scripting.executeScript({ target, files: [
+    "domain/random-id-runtime.js", "domain/annotation.js", "application/browser-session.js", "application/comment-references.js", "application/capture-region.js",
+    "infrastructure/document-objects.js", "infrastructure/feedback-destinations.js", "ui-build/picker.js",
+    "capture/react-inspection.js", "application/component-structure.js", "application/page-drawing.js", "ui-build/layout.js", "ui-build/overlay-chrome.js", "preview.js", "overlay-style.js", "image-editor.js", "annotator.js",
+  ] });
+  const documentTarget = { tabId, documentIds: [installed.documentId] };
+  await chrome.scripting.executeScript({ target: documentTarget, world: "MAIN",
+    files: ["domain/random-id-runtime.js", "infrastructure/document-objects.js", "capture/react-inspection.js", "page-api.js"] });
+  if (mode === "toggle") {
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, world: "MAIN",
+      files: ["domain/random-id-runtime.js", "capture/react-inspection.js"] }).catch(() => {});
+  }
+  await chrome.scripting.executeScript({ target: documentTarget,
+    func: mode === "activate" ? () => globalThis.annotationAllController.activate() : () => globalThis.annotationAllController.toggle() });
+}
+
+const sites = new SiteActivation(chrome, injectAnnotation, storageReady);
 
 async function capture(sender) {
   const { tab, documentId, frameId } = sender;
@@ -299,6 +309,12 @@ async function libraryOperation(message, sender) {
     const command = libraryCommand(message.call);
     if ((libraryPage || command.annotationRead) && !["replicaIdentity", "replicaState", "reserveRootNumbers", "applyReplicaChange",
       "pageDraft", "updatePageDraft", "formatPageDraft", "publishPageDraft", "submitPageDraft"].includes(message.call.operation)) {
+      if (command.serverOnly) {
+        if (!await sync() || await replica.isPending(message.call.args[0].rootId)) {
+          throw new LibraryCallError("TRANSPORT_UNAVAILABLE", "素材尚未同步到本机服务，无法确认 Agent 交付状态");
+        }
+        return httpLibraryTransport({ endpoint: `${server}/api/v1/library` })(message.call, command);
+      }
       if (command.recoverable) {
         if (["publish", "promote"].includes(message.call.operation)) await prepareNumbers();
         const receipt = await writes.execute("local", localWrite, message.call);
@@ -314,9 +330,12 @@ async function libraryOperation(message, sender) {
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return false;
-  if (message?.type === "annotation.library") {
-    libraryOperation(message, sender).then((value) => reply({ ok: true, value }), (error) =>
-      reply({ error: error.message, code: error.code }));
+  if (message?.type === "annotation.library" || message?.type === "annotation.sites") {
+    const operation = message.type === "annotation.library" ? libraryOperation(message, sender)
+      : sender.frameId === 0 && sender.url?.split("#")[0] === chrome.runtime.getURL("options.html")
+        ? sites.request(message.action, message.origin)
+        : Promise.reject(new LibraryCallError("FORBIDDEN", "请在扩展设置中管理网站"));
+    operation.then((value) => reply({ ok: true, value }), (error) => reply({ error: error.message, code: error.code }));
     return true;
   }
   if (message?.type !== "annotation.capture") return false;

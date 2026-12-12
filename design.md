@@ -61,13 +61,15 @@ flowchart LR
 
 素材类型可在 `format(data)` 返回简短的 `name`、`body` 或 `fields`。HTML 元素直接展示原始 CSS 定位、位置和现有文字；React 组件贡献已采集的组件名和源码位置。附件链接直接打开图片或下载文件；图片评论用缩进的 `**Feedback:**` 行。草稿句柄、版本和重试键独立于公开素材地址。
 
-采集端把一次选择解析为注册的 `kind` 和可序列化的 `data`；素材类型注册负责 `validate`、`summary`、`anchors`、`preview` 和 `format`。一个点选目标是一个 `dom-element` 资源，DOM 与 React 信息共用地址。`component` 保存组件路径和源码摘要；`diagnostic` 保存目标及祖先的 React props、state、hooks 和快照范围。`details` 保存采集时间、`classes`、`attributes`、`inlineStyle`、`computedStyle` 及常用 DOM `properties`（表单状态、滚动位置和尺寸），不枚举任意自定义属性或执行自定义 getter。详细信息通过目标资源的 `open` 或导出读取，默认 Markdown 只呈现定位与组件摘要，不展开现场快照，也不生成 React JSON 子资源。旧草稿中的诊断附件在发布投影时合入对应目标；已有发布资源保留原地址。
+采集端把一次选择解析为注册的 `kind` 和可序列化的 `data`；素材类型注册负责 `validate`、`summary`、`anchors`、`preview` 和 `format`。一个点选目标是一个 `dom-element` 资源，DOM 与 React 信息共用地址。`component` 保存组件路径和源码摘要；`diagnostic` 保存目标及祖先的 React props、state、hooks 和快照范围。`details` 保存采集时间、`classes`、`attributes`、`inlineStyle`、`computedStyle` 及常用 DOM `properties`（表单状态、滚动位置和尺寸），不枚举任意自定义属性或执行自定义 getter。详细信息通过目标资源的 `open` 或导出读取，默认 Markdown 只呈现定位与组件摘要，不展开现场快照，也不生成 React JSON 子资源。提交时 `react` 授权只控制目标上的诊断字段；普通文件和图片均由附件关系表达，并统一受 `images` 授权控制。
 # 页面布局草稿
 
 `LayoutDraft` 是一个页面中布局区块与父子关系的所有者。区块 ID 在草稿中稳定，删除后不复用；容器不能成为自己的后代。直接子区块以容器左上角为坐标原点，顶层区块使用文档坐标。移动容器会改变后代的绝对位置，换父节点时保留区块的绝对位置。占位区块携带类型、尺寸、文字和评论；真实元素还保存 DOM 定位与组件摘要，区块几何变化作为布局反馈，不改写网页源文件。
 
 页面布局和线框是同一草稿的不同视图。浏览器对象、草稿恢复、资源发布和提交共用同一布局快照；Markdown 以树和局部坐标展示，提交保留可供代理读取的结构化快照。
 # UI implementation boundaries
+
+The library is a full-height review inbox with a tinted index and an independently scrolling reader. At 780px and below the index and reader share one viewport. System Chinese type, blue selection and copy actions, and thin separators keep page feedback and replies ahead of source metadata. Review state belongs to the browser origin and is keyed by root ID and stamp.
 
 The layout draft remains the owner of identity, hierarchy and persisted geometry. `ui/overlay/layout/layout-adapter.ts` projects it into document coordinates; React requests draft operations rather than storing a competing layout graph.
 

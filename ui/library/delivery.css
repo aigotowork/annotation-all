@@ -1,0 +1,19 @@
+.dispatch, .dispatch-details {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  color: var(--ba-ink-muted);
+  font-size: 13px;
+}
+.dispatch-details { padding-block: 8px 16px; border-bottom: 1px solid var(--ba-border); }
+.dispatch-line, .dispatch-line label, .dispatch-line button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.dispatch-line { gap: 12px; }
+.dispatch strong, .dispatch p, .dispatch label { color: var(--ba-ink); }
+.dispatch p { white-space: pre-wrap; margin: 0; }
+.dispatch [role=alert] { padding: 8px 10px; background: var(--ba-warning-soft); }
+.dispatch pre { overflow-wrap: anywhere; }

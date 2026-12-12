@@ -4,7 +4,7 @@ import {
   IconButton,
   IconCopyAnimated,
 } from "../design-system/index.ts";
-import { Action, addressKey, entryLabel } from "../catalog.jsx";
+import { Action, addressKey } from "../catalog.jsx";
 
 function formatBytes(byteLength) {
   if (!Number.isFinite(byteLength) || byteLength < 0) return null;
@@ -32,7 +32,7 @@ export function PageSource({ data }) {
   const pages = data.pages ?? [data];
   return (
     <div className="page-source">
-      <div className="section-header-row">
+      <div className="section-header-row source-label">
         <h3>网页信息（插件补充）</h3>
         {pages.length > 1 && <span className="meta-chip">{pages.length} 个页面</span>}
       </div>
@@ -40,8 +40,8 @@ export function PageSource({ data }) {
         {pages.map(({ title, url, viewport, strokes, layout }, index) => (
           <div className="page-source-item" key={`${url}:${index}`}>
             <div className="page-source-main">
-              <strong>{title || "网页"}</strong>
-              <div className="page-source-url">{url}</div>
+              {pages.length > 1 && <strong>{title || "网页"}</strong>}
+              {/^https?:\/\//i.test(url) ? <a className="page-source-url" href={url} target="_blank" rel="noreferrer">{url}</a> : <span className="page-source-url">{url}</span>}
             </div>
             {(viewport || strokes?.length > 0 || layout?.items?.length > 0) && (
               <div className="meta-chip-row">
@@ -87,7 +87,12 @@ export function PageFeedbackContents({ snapshot, onOpen, onCopyAddress, copiedKe
                   disabled={busy}
                   onClick={() => onOpen({ address: entry.address })}
                 >
-                  {entryLabel(entry)}
+                  <span className="feedback-reference">{key} · </span>
+                  <span className="feedback-text">
+                    {entry.body && !entry.body.startsWith(entry.title) && <strong>{entry.title}</strong>}
+                    {entry.body || entry.title}
+                    {entry.replies?.map(reply => <span className="inline-reply" key={reply.requestId}>Agent 回复：{reply.body}</span>)}
+                  </span>
                 </Action>
                 {onCopyAddress && (
                   <IconButton
@@ -329,6 +334,7 @@ export function MarkdownPreviewPanel({
           当前预览基于最近一次已保存版本，尚未保存的本地草稿不会包含在内。
         </p>
       )}
+      {markdown?.includes("http://127.0.0.1:") && <p className="markdown-preview-note">本机链接仅在本机可用。跨设备交付请使用「发送给 Agent」并核对附件。</p>}
       {loading ? (
         <p className="markdown-preview-loading" role="status">
           正在生成 Markdown 反馈…

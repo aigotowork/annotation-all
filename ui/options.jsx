@@ -2,6 +2,21 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { randomId } from "../extension/domain/random-id.js";
 import { BrowserLibrary } from "../extension/infrastructure/browser-library.js";
+import { SiteSettings } from "./library/site-settings.jsx";
+import { css as tokens } from "./design-system/tokens.scss";
+
+const sites = {
+  async request(action, origin) {
+    const result = await chrome.runtime.sendMessage({ type: "annotation.sites", action, origin });
+    if (!result?.ok) throw new Error(result?.error || "无法连接扩展后台");
+    return result.value;
+  },
+  subscribe(refresh) {
+    const changed = (changes, area) => { if (area === "local" && changes.annotationInjectionOrigins) refresh(); };
+    chrome.storage.onChanged.addListener(changed);
+    return () => chrome.storage.onChanged.removeListener(changed);
+  },
+};
 
 function LibrarySettings() {
   const [saved, setSaved] = useState(null);
@@ -91,8 +106,11 @@ function LibrarySettings() {
     }
   }
 
-  return <main>
-    <h1>素材库设置</h1>
+  return <main className="aa-settings">
+    <style>{tokens}</style>
+    <h1>Annotation All 设置</h1>
+    <SiteSettings service={sites} />
+    <h2>素材库与发送</h2>
     <p>批注先保存到插件，并自动同步到 <code>127.0.0.1</code> 上的素材库。服务器离线时可以继续批注。</p>
     <form onSubmit={save}>
       <label htmlFor="port">端口</label>{" "}
@@ -107,8 +125,8 @@ function LibrarySettings() {
       <p><label><input type="checkbox" checked={autoSubmit} disabled={saved === null || busy}
         onChange={(event) => setAutoSubmit(event.target.checked)} /> 保存页面反馈时自动发送（按上述发送策略）</label></p>
       <button disabled={saved === null || busy}>保存</button>
-      <p role="status">{status}</p>
     </form>
+    <p role="status" aria-live="polite">{status}</p>
     {saved && <p><a href={`http://127.0.0.1:${saved.port}/library/`} target="_blank" rel="noreferrer">打开服务器素材库</a></p>}
     <p><a href="library/index.html" target="_blank" rel="noreferrer">打开扩展素材库</a></p>
     <hr />

@@ -40,6 +40,18 @@ const png = { mimeType: "image/png", dataUrl: "data:image/png;base64,AA==" };
 const draftFile = { name: "notes.txt", mimeType: "text/plain", dataUrl: "data:text/plain;base64,YQ==" };
 const file = { kind: "file", data: { name: "notes.txt", mimeType: "text/plain", content: "YQ==" } };
 
+test("catalog recognizes displayed root numbers without matching unrelated title mentions", async () => {
+  const library = new ResourceLibrary(new MemoryRepository());
+  const item = await library.publish(annotation("Target", [owns("1", annotation("Child"))]));
+  const number = `#${item.address.rootId}`;
+  await library.publish(annotation(`See ${number} and #notes`));
+  for (const text of [number, ` ${number}.1 `]) {
+    assert.deepEqual((await library.search({ text })).map(row => row.address), [item.address]);
+  }
+  assert.equal((await library.search({ text: "#notes" })).length, 1);
+  assert.deepEqual(await library.search({ text: number, kind: "image" }), []);
+});
+
 test("only published roots are searchable; sibling-local paths survive rename and reorder", async () => {
   const library = new ResourceLibrary(new MemoryRepository());
   const first = await library.publish(annotation("Page", [

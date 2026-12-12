@@ -7,11 +7,13 @@ import { Action, addressKey, Catalog, createCatalogCache, entryLabel } from "../
 import { copyTextToClipboard } from "./clipboard.js";
 import { downloadLatest } from "./download.js";
 import { ResourceEditor } from "./editor.jsx";
-import { WorkspaceLayout } from "./layouts/workspace.jsx";
+import { WorkspaceLayout, ReviewControl, useReviewQueue } from "./layouts/workspace.jsx";
+import { Plus, Ellipsis, Download, FileUp, Component } from "lucide-react";
 import { LibraryWorkspace, locationAddress } from "./workspace.js";
-import { designSystemCss, IconButton, IconCopyAnimated } from "../design-system/index.ts";
+import { designSystemCss, designSystemStyleIds, IconButton, IconCopyAnimated } from "../design-system/index.ts";
 import catalogStyles from "../catalog.css" with { type: "text" };
 import stylesheet from "./workspace.css" with { type: "text" };
+import deliveryStyles from "./delivery.css" with { type: "text" };
 
 const THEME_STORAGE_KEY = "annotation-all:library-theme";
 
@@ -26,6 +28,8 @@ function resolveInitialTheme() {
 }
 
 function LibraryPage({ workspace, isExtension, hostElement }) {
+  const queue = useReviewQueue(true);
+  const menu = useRef(null);
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,7 +91,9 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
     const next = await workspace.edit(selection);
     const subject = selection.address ?? selection.owner;
     const fragment = subject ? `#${addressKey(subject)}` : "";
-    if (push && !deferredNavigation.current && location.hash !== fragment) history.pushState(null, "", fragment || location.pathname);
+    if (push && !deferredNavigation.current && (location.hash !== fragment || !subject)) {
+      history.pushState(subject ? null : { create: selection }, "", fragment || location.pathname);
+    }
     setPicker(null);
     setMarkdownPreview(null);
     setEditor(next);
@@ -96,7 +102,16 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
 
   useEffect(() => {
     function navigate() {
-      const read = () => void run(() => edit({ address: locationAddress() }, false));
+      const read = () => void run(async () => {
+        const address = locationAddress();
+        if (address || history.state?.create) return edit(address ? { address } : history.state.create, false);
+        setEditor(null);
+        if (matchMedia("(max-width: 780px)").matches) return;
+        const rows = await workspace.cache.fetchQuery({ queryKey: ["catalog", "search", "", ""],
+          queryFn: () => workspace.library.search({ text: "", kind: "" }) });
+        const first = rows.find(row => row.kind === "page-feedback") ?? rows[0];
+        if (first) await edit({ address: first.address }, false);
+      });
       if (active.current) deferredNavigation.current = read;
       else read();
     }
@@ -248,7 +263,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
           onClick={() => run(async () => {
             const state = await workspace.connection.syncStatus(true);
             void workspace.refreshCatalog();
-            if (!editor?.hasDraft) await edit({ address: editor?.address });
+            if (editor?.address && !editor.hasDraft) await edit({ address: editor.address });
             setStatus(state.error ?? (state.pending ? "已存到插件，等待服务器同步" : "已检查同步队列"));
           })}
         >
@@ -263,7 +278,8 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
             if (!window.confirm("清空插件本地所有待同步数据与旧库绑定，并重新绑定当前服务器素材库？此操作不可撤销。")) return;
             const state = await workspace.connection.resetLocalReplica();
             void workspace.refreshCatalog();
-            await edit({});
+            setEditor(null);
+            history.replaceState(null, "", location.pathname);
             setStatus(state.error ?? "已清空插件本地数据并重新绑定服务器素材库");
           })}
         >
@@ -288,14 +304,16 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
 
   const toolbar = (
     <>
-      <Action className="catalog-button catalog-primary" disabled={busy} onClick={() => actions.open({})}>
-        新建批注
+      <Action className="catalog-button create-note" disabled={busy} onClick={() => actions.open({})}>
+        <Plus size={16}/>新建批注
       </Action>
+      <Action aria-label="素材工具" title="素材工具" popoverTarget="library-tools"><Ellipsis size={18}/></Action>
+      <div popover="auto" id="library-tools" ref={menu} onClick={() => menu.current.hidePopover()}>
       <Action disabled={busy} onClick={() => actions.open({ kind: "react-component" })}>
-        登记 React 组件
+        <Component size={16}/>登记 React 组件
       </Action>
       <Action disabled={busy} onClick={() => fileInput.current.click()}>
-        导入文件或图片
+        <FileUp size={16}/>导入文件或图片
       </Action>
       <input
         ref={fileInput}
@@ -308,8 +326,9 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         }}
       />
       <Action disabled={busy} onClick={() => run(() => downloadLatest(workspace.library))}>
-        下载最近保存的反馈
+        <Download size={16}/>下载最近保存的反馈
       </Action>
+      </div>
     </>
   );
 
@@ -327,6 +346,12 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
 
   return (
     <WorkspaceLayout
+      queue={queue}
+      selectionKey={editor?.address && addressKey(editor.address)}
+      onSelectRow={row => actions.open({ address: row.address })}
+      reading={Boolean(editor)}
+      selection={editor?.draftKey}
+      onBack={() => { setEditor(null); history.pushState(null, "", location.pathname); }}
       modeLabel={isExtension ? "扩展素材库" : "本机服务"}
       syncControls={syncControls}
       toolbar={toolbar}
@@ -336,6 +361,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
       catalog={
         <Catalog
+          queue={queue}
           connection={workspace.connection}
           selected={editor?.address && addressKey(editor.address)}
           onSelect={({ address }) => actions.open({ address })}
@@ -359,7 +385,9 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         />
       }
     >
-      <ResourceEditor
+      {editor && <ResourceEditor
+        reviewControl={editor.snapshot?.stamp &&
+          <ReviewControl queue={queue} snapshot={editor.snapshot}/>}
         editor={editor}
         busy={busy}
         connection={workspace.connection}
@@ -369,7 +397,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         onError={setStatus}
         copiedKey={copiedKey}
         markdownPreview={markdownPreview}
-      />
+      />}
     </WorkspaceLayout>
   );
 }
@@ -381,8 +409,8 @@ const workspace = new LibraryWorkspace(connection, cache);
 const hostElement = document.querySelector("#library");
 const root = hostElement.attachShadow({ mode: "open" });
 const style = document.createElement("style");
-style.setAttribute("data-annotation-all-styles", "toolbar");
-style.textContent = [designSystemCss, catalogStyles, stylesheet].join("\n");
+style.setAttribute("data-annotation-all-styles", designSystemStyleIds);
+style.textContent = [designSystemCss, catalogStyles, stylesheet, deliveryStyles].join("\n");
 const mount = document.createElement("div");
 root.append(style, mount);
 createRoot(mount).render(

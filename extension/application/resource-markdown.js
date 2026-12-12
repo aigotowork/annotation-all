@@ -25,7 +25,8 @@ export class ResourceMarkdown {
     this.#lines = [];
     this.#visited.clear();
     const root = this.#root;
-    if (root.pages) this.#lines.push("## Page Feedback");
+    if (root.kind === "annotation" && !root.page) this.#lines.push(`## ${this.#annotationHeading(root)}`);
+    else if (root.pages) this.#lines.push("## Page Feedback");
     else if (root.page) this.#pageHeading(root.page, 2);
     else this.#lines.push(`## ${inline(this.#name(root))}`);
     if (this.#origin !== null) this.#lines.push(`[Resource API](${this.#url(root.address.key)})`);
@@ -48,8 +49,12 @@ export class ResourceMarkdown {
   #label(address) {
     return address.mention;
   }
-  #body(body) {
-    return body;
+  #annotationHeading(resource) {
+    const primary = this.#children(resource).find(({ edge, target }) => edge.kind === "annotates" && target?.location);
+    const title = inline(resource.name || primary?.target.name || "Feedback");
+    const priority = inline(resource.priority ?? "").trim();
+    const prefix = priority && !title.startsWith(priority) && !title.startsWith(`[${priority}]`) ? `${priority} ` : "";
+    return `${resource.address.mention} ${prefix}${title}`;
   }
 
   #attachmentLink(resource) {
@@ -101,17 +106,22 @@ export class ResourceMarkdown {
       .map(({ target }) => target));
     let contentIndent = indent;
     if (resource.kind === "annotation") {
-      if (depth) {
-        const primary = targets.values().next().value;
-        const label = this.#label(resource.address) + " ";
-        this.#lines.push("", `${"#".repeat(depth)} ${label}${inline(primary?.name || "Feedback")}`);
-      } else contentIndent += "  ";
+      const titledItem = !depth && (resource.name || resource.priority != null);
+      if (depth && (resource !== this.#root || resource.page)) {
+        this.#lines.push("", `${"#".repeat(depth)} ${this.#annotationHeading(resource)}`);
+      } else if (!depth) {
+        if (titledItem) this.#lines.push(`${indent}- ${this.#annotationHeading(resource)}`);
+        contentIndent += "  ";
+      }
       for (const target of targets) {
         this.#visited.add(target.address.key);
         this.#lines.push(`${contentIndent}${this.#label(target.address)}`);
         this.#fields(target, contentIndent);
       }
-      if (resource.body || !depth) this.#lines.push(`${indent}${depth ? "" : `- ${this.#label(resource.address)} `}**Feedback:** ${this.#body(resource.body).replace(/\n/g, `\n${contentIndent}`)}`);
+      if (resource.body || (!depth && !titledItem)) {
+        const prefix = depth || titledItem ? contentIndent : `${indent}- ${this.#label(resource.address)} `;
+        this.#lines.push(`${prefix}**Feedback:** ${resource.body.replace(/\n/g, `\n${contentIndent}`)}`);
+      }
       for (const target of targets) {
         for (const { edge, target: child } of this.#children(target)) {
           if (edge.kind === "owns" && child && !this.#visited.has(child.address.key)) this.#render(child, 0, contentIndent + "  ");

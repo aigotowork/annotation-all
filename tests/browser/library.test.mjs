@@ -108,7 +108,7 @@ class Workspace {
   constructor(page) { this.page = page; }
   button(name) { return this.page.getByRole("button", { name, exact: true }); }
   get editor() { return this.page.locator(".editor:not([inert])"); }
-  get body() { return this.editor.locator(":scope > .library-fields textarea"); }
+  get body() { return this.editor.getByRole("textbox", { name: "批注正文", exact: true }).first(); }
   status(text) { return this.page.getByRole("status").filter({ hasText: text }).first().waitFor(wait); }
 
   async publish(body) {
@@ -184,6 +184,67 @@ test("fresh install: annotate, copy, save and reopen without a server, then sync
   const web = await context.newPage();
   await web.goto(`http://127.0.0.1:${port}/library/${number}`);
   assert.match(JSON.stringify(await new Workspace(web).export("导出")), /First offline note/);
+});
+
+test("settings activate only the selected origin, preserve pause and stop after removal", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "annotation-auto-"));
+  const fixture = new LibraryFixture(directory);
+  await fixture.start();
+  const context = await chromium.launchPersistentContext(join(directory, "profile"), {
+    channel: "chromium", args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+  });
+  t.after(async () => { await context.close(); await fixture.dispose(); await rm(directory, { recursive: true, force: true }); });
+  context.setDefaultTimeout(wait.timeout);
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
+  await options.getByLabel("端口").fill(String(fixture.port));
+  await options.getByRole("button", { name: "保存", exact: true }).click();
+  await options.getByText(/已保存服务器端口/).waitFor();
+  const origin = `http://127.0.0.1:${fixture.gatewayPort}`;
+  const page = await context.newPage();
+  await page.goto(origin);
+  const overlay = new PageOverlay(page, await context.newCDPSession(page));
+  const add = async () => {
+    await options.getByLabel("网站", { exact: true }).fill(origin);
+    await options.getByRole("button", { name: "添加网站" }).click();
+    await options.getByText(origin, { exact: true }).waitFor();
+  };
+  await add();
+  await overlay.control("正在批注，点击暂停", false);
+  await page.reload();
+  await overlay.control("正在批注，点击暂停", false);
+  assert.equal(await page.evaluate(() => window.annotation.session.state.active), true);
+  const { nodes } = await overlay.session.send("Accessibility.getFullAXTree");
+  assert.equal(nodes.filter(node => !node.ignored && node.name?.value === "正在批注，点击暂停").length, 1);
+  await page.bringToFront();
+  await overlay.control("可见区域截图");
+  await overlay.control("截图已加入页面反馈", false);
+  assert.deepEqual(await page.evaluate(async () => {
+    const { screenshot, viewport } = window.annotation.images.result;
+    const image = new Image();
+    image.src = screenshot.dataUrl;
+    await image.decode();
+    return [window.annotation.images.items.length, screenshot.mimeType,
+      image.naturalWidth === viewport.width * devicePixelRatio,
+      image.naturalHeight === viewport.height * devicePixelRatio];
+  }), [1, "image/png", true, true]);
+  const other = await context.newPage();
+  await other.goto(`http://127.0.0.1:${fixture.port}/library/`);
+  await other.getByRole("searchbox").waitFor();
+  assert.equal(await other.evaluate(() => typeof window.annotation), "undefined");
+  await page.bringToFront();
+  await overlay.control("正在批注，点击暂停");
+  await options.reload();
+  await add();
+  await options.getByText("该网站已启用").waitFor();
+  assert.equal(await page.evaluate(() => window.annotation.session.state.paused), true);
+  await options.getByRole("button", { name: `移除 ${origin}` }).click();
+  await options.getByText("已移除网站，刷新已打开的页面即可退出标注。").waitFor();
+  await page.goto(`${origin}/second`);
+  await options.reload();
+  await options.getByText("尚未添加网站").waitFor();
+  assert.equal(await page.evaluate(() => typeof window.annotation), "undefined");
 });
 
 class PageOverlay {
@@ -427,7 +488,7 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   assert.match(webNote.resources[0].locators.find(({ strategy }) => strategy === "css").value, /^#library >>> /);
   assert.match(webNote.resources[0].observed.textExcerpt, /Reference owner/);
   assert.deepEqual(await webPage.evaluate((id) => window.annotation.feedback.get(id).state, webNote.id), webNote);
-  assert.deepEqual(webNote.resources.map(({ kind, evidenceFor }) => [kind, evidenceFor]), [["dom-element", undefined]]);
+  assert.deepEqual(webNote.resources.map(({ kind }) => kind), ["dom-element"]);
   assert.ok(webNote.resources[0].diagnostic.nodes.length);
   assert.equal(Object.hasOwn(webNote.resources[0].details.computedStyle, "animation-delay"), false);
   assert.equal(screenshot.dataUrl, undefined);

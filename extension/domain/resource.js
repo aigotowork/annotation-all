@@ -1,8 +1,30 @@
 import { ResourceAddress, resourceId } from "./resource-address.js";
 import { resourceTypes, validateAnchor } from "./resource-types.js";
+import { applyEvidence } from "./annotation-evidence.js";
 
+/**
+ * @typedef {{rootId: string, localPath: readonly string[]}} AddressInput
+ * @typedef {{type: 'image-point', x: number, y: number} |
+ *   {type: 'image-rect', x: number, y: number, width: number, height: number} |
+ *   {type: 'file-lines', start: number, end: number}} AnchorInput
+ * @typedef {{kind: 'owns', localId: string, resource: ResourceInput} |
+ *   {kind: 'references', target: AddressInput} |
+ *   {kind: 'annotates', target: AddressInput, anchor?: AnchorInput}} RelationInput
+ * @typedef {{localId: string} | {kind: 'image' | 'file', data: {
+ *   name?: string, mimeType: string, content: string, byteLength?: number}}} EvidenceInput
+ * @typedef {object} ResourceInput
+ * @property {string} kind
+ * @property {Record<string, unknown>} data
+ * @property {RelationInput[]} [relations]
+ * @property {number} [lastChild] Highest allocated child number, including removed children.
+ * @property {EvidenceInput[]} [evidence] Ordered annotation edit, consumed into owns edges.
+ */
 export class Resource {
-  constructor({ kind, data, relations = [], lastChild }, ancestors = new Set()) {
+  /**
+   * @param {ResourceInput} input
+   * @param {Set<ResourceInput>} [ancestors]
+   */
+  constructor({ kind, data, relations = [], lastChild, evidence }, ancestors = new Set()) {
     if (typeof kind !== "string" || !Object.hasOwn(resourceTypes, kind) || !data || typeof data !== "object" || Array.isArray(data) ||
         !Array.isArray(relations)) throw new Error("无效的素材结构");
     if (data.title !== undefined && (typeof data.title !== "string" || data.title.length > 120)) throw new Error("标题无效");
@@ -29,6 +51,13 @@ export class Resource {
     const used = Math.max(0, ...Array.from(children, Number));
     this.lastChild = lastChild ?? used;
     if (!Number.isSafeInteger(this.lastChild) || this.lastChild < used) throw new Error("无效的子素材序列");
+    if (evidence !== undefined) {
+      const next = applyEvidence(this, evidence);
+      for (const edge of next.relations) {
+        if (edge.kind === "owns" && !(edge.resource instanceof Resource)) edge.resource = new Resource(edge.resource);
+      }
+      Object.assign(this, next);
+    }
   }
 
   static link(sourceKind, kind, target, anchor) {
@@ -84,7 +113,8 @@ export class ResourceTree {
       return { ...edge, resource };
     });
     if (children.size) throw new Error("请使用收纳操作改变素材的归属");
-    Object.assign(current, { data: view.data, relations });
+    const next = view.evidence === undefined ? { relations } : applyEvidence({ ...current, relations }, view.evidence);
+    Object.assign(current, next, { data: view.data });
   }
 
   attach(owner, resource, source) {

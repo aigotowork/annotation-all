@@ -36,7 +36,7 @@ test("replica commits submission, receipt, and one replayable SSE/webhook event"
   assert.equal(reserved.status, 200);
   const rootId = "100";
   const resource = { kind: "annotation", data: { body: "Original", feedbackId: "feedback-1" }, relations: [{ kind: "owns", localId: "1",
-    resource: { kind: "file", data: { name: "react-inspection-1.json", mimeType: "application/json", content: "e30=", purpose: "react-inspection" } } }] };
+    resource: { kind: "file", data: { name: "order.json", mimeType: "application/json", content: "e30=" } } }] };
   const submission = { id: "submission01", rootId, stamp: "version-1", react: false, images: false };
   const roots = [{ rootId, stamp: submission.stamp, resource }];
   const commit = () => call("applyReplicaChange", [{ replicaId, roots, latestPage: rootId, submission }], "send-1");
@@ -73,13 +73,13 @@ test("replica commits submission, receipt, and one replayable SSE/webhook event"
   assert.deepEqual(deliveries, [{ key: String(event.sequence), event }, { key: String(event.sequence), event }]);
 });
 
-test("non-diagnostic user file attachments follow images sharing flag", () => {
+test("JSON and text attachments follow only the file sharing choice, independently of React diagnostics", () => {
   const root = {
     kind: "annotation",
     data: { body: "With user file", feedbackId: "feedback-file" },
     relations: [
       { kind: "owns", localId: "1", resource: { kind: "file", data: { name: "notes.txt", mimeType: "text/plain", content: "aGVsbG8=" }, relations: [] } },
-      { kind: "owns", localId: "2", resource: { kind: "file", data: { name: "react-inspection-1.json", mimeType: "application/json", content: "e30=", purpose: "react-inspection" }, relations: [] } },
+      { kind: "owns", localId: "2", resource: { kind: "file", data: { name: "order.json", mimeType: "application/json", content: "e30=" }, relations: [] } },
     ],
   };
   const storedWithImages = new Map();
@@ -88,14 +88,13 @@ test("non-diagnostic user file attachments follow images sharing flag", () => {
     root,
     (hash, bytes) => storedWithImages.set(hash, bytes),
   );
-  assert.equal(withImages.attachments.length, 1);
-  assert.equal(withImages.attachments[0].name, "notes.txt");
-  assert.equal(storedWithImages.size, 1);
-  assert.equal(withImages.resources.length, 2);
+  assert.deepEqual(withImages.attachments.map(item => item.name), ["notes.txt", "order.json"]);
+  assert.equal(storedWithImages.size, 2);
+  assert.equal(withImages.resources.length, 3);
 
   const storedWithoutImages = new Map();
   const withoutImages = Submission.publish(
-    { id: "sub-no-files", rootId: "100", stamp: "v1", react: false, images: false },
+    { id: "sub-no-files", rootId: "100", stamp: "v1", react: true, images: false },
     root,
     (hash, bytes) => storedWithoutImages.set(hash, bytes),
   );

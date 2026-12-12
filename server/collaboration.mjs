@@ -9,26 +9,38 @@ export class CollaborationError extends Error {
 }
 
 export class Submission {
+  static preview(value, root) {
+    const { markdown, attachments, feedback } = Submission.publish(value, root);
+    return { markdown, attachments: attachments.map(({ name, size }) => ({ name, size })), feedback };
+  }
+
   static publish({ id, rootId, stamp, react, images }, root, store) {
     const resources = [];
     const attachments = [];
     const feedback = [];
+    const feedbackIds = new Set();
     const visit = (address, node) => {
       const { kind, data, relations } = Resource.view(new Resource(node));
       if (Attachment.supports(kind)) {
-        const diagnostic = kind === "file" && data.mimeType === "application/json" && data.purpose === "react-inspection";
-        if (!(diagnostic ? react : images)) return false;
+        if (!images) return false;
         const attachment = new Attachment(kind, data);
         const bytes = Buffer.from(attachment.content, "base64");
         const hash = createHash("sha256").update(bytes).digest("hex");
-        store(hash, bytes);
-        attachments.push({ hash, address: address.snapshot(), name: data.name, mimeType: data.mimeType, size: bytes.length });
+        store?.(hash, bytes);
+        attachments.push({ hash, address: address.snapshot(), name: data.name || attachment.filename(address), mimeType: data.mimeType, size: bytes.length });
       }
       const { content, original, ...metadata } = data;
       if (kind === "dom-element" && !react) delete metadata.diagnostic;
       const entry = { address: address.snapshot(), kind, data: metadata, relations: [] };
       resources.push(entry);
-      if (metadata.feedbackId && kind === "annotation") feedback.push({ id: metadata.feedbackId, address: entry.address });
+      if (kind === "annotation") {
+        if (!metadata.feedbackId?.trim() || feedbackIds.has(metadata.feedbackId)) {
+          metadata.feedbackId = `annotation:${address.key}`;
+          while (feedbackIds.has(metadata.feedbackId)) metadata.feedbackId += ":";
+        }
+        feedbackIds.add(metadata.feedbackId);
+        feedback.push({ id: metadata.feedbackId, address: entry.address });
+      }
       for (const edge of node.relations) {
         if (edge.kind === "owns" && visit(address.child(edge.localId), edge.resource)) {
           entry.relations.push({ kind: "owns", localId: edge.localId });
@@ -42,7 +54,7 @@ export class Submission {
     const allowed = new Set(resources.map(({ address }) => ResourceAddress.from(address).key));
     for (const entry of resources) entry.relations = entry.relations.filter(({ kind, target }) =>
       kind === "owns" || allowed.has(ResourceAddress.from(target).key));
-    return { id, stamp, rootId, createdAt: new Date().toISOString(), feedback, attachments, resources,
+    return { id, stamp, rootId, sharing: { images, react }, createdAt: new Date().toISOString(), feedback, attachments, resources,
       markdown: new ResourceMarkdown(address, resources, null, { published: true }).render() };
   }
 }

@@ -96,19 +96,6 @@ export class PageResources {
 
   #comment({ id, label, comment, resources, styleChanges, markers, point, pageIndex }) {
     const address = this.#commentAddress(id);
-    const legacyEvidence = new Map();
-    for (const evidence of resources.filter(({ evidenceFor }) => evidenceFor)) {
-      if (evidence.kind !== "file" || evidence.mimeType !== "application/json" ||
-          !resources.some(({ id, kind, target }) => id === evidence.evidenceFor && kind === "dom-element" && !target)) {
-        throw new Error("诊断附件必须归属于页面目标");
-      }
-      const encoded = evidence.dataUrl?.slice(evidence.dataUrl.indexOf(",") + 1);
-      try {
-        legacyEvidence.set(evidence.evidenceFor, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0)))));
-      } catch { throw new Error("无法读取旧版 React 诊断附件，请保留草稿并检查附件内容"); }
-    }
-    resources = resources.filter(({ evidenceFor }) => !evidenceFor).map((resource) => legacyEvidence.has(resource.id) ?
-      { ...resource, diagnostic: resource.diagnostic ?? legacyEvidence.get(resource.id) } : resource);
     const materials = new Map(resources.filter(({ target }) => !target).map(({ id: handle }) =>
       [handle, this.#materialAddress(address, id, handle)]));
     const relations = resources.flatMap(({ id: handle, kind, target, note, imageReview, previewDataUrl, ...data }) => {

@@ -10,7 +10,7 @@ export function ensureStyles(root: Node | null | undefined, id: string, css: str
   const installed = Array.from(container.querySelectorAll<HTMLStyleElement>("style[data-annotation-all-styles]"));
   if (installed.some(style => {
     const names = style.getAttribute("data-annotation-all-styles")!.split(/\s+/);
-    return names.includes(id) || names.includes("toolbar");
+    return names.includes(id);
   })) return;
   const sheet = document.createElement("style");
   sheet.textContent = css;

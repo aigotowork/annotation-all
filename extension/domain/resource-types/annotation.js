@@ -7,4 +7,6 @@ export const annotation = new ResourceType("批注", ({ body, feedbackId, page }
   validateLayout(page);
 },
   ({ body, label }) => body || (label ? "批注 " + label : ""), [], null,
-  ({ body, label, page, pageIndex }) => ({ body, label, page, pageIndex }));
+  ({ title, priority, body, label, page, pageIndex }) => ({
+    name: title?.trim(), priority, body, label, page, pageIndex,
+  }));

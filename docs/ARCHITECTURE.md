@@ -1,6 +1,6 @@
 # 架构设计
 
-Annotation All v0.1.1 是 Chrome Manifest V3 扩展与单工作区本机服务的组合。页面采集、资源模型、离线同步和代理交付有明确边界。
+Annotation All v0.2.0 是 Chrome Manifest V3 扩展与单工作区本机服务的组合。页面采集、资源模型、离线同步和代理交付有明确边界。
 
 ## 系统全景
 
@@ -20,7 +20,7 @@ flowchart LR
 
 ## 扩展：采集与隔离
 
-扩展使用 `activeTab`、`alarms`、`scripting`、`storage`，本机服务 host permission 限于 `http://127.0.0.1/*`。后台在指定标签页和文档注入脚本，并处理截图、存储与内部消息来源验证。批注 UI 在 Shadow DOM 中呈现，覆盖层不改写网页源文件。
+扩展使用 `alarms`、`scripting`、`storage`，在清单中声明 `<all_urls>` 供 `captureVisibleTab` 使用；自动启动仍按网站列表精确匹配。后台在指定标签页和文档注入脚本，并处理截图、存储与内部消息来源验证。批注 UI 在 Shadow DOM 中呈现，覆盖层不改写网页源文件。
 
 点选 DOM 元素生成目标资源；一个评论可关联多个目标。开放 Shadow DOM 与同源 iframe 可向内选择；跨源 iframe 和 canvas 以外层元素为目标。样式面板临时预览文字、颜色、尺寸、间距、Flex/Grid；取消、删除或退出撤销预览。布局草稿保留父子层级与容器局部坐标，线框模式使用同一份草稿。
 

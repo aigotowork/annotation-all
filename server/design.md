@@ -44,6 +44,9 @@ if (source.state === "available" && destination.state === "available") {
 | `applyReplicaChange` | `[{replicaId, roots: [{rootId, base?, stamp?, resource}], latestPage?}]` | 校验基准版本和新根号段后原子提交。`resource: null` 表示删除，不携带 `stamp`。成功返回 `null`。 |
 | `save` | `[address, resourceView, stamp]` | 原地址、摘要和新 `stamp`；普通编辑保留原子树 |
 | `format` | `[address]` | 返回素材 Markdown，链接使用当前素材库的绝对回环地址。 |
+| `previewSubmission` | `[address, stamp, {images, react}]` | `{markdown, attachments: [{name, size}], feedback: [{id, address}]}`，大小单位为字节。 |
+| `submit` | `[address, stamp, {images, react}]` | 当前版本的交付回执 `{id, stamp, createdAt, replies}`。 |
+| `delivery` | `[address, stamp]` | 当前版本的交付回执（包含最新回复）；未提交为 `null`。 |
 
 | `addComment` | `[owner, resource, stamp, draftKey?]` | 新评论地址、摘要和 `stamp`，评论必须批注 owner |
 | `move` | `[source, destination, stamp, ownerStamp]` | 移动后的地址、摘要和 `stamp` |
@@ -53,7 +56,7 @@ if (source.state === "available" && destination.state === "available") {
 
 `GET /api/v1/library/resources/100.1` 按完整素材地址读取 `{value}`，与对象 SDK 的 `resource(address).open()` 使用同一视图。带附件扩展名（如 `/api/v1/library/resources/100.1.png`）直接返回图片字节或文件下载。Markdown 保留根素材的 API 入口，附件直接链接内容，已展开的定位和其他字段不重复链接子素材。
 
-`dom-element` 的 `data.details` 保存 class、属性、内联样式、计算样式与常用 DOM property 快照，`data.diagnostic` 保存 React props/state/hooks；两者属于目标自身，不分配子资源地址，`format` 不展开它们。代理可按目标地址 `open` 或在 `get_submission` 的 `resources` 中读取；取消发送 React 诊断时，提交快照省略 `diagnostic`，本地保存内容保留。
+`dom-element` 的 `data.details` 保存 class、属性、内联样式、计算样式与常用 DOM property 快照，`data.diagnostic` 保存 React props/state/hooks；两者属于目标自身，不分配子资源地址，`format` 不展开它们。代理可按目标地址 `open` 或在 `get_submission` 的 `resources` 中读取；取消发送 React 诊断时，提交快照省略 `diagnostic`，本地保存内容保留。`react` 只控制目标上的诊断字段。所有图片与文件（包括 JSON）只受 `images` 控制，文件名、MIME 类型及附加元数据均不能改变分享范围。
 
 扩展后台在 IndexedDB 持有一份跨网页草稿，通过扩展内部消息按发送网页地址读取或更新各页内容。草稿创建时消费预留号段取得稳定根编号，写入时预留稳定子地址；根始终为 `page-feedback`。更新校验对应页面版本，提交另校验已观察的跨页版本，拒绝悄悄加入新内容。页面 API 的 `formatPageDraft` 从草稿及已发布引用的完整图只读投影 Markdown；工具栏「复制反馈」（`copyPageDraft`）则在不轮换草稿的前提下将当前草稿快照发布并同步到本机 SQLite 服务，再返回带 `127.0.0.1` 资源与附件链接的 Markdown，若服务不可达或同步未完成则明确报错。保存和发送在发布事务中轮换到新编号的空草稿，并按持久化的统一发送策略（`includeImages`、`includeReact`、`autoSubmit`、`confirmBeforeSend`）决定是否直接发送及包含的附件范围。发布与同步队列在同一事务写入。跨页根保存页面列表，其直属批注和截图通过页面索引归组。扩展草稿消息不作为 HTTP 操作开放；SQLite 接收已发布的根。
 
@@ -71,6 +74,8 @@ SQLite 的 `roots` 保存聚合快照和摘要，`settings` 保存库标识、�
 
 ## React 查询与编辑边界
 
+`search` 的根条目包含 `stamp`、`updatedAt`，用于版本标记与日期展示。`open` 页面反馈时，直接子批注条目附带 `body` 和可用的 `replies`，不额外载入附件到目录。
+
 React 素材库和网页内选择器共用 `Catalog`。每个素材库页面或标注会话有独立的 [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview) 缓存；查询键按筛选条件或完整地址区分，缓存对象只包含目录和关系目标的纯数据摘要。写入成功后使目录查询失效。打开编辑器独立读取服务端快照；保存和移动使用观察版本，不从查询缓存替换编辑前提。
 
 当前采用按地址浏览和服务端关系查询。[TanStack DB](https://tanstack.com/db/latest/docs/collections/query-collection) 的本地集合与响应式连接查询没有对应的消费场景；增加一份客户端关系库会重复 `ResourceGraph` 的职责。详情、反向批注和导出从素材库取得，跨根写入和并发检查仍由服务端处理。
@@ -82,6 +87,10 @@ React 素材库和网页内选择器共用 `Catalog`。每个素材库页面或�
 - 重启服务保留资源及回执，重复请求不能覆盖新内容；失败的跨根操作不能写入半棵树。
 - 本地资源库回归测试继续通过；HTTP 验证覆盖类型校验、两根移动和重放。
 ## 代理协作
+
+已发布的根 `annotation` 或 `page-feedback` 通过 `const observation = await library.resource(address).open()` 取得。`observation.previewSubmission({images, react})` 只读投影，与 `observation.submit({images, react})` 使用同一冻结逻辑，不写入附件、事件或提交。两个开关都是必填布尔值。无反馈 ID 的批注在快照内按地址生成可回复 ID，不修改原素材。`observation.delivery()` 的回执表示服务已持久化并可供 MCP 读取，不代表代理已读。回复只关联该根该版本的提交，修改后需重新打开，旧观察对象返回 `VERSION_CONFLICT`。
+
+扩展素材库先完成同步并检查该根没有待同步变更，再向服务请求以上操作。未配置 `ANNOTATION_AGENT_TOKEN` 时直接提交报 `503 AGENT_NOT_CONFIGURED`。直接提交使用 HTTP 写入键，另在事务内按根和版本去重（含已同步的草稿提交）；相同范围重试返回已有回执，不重复生成事件，范围不同返回 `VERSION_CONFLICT`。连接中断可通过 `delivery()` 核对或按原范围重试，无需加入本地发布队列。
 
 发布资源与发送是不同的领域操作。发送固定根地址、资源版本和反馈 ID，并在 IndexedDB 的同一事务写入现有同步队列。服务器应用副本变更时在一个 SQLite 事务中校验提交所绑定的根版本、保存资源、存储代理能读取的冻结快照及内容寻址附件、创建事件和记录幂等回执。代理的视图沿自有关系生成，不遍历外部引用；未授权的附件不进入快照。图像附件只有当次授权的成品，不包含原始图片。代理回复引用提交、版本和反馈 ID，不会通过旧地址重新定位。
 

@@ -13,6 +13,8 @@ import { Action, addressKey, entryLabel } from "../catalog.jsx";
 import { downloadBinary, downloadDraft, downloadGraph } from "./download.js";
 import { ResourceEditorActionModel } from "./editor-action-model.js";
 import { MaterialPicker } from "./material-picker.jsx";
+import { DeliveryPanel } from "./delivery.jsx";
+import { EvidenceEditor } from "./evidence-editor.jsx";
 import {
   DomElementInspector,
   FilePresenter,
@@ -50,12 +52,12 @@ function formatReplyTime(createdAt) {
   });
 }
 
-function ResourceContent({ editor, onUpdate, busy = false, readOnlyNote = null, onCopyText }) {
+function ResourceContent({ editor, onUpdate, onOpen, run, busy = false, readOnlyNote = null, onCopyText }) {
   const { resource, stale } = editor;
   const readOnly = Boolean(stale || busy);
   if (resource.kind === "page-feedback") return <PageSource data={resource.data} />;
   if (fields[resource.kind]) {
-    return (
+    const content = (
       <div className={readOnlyNote ? "library-fields library-fields-readonly" : "library-fields"}>
         {readOnlyNote && <div className="editor-version-label">{readOnlyNote}</div>}
         {fields[resource.kind].map(([key, label, maxLength, multiline]) => {
@@ -79,6 +81,11 @@ function ResourceContent({ editor, onUpdate, busy = false, readOnlyNote = null, 
         {resource.data.page && <PageSource data={resource.data.page} />}
       </div>
     );
+    return resource.kind === "annotation" ? (
+      <EvidenceEditor key={editor.draftKey} editor={editor} readOnly={readOnly} onUpdate={onUpdate} run={run} onOpen={onOpen}>
+        {content}
+      </EvidenceEditor>
+    ) : content;
   }
   if (resource.kind === "dom-element") {
     return <DomElementInspector data={resource.data} onCopyText={onCopyText} />;
@@ -161,7 +168,7 @@ function Relations({ editor, onOpen, onUpdate }) {
         kind === "owns" ? ResourceAddress.from(address).child(localId).snapshot() : edge.target;
       const key = addressKey(targetAddress);
       const target = targets[key];
-      if (pageFeedback && kind === "owns") return null;
+      if (kind === "owns" && (pageFeedback || editor.savedEvidence?.some(item => item.localId === localId))) return null;
       const pageLocation = ["dom-element", "viewport-point"].includes(target?.kind);
       if (
         pageLocation &&
@@ -234,6 +241,7 @@ function Relations({ editor, onOpen, onUpdate }) {
 }
 
 export function ResourceEditor({
+  reviewControl = /** @type {import('react').ReactNode} */ (null),
   editor,
   busy,
   connection,
@@ -409,15 +417,19 @@ export function ResourceEditor({
         busy={busy}
         onOpen={actions.open}
       />
+      {leadingSlot}
+      <div className="reader-toolbar">
+      {reviewControl}
       <AdaptiveActionBar
         className="editor-header-bar"
         density="default"
         maxInline={3}
         ariaLabel="素材操作"
         overflowLabel="更多操作"
-        leadingSlot={leadingSlot}
         actions={actionDescriptors}
       />
+      </div>
+      <DeliveryPanel editor={editor}/>
       {previewOpen && address && (
         <MarkdownPreviewPanel
           markdown={effectivePreviewMarkdown}
@@ -464,7 +476,18 @@ export function ResourceEditor({
       )}
       {(!stale || snapshot) && (
         <>
+          {pageFeedback && snapshot && (
+            <PageFeedbackContents
+              snapshot={snapshot}
+              onOpen={actions.open}
+              onCopyAddress={actions.copyFeedback}
+              copiedKey={copiedKey}
+              busy={busy}
+            />
+          )}
           <ResourceContent
+            run={actions.run}
+            onOpen={actions.open}
             editor={stale ? { ...editor, resource: snapshot.resource } : editor}
             onUpdate={actions.update}
             busy={busy}
@@ -493,15 +516,6 @@ export function ResourceEditor({
                 })}
               </ul>
             </section>
-          )}
-          {pageFeedback && snapshot && (
-            <PageFeedbackContents
-              snapshot={snapshot}
-              onOpen={actions.open}
-              onCopyAddress={actions.copyFeedback}
-              copiedKey={copiedKey}
-              busy={busy}
-            />
           )}
           <Relations
             editor={stale ? { ...editor, resource: snapshot.resource } : editor}

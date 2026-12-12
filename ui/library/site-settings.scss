@@ -1,0 +1,22 @@
+.aa-settings, .site-settings { font: 14px/1.6 system-ui,sans-serif; background:var(--ba-surface); color:var(--ba-ink); }
+.aa-settings, .site-settings { box-sizing:border-box; max-width:680px; padding:24px; margin:auto; }
+.aa-settings .site-settings { padding:0 0 16px; border-bottom:1px solid var(--ba-border); }
+.aa-settings h1 { font-size:22px; margin:0 0 24px; }
+.aa-settings h2, .site-settings h2 { font-size:17px; margin:16px 0 4px; }
+.aa-settings p, .site-settings p { margin:8px 0 12px; }
+.site-settings p { color:var(--ba-ink-muted); }
+.site-settings #site-help { font-size:13px; }
+.site-settings form, .site-settings li { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.aa-settings input:not([type=checkbox]), .site-settings input { min-width:0; padding:8px 12px; font:inherit; color:inherit; background:var(--ba-surface-input); border:1px solid var(--ba-border-strong); border-radius:6px; }
+.site-settings input { flex:1 1 220px; }
+.site-settings input::placeholder { color:var(--ba-ink-muted); }
+.aa-settings button, .site-settings button { border:1px solid var(--ba-border); background:var(--ba-surface); color:inherit; font:inherit; padding:8px 16px; border-radius:6px; cursor:pointer; }
+.aa-settings form button, .site-settings form button { background:var(--ba-action); color:var(--ba-ink-on-accent); }
+.aa-settings button:disabled, .site-settings button:disabled { opacity:.55; cursor:default; }
+.aa-settings button:enabled:hover,.site-settings button:enabled:hover { border-color:var(--ba-border-focus); }
+.aa-settings a, .site-settings li button { color:var(--ba-accent-foreground); }
+.site-settings ul { margin:0; padding:0; }
+.site-settings li { justify-content:space-between; border-top:1px solid var(--ba-border); padding:8px 0; }
+.site-settings span { overflow-wrap:anywhere; }
+.site-settings [role=alert] { color:var(--ba-danger); }
+.aa-settings hr { border:0; border-top:1px solid var(--ba-border); }

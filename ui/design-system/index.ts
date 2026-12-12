@@ -15,19 +15,21 @@ import { css as annotationPopupCss } from "./primitives/annotation-popup/styles.
  * @aiPurpose Complete shared stylesheet for an annotation shadow root.
  * @aiUsage Install once in the same root as the exported primitives.
  */
-export const designSystemCss = [
-  tokensCss,
-  resetCss,
-  iconsCss,
-  switchCss,
-  checkboxCss,
-  helpTooltipCss,
-  iconButtonCss,
-  actionBarCss,
-  dialogShellCss,
-  statusCss,
-  annotationPopupCss,
-].join("\n");
+const stylesheets = {
+  "ba-tokens": tokensCss,
+  "ba-reset": resetCss,
+  icons: iconsCss,
+  switch: switchCss,
+  checkbox: checkboxCss,
+  "ba-help-tooltip": helpTooltipCss,
+  "ba-icon-button": iconButtonCss,
+  "ba-action-bar": actionBarCss,
+  "ba-dialog-shell": dialogShellCss,
+  "ba-status": statusCss,
+  "annotation-popup": annotationPopupCss,
+};
+export const designSystemStyleIds = Object.keys(stylesheets).join(" ");
+export const designSystemCss = Object.values(stylesheets).join("\n");
 
 export {
   ActionBarPolicy,

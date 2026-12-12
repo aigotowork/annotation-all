@@ -4,6 +4,7 @@ import { Resource, ResourceTree } from "../domain/resource.js";
 import { ResourceGraph } from "../domain/resource-graph.js";
 import { resourceKinds } from "../domain/resource-types.js";
 import { ResourceMarkdown } from "./resource-markdown.js";
+import { CatalogQuery } from "../domain/catalog-query.js";
 import { SharedPageDraft } from "./shared-page-draft.js";
 import { RootNumbers } from "./root-numbers.js";
 
@@ -175,6 +176,36 @@ export class ResourceLibrary {
     });
   }
 
+  #withFeedback(value, stamp, mode, operation) {
+    const address = ResourceAddress.from(value);
+    return this.#transact(mode, async (graph, records) => {
+      this.#guard(graph, address, stamp);
+      if (!address.isRoot || !["annotation", "page-feedback"].includes(graph.describe(address).kind)) {
+        throw new LibraryError("INVALID_RESOURCE", "只能交付已发布的根批注或页面反馈");
+      }
+      if (!records.delivery) throw new LibraryError("TRANSPORT_UNAVAILABLE", "请连接本机素材库服务后再操作");
+      return operation(records, address.rootId);
+    });
+  }
+
+  previewSubmission(value, stamp, { images, react }) {
+    return this.#withFeedback(value, stamp, "readonly", async (records, rootId) =>
+      records.previewSubmission({ rootId, stamp, images, react }, await records.get(rootId)));
+  }
+
+  submit(value, stamp, { images, react }) {
+    return this.#withFeedback(value, stamp, "readwrite", async (records, rootId) => {
+      const previous = await records.delivery(rootId, stamp, { images, react });
+      if (previous) return previous;
+      await records.submission({ id: randomId(), rootId, stamp, images, react }, await records.get(rootId));
+      return records.delivery(rootId, stamp);
+    });
+  }
+
+  delivery(value, stamp) {
+    return this.#withFeedback(value, stamp, "readonly", (records, rootId) => records.delivery(rootId, stamp));
+  }
+
   move(source, destination, stamp, ownerStamp) {
     const address = ResourceAddress.from(source);
     const owner = ResourceAddress.from(destination);
@@ -222,14 +253,13 @@ export class ResourceLibrary {
     });
   }
 
-  search({ text = "", kind = "" } = {}) {
-    const query = String(text).trim().toLowerCase();
+  search(criteria) {
+    const query = new CatalogQuery(criteria);
     return this.#repository.transact("readonly", async (records) => (await records.headers())
-      .filter(({ rootId, header }) => (!kind || header.kind === kind) && (!query ||
-        [header.title, header.url, rootId].some((value) => value?.toLowerCase().includes(query))))
+      .filter(row => query.matches(row))
       .sort((a, b) => b.updatedAt - a.updatedAt || Number(b.rootId) - Number(a.rootId))
-      .map(({ rootId, header: { kind, title, url, relations } }) => ({
-        address: new ResourceAddress(rootId).snapshot(), kind, title, url,
+      .map(({ rootId, stamp, updatedAt, header: { kind, title, url, relations } }) => ({
+        address: new ResourceAddress(rootId).snapshot(), kind, title, url, stamp, updatedAt,
         hasChildren: relations.some(({ kind }) => kind === "owns"),
       })));
   }
@@ -250,7 +280,17 @@ export class ResourceLibrary {
       if (entry.state === "missing") return entry;
       const tree = await this.#tree(records, address);
       const resource = Resource.view(tree.find(address));
-      const replies = resource.kind === "annotation" && resource.data.feedbackId ? await records.feedbackReplies?.(resource.data.feedbackId) : undefined;
+      const repliesAt = ["page-feedback", "annotation"].includes(resource.kind) &&
+        await records.feedbackReplies?.(address.rootId, graph.rootStamp(address));
+      if (resource.kind === "page-feedback") {
+        for (const child of entry.children) {
+          if (child.kind !== "annotation") continue;
+          const path = ResourceAddress.from(child.address);
+          child.body = tree.find(path).data.body;
+          if (repliesAt) child.replies = repliesAt.get(path.key) ?? [];
+        }
+      }
+      const replies = resource.kind === "annotation" && repliesAt?.get(address.key);
       return { ...entry, stamp: graph.rootStamp(address), resource, ...(replies?.length && { replies }),
         targets: graph.targets(address), annotations: graph.annotations(address) };
     });
@@ -315,6 +355,9 @@ export class ResourceLibrary {
           throw new LibraryError("VERSION_CONFLICT", `服务器素材已变更：${rootId}。本地版本已保留。`);
         }
         if (resource) {
+          if (stamp === base || await records.delivery?.(rootId, stamp)) {
+            throw new LibraryError("VERSION_CONFLICT", "同步不能复用已有的素材版本");
+          }
           if (!existing) {
             const number = Number(rootId);
             const allocated = RootNumbers.ownsOffline(replicaId, number) || ranges.some(({ first, last }) => number >= first && number <= last);

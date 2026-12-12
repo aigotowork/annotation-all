@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { decodeBinaries, encodeBinaries } from "../extension/infrastructure/stored-binaries.js";
-import { Submission } from "./collaboration.mjs";
+import { CollaborationError, Submission } from "./collaboration.mjs";
+import { ResourceAddress } from "../extension/domain/resource-address.js";
 
 export class SqliteResourceRepository {
   #db;
@@ -25,6 +26,7 @@ export class SqliteResourceRepository {
         PRIMARY KEY (root_id, slot)
       );
       CREATE TABLE IF NOT EXISTS submissions (id TEXT PRIMARY KEY NOT NULL, snapshot TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS submission_version ON submissions(json_extract(snapshot, '$.rootId'), json_extract(snapshot, '$.stamp'));
       CREATE TABLE IF NOT EXISTS submission_blobs (hash TEXT PRIMARY KEY NOT NULL, bytes BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS collaboration_events (
         sequence INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, payload TEXT NOT NULL
@@ -90,6 +92,35 @@ export class SqliteResourceRepository {
     return row && JSON.parse(row.snapshot);
   }
 
+  #version(rootId, stamp) {
+    return this.#get(`SELECT id, json_extract(snapshot, '$.createdAt') AS createdAt,
+      json_extract(snapshot, '$.sharing') AS sharing, json_extract(snapshot, '$.feedback') AS feedback
+      FROM submissions WHERE json_extract(snapshot, '$.rootId') = ? AND json_extract(snapshot, '$.stamp') = ?`, rootId, stamp);
+  }
+
+  #delivery(rootId, stamp, sharing) {
+    const row = this.#version(rootId, stamp);
+    if (!row) return null;
+    const previous = JSON.parse(row.sharing);
+    if (sharing && previous && (sharing.images !== previous.images || sharing.react !== previous.react)) {
+      throw new CollaborationError(409, "VERSION_CONFLICT", "该版本已按其他发送范围提交，请刷新交付状态");
+    }
+    return { id: row.id, stamp, createdAt: row.createdAt, replies: this.replies(row.id) };
+  }
+
+  #feedbackReplies(rootId, stamp) {
+    const row = this.#version(rootId, stamp);
+    if (!row) return;
+    const paths = new Map(JSON.parse(row.feedback).map(({ id, address }) => [id, ResourceAddress.from(address).key]));
+    const grouped = new Map();
+    for (const reply of this.replies(row.id)) {
+      const path = paths.get(reply.feedbackId);
+      if (!grouped.has(path)) grouped.set(path, []);
+      grouped.get(path).push(reply);
+    }
+    return grouped;
+  }
+
   attachment(hash) { return Buffer.from(this.#get("SELECT bytes FROM submission_blobs WHERE hash = ?", hash).bytes); }
 
   #event(type, payload) {
@@ -134,8 +165,9 @@ export class SqliteResourceRepository {
       } else this.#run("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", key, this.#encode(binaryOwner, values[0]));
     };
     return operation({
-      feedbackReplies: (id) => this.#db.prepare("SELECT reply FROM collaboration_replies WHERE feedback_id = ? ORDER BY rowid")
-        .all(id).map(({ reply }) => JSON.parse(reply)),
+      feedbackReplies: (rootId, stamp) => this.#feedbackReplies(rootId, stamp),
+      delivery: (rootId, stamp, sharing) => this.#delivery(rootId, stamp, sharing),
+      previewSubmission: (value, resource) => Submission.preview(value, resource),
       submission: (value, resource) => {
         const snapshot = Submission.publish(value, resource, (hash, bytes) =>
           this.#run("INSERT OR IGNORE INTO submission_blobs VALUES (?, ?)", hash, bytes));

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { ResourceAddress } from "../extension/domain/resource-address.js";
 import {
@@ -9,6 +9,7 @@ import {
   useEnsureStyles,
 } from "./design-system/index.ts";
 import { css as tokensCss } from "./design-system/tokens.scss";
+import { CheckCheck, Search } from "lucide-react";
 
 export const addressKey = (address) => ResourceAddress.from(address).key;
 export const entryLabel = (entry) => `${addressKey(entry.address)} · ${entry.title}`;
@@ -34,7 +35,8 @@ export const Action = forwardRef(function Action(
   );
 });
 
-export function Catalog({ connection, onSelect, accepts, selected, autoFocus = false, renderRowActions }) {
+export function Catalog({ connection, onSelect, accepts, selected, autoFocus = false, renderRowActions, ...options }) {
+  const { queue } = options;
   const [text, setText] = useState("");
   const [kind, setKind] = useState("");
   const [trail, setTrail] = useState([]);
@@ -69,10 +71,16 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
     setTrail(next);
   }
 
-  const rows = scope ? results.data?.children : results.data;
-  const hasFilter = Boolean(text.trim() || kind);
+  const filtered = queue && !scope && queue.filter !== "all";
+  const entries = scope ? results.data?.children : results.data;
+  const rows = filtered && entries ? queue.model.rows(entries, queue.filter) : entries;
+  const hasFilter = Boolean(text.trim() || kind || filtered);
   const error = results.error ?? labels.error;
   const isRetrying = results.isFetching || labels.isFetching;
+  const setCatalog = queue?.setCatalog;
+  useLayoutEffect(() => {
+    setCatalog?.(error || !entries ? null : { entries, internal: Boolean(scope) });
+  }, [entries, error, scope, setCatalog]);
 
   function renderEmpty() {
     if (results.data?.state === "missing") {
@@ -87,6 +95,7 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
           compact
           tone="neutral"
           title="无匹配素材"
+          detail={filtered ? "处理状态仅适用于页面反馈和独立批注。" : undefined}
           action={{
             id: "clear-catalog-filter",
             label: "清除筛选",
@@ -96,6 +105,7 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
             onSelect: () => {
               setText("");
               setKind("");
+              queue?.setFilter("all");
             },
           }}
         />
@@ -106,6 +116,7 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
 
   return (
     <section ref={tokenRef} className="catalog-browser" aria-label="素材目录">
+      {queue && <div className="inbox-title"><h2>{scope ? "内部素材" : "反馈收件箱"}</h2><span>{rows?.length}</span></div>}
       {scope ? (
         <div className="catalog-filters catalog-breadcrumb">
           <IconButton
@@ -125,11 +136,12 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
         </div>
       ) : (
         <div className="catalog-filters">
+          {queue && <Search size={15} aria-hidden="true"/>}
           <input
             ref={input}
             type="search"
             aria-label="搜索根素材"
-            placeholder="搜索素材"
+            placeholder={queue ? "搜索标题、编号或网址" : "搜索素材"}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
@@ -143,6 +155,10 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
           </select>
         </div>
       )}
+      {queue && !scope && <div className="queue-tabs" role="group" aria-label="处理状态">
+        {[["all", "全部"], ["open", "待处理"], ["done", "已处理"]].map(([value, label]) =>
+          <Action key={value} className={`catalog-button ${queue.filter === value ? "queue-tab-active" : "queue-tab"}`} aria-pressed={queue.filter === value} onClick={() => queue.setFilter(value)}>{label}</Action>)}
+      </div>}
       <div className="catalog-results" aria-label="素材结果" aria-busy={results.isPending}>
         {error ? (
           <div className="catalog-state" role="alert">
@@ -186,15 +202,18 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
                 <Action
                   className="catalog-item"
                   disabled={accepts && !accepts(row)}
-                  aria-current={selected === key || undefined}
+                  aria-current={selected === key || (queue && !scope && selected?.startsWith(`${key}.`)) || undefined}
                   onClick={() => onSelect(row)}
                 >
-                  <span className="catalog-id">{key}</span>
+                  <span className="catalog-id">{queue && "#"}{key}</span>
                   <span className="catalog-details">
                     <strong title={row.title}>{row.title}</strong>
                     {row.url && <small title={row.url}>{row.url}</small>}
                   </span>
-                  <span className="catalog-kind">{type}</span>
+                  <span className="catalog-kind">{type}
+                    {queue && row.updatedAt && <time>{new Date(row.updatedAt).toLocaleDateString("zh-CN", {month:"short", day:"numeric"})}</time>}
+                    {queue?.model.done(row) && <CheckCheck size={15} aria-label="已处理"/>}
+                  </span>
                 </Action>
                 {renderRowActions && (
                   <span className="catalog-row-actions">

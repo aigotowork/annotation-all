@@ -8,7 +8,7 @@ const output = join(root, "dist/site");
 const { version } = JSON.parse(readFileSync(join(root, "extension/manifest.json"), "utf8"));
 const filename = `annotation-all-chrome-v${version}.zip`;
 const releaseUrl = `https://github.com/aigotowork/annotation-all/releases/download/v${version}/${filename}`;
-const checksum = "81446bd98acfca1778ebb763860bbc6f05515cf70f85d0edc1331a48f403c01b";
+const checksum = "8c392e9cf2ea8ee502a9225f0f3c03a3f1f396a884e541edc54b021f8c252b21";
 
 async function releasePackage() {
   if (process.env.ANNOTATION_ZIP) return readFileSync(process.env.ANNOTATION_ZIP);

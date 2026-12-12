@@ -28,9 +28,9 @@ const versioned = ({ address, stamp }, args) => [address, stamp, ...args];
 const draft = ({ key }, args) => [key, ...args];
 
 function method(wireName, inputs, {
-  bind = (_object, args) => args, write = false, recoverable = write, observed = false, service = wireName, annotationRead = false,
+  bind = (_object, args) => args, write = false, recoverable = write, observed = false, service = wireName, annotationRead = false, serverOnly = false,
 } = {}) {
-  return Object.freeze({ wireName, inputs: Object.freeze(inputs), bind, write, recoverable, observed, service, annotationRead });
+  return Object.freeze({ wireName, inputs: Object.freeze(inputs), bind, write, recoverable, observed, service, annotationRead, serverOnly });
 }
 
 export const libraryContract = Object.freeze({
@@ -50,6 +50,9 @@ export const libraryContract = Object.freeze({
     format: method("format", [address], { bind: self }),
   }),
   observed: Object.freeze({
+    previewSubmission: method("previewSubmission", [address, key, sharing], { bind: versioned, serverOnly: true }),
+    submit: method("submit", [address, key, sharing], { bind: versioned, serverOnly: true, write: true, recoverable: false }),
+    delivery: method("delivery", [address, key], { bind: versioned, serverOnly: true }),
     save: method("save", [address, record, key], {
       bind: ({ address, stamp }, [view]) => [address, view, stamp], write: true, observed: true,
     }),

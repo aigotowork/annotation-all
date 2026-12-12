@@ -1,0 +1,22 @@
+.annotation-evidence {
+  min-width: 0;
+  color: var(--ba-ink);
+  .evidence-tools, li, button { display: flex; align-items: center; gap: 6px; }
+  .evidence-tools { margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+  .evidence-tools span, small { display: block; color: var(--ba-ink-muted); font-size: 12px; }
+  button {
+    background: transparent; color: var(--ba-accent-foreground); font: inherit;
+    border: 0; padding: 8px; border-radius: 5px; cursor: pointer;
+    &:hover:enabled { background: var(--ba-accent-soft); }
+    &:focus-visible { outline: 2px solid var(--ba-border-focus); }
+    &:disabled { opacity: .5; cursor: default; }
+  }
+  .evidence-tools button { border: 1px solid var(--ba-border); }
+  ol { margin: 10px 0 0; padding: 0; }
+  li { border-top: 1px solid var(--ba-border); padding: 8px 0; font-size: 13px; }
+  li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li span button { padding: 2px 0; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+  li > svg, img { width: 56px; }
+  img { height: 44px; object-fit: contain; background: var(--ba-surface-subtle); }
+  [role=alert] { background: var(--ba-warning-soft); padding: 8px; }
+}

@@ -1,6 +1,9 @@
 import { ResourceAddress } from "../../extension/domain/resource-address.js";
 import { Attachment } from "../../extension/domain/attachment.js";
-import { addressKey } from "../catalog.jsx";
+import { isEvidence } from "../../extension/domain/annotation-evidence.js";
+import { readAttachment } from "./evidence.js";
+
+const addressKey = address => ResourceAddress.from(address).key;
 
 export class LibraryWorkspace {
   #draftWrites = Promise.resolve();
@@ -26,6 +29,18 @@ export class LibraryWorkspace {
       relations: owner ? [{ kind: "annotates", target: owner }] : [],
     };
     const targets = { ...snapshot?.targets };
+    const savedEvidence = [];
+    if (snapshot?.resource.kind === "annotation") {
+      const children = snapshot.children.filter(child => Attachment.supports(child.kind));
+      const opened = await Promise.all(children.map(child => this.library.resource(child.address).open()));
+      for (const { snapshot: child } of opened) {
+        if (child?.stamp !== snapshot.stamp) throw new Error("附件已变化，请重新打开批注");
+        if (!isEvidence(child.resource)) continue;
+        const { name, mimeType, content } = child.resource.data;
+        savedEvidence.push({ localId: child.address.localPath.at(-1), kind: child.kind,
+          data: { name: name || child.title, mimeType, content }, linked: Boolean(child.resource.relations.length) });
+      }
+    }
     if (owner) targets[addressKey(owner)] = observation.snapshot;
     const unresolved = new Map(resource.relations.filter((edge) => edge.kind !== "owns")
       .map(({ target }) => [addressKey(target), target]).filter(([key]) => !Object.hasOwn(targets, key)));
@@ -34,7 +49,7 @@ export class LibraryWorkspace {
         queryFn: () => this.library.resource(target).browse() });
       targets[key] = entry.state === "missing" ? null : entry;
     }));
-    return { address, owner, observation, snapshot, resource, targets, draftKey, hasDraft: Boolean(draft),
+    return { address, owner, observation, snapshot, resource, targets, savedEvidence, draftKey, hasDraft: Boolean(draft),
       stale: Boolean(draft && draft.stamp !== observation?.snapshot.stamp), previousDraft: draft?.previousDraft };
   }
 
@@ -65,7 +80,7 @@ export class LibraryWorkspace {
   }
 
   async continueFromLatest(editor) {
-    const resource = editor.snapshot?.resource ?? { ...editor.resource,
+    const resource = editor.snapshot?.resource ?? { kind: editor.resource.kind,
       data: { title: "", body: "" }, relations: [{ kind: "annotates", target: editor.owner }] };
     const next = { ...editor, resource, stale: false, hasDraft: true, previousDraft: editor.resource };
     await this.persist(next);
@@ -89,14 +104,7 @@ export class LibraryWorkspace {
 
   async import(file) {
     if (file.size > 6 * 1024 * 1024) throw new Error("素材文件最多 6 MiB");
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-    const kind = /^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(file.type) ? "image" : "file";
-    return this.library.publish({ kind, data: Attachment.import({ name: file.name, mimeType: file.type, byteLength: file.size, dataUrl }) });
+    return this.library.publish(await readAttachment(file));
   }
 }
 

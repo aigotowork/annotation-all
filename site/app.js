@@ -462,7 +462,7 @@
       desc: '本机服务使用原生 node:sqlite 持久化资源树、附件与版本戳，默认仅绑定回环地址 127.0.0.1:4400，无需云账号。',
       lang: 'bash',
       code: `# 可选：仅同步、附件链接和 Agent 交付需要服务。使用 Node.js 24+
-git clone --branch v0.1.1 https://github.com/aigotowork/annotation-all.git
+git clone --branch v0.2.0 https://github.com/aigotowork/annotation-all.git
 cd annotation-all
 npm ci
 npm run build

@@ -15,6 +15,15 @@ const meta = {
 } satisfies Meta<typeof CatalogHarness>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+export const EmptyInbox: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <WorkspaceHarness initialTheme="light" empty />,
+  play: async ({canvas, userEvent}) => {
+    await expect(await canvas.findByText("暂无素材")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", {name:"新建批注"}));
+    await expect(await canvas.findByRole("toolbar", {name:"素材操作"})).toBeVisible();
+  },
+};
 export const CatalogReady: Story = {
   parameters: { docs: { description: { story: "Search for no-match: the empty search result appears. Clear search: both root rows return. With trusted input, filter by kind, enter the root with children and select a child; selection appears below the catalog. Hovering or focusing a row reveals its quick-copy Markdown icon button. The play function checks search/no-results/recovery when explicitly run." } } },
   play: manualPlay(async ({ canvas, userEvent }) => {
