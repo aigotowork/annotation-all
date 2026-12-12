@@ -42,9 +42,9 @@ flowchart LR
 ## 合同与持久化
 
 - [`ResourceAddress`](extension/domain/resource-address.js) 定义路径值；[`Resource` 与资源树](extension/domain/resource.js) 定义关系和收纳；[`ResourceGraph`](extension/domain/resource-graph.js) 解析当前地址、反向批注与导出闭包；[类型注册表](extension/domain/resource-types.js) 组合[批注、附件和网页类型模块](extension/domain/resource-types/)，由各模块负责数据校验、摘要、预览和定位。React 组件由用户登记名称和来源；网页点选采集实际 DOM 元素。
-- [`AnnotationAllSession`](extension/application/browser-session.js) 持有评论和截图；[`SharedPageDraft`](extension/application/shared-page-draft.js) 持有跨页草稿、版本和已分配的地址。读取或创建草稿时即从素材库号段分配稳定根编号；页面反馈始终是 `page-feedback` 根，不因评论数量改变类型或层级。评论、目标、附件和截图在草稿写入时通过 [`PageResources`](extension/application/page-resources.js) 预留子地址；复制和发布使用同一地址，删除不回收编号。内部临时句柄仅用于尚未写入确认的采集对象，用户可见的工作区、已确认的正文引用、复制和发布均使用完整数字地址。
+- [`AnnotationAllSession`](extension/application/browser-session.js) 持有评论和截图；[`SharedPageDraft`](extension/application/shared-page-draft.js) 持有跨页草稿、版本和已分配的地址。读取或创建草稿时优先使用预留号段，无号段时分配副本离线编号；页面反馈始终是 `page-feedback` 根，不因评论数量改变类型或层级。评论、目标、附件和截图在草稿写入时通过 [`PageResources`](extension/application/page-resources.js) 预留子地址；复制和发布使用同一地址，删除不回收编号。内部临时句柄仅用于尚未写入确认的采集对象，用户可见的工作区、已确认的正文引用、复制和发布均使用完整数字地址。
 - 工具栏显示当前根编号与页面数。「全部页面批注」列出所有有内容的页面、评论、目标与截图；保存与开启「发送前确认范围」后的发送都会核对完整跨页范围，其他页面在确认后变化会拒绝提交并要求重新核对；关闭确认时「发送反馈」按当前持久化策略直接提交。退出标注保留草稿，保存或发送成功后切换新编号；这些是不同的生命周期事件。草稿不进入已发布目录；身份分配与发布状态互相独立。
-- 页面 API `feedback.format()` 保持只读格式化；工具栏「复制反馈」先将当前草稿快照上传同步到本机服务（不轮换草稿）再生成带完整资源 API 与附件链接的 Markdown，服务不可达时明确报错并保留草稿。复制按完整资源图解析已发布引用；只有实际不存在的地址才显示缺失。截图保存所属页面索引，跨页输出归到实际来源页面。
+- 页面 API `feedback.format()` 保持只读格式化；未绑定服务时「复制反馈」可生成本地 Markdown；绑定后先将当前草稿快照上传同步到本机服务（不轮换草稿）再生成带完整资源 API 与附件链接的 Markdown，服务不可达时明确报错并保留草稿。复制按完整资源图解析已发布引用；只有实际不存在的地址才显示缺失。截图保存所属页面索引，跨页输出归到实际来源页面。
 - [`ResourceLibrary`](extension/application/resource-library.js) 提供发布、编辑、收纳批注、移动、删除、浏览和导出。编辑使用 `open` 的展开视图；它保留已有子树，只允许通过专用操作改变归属。
 - [`IndexedDbResourceRepository`](extension/infrastructure/resource-repository.js) 以根为单位保存内容和摘要树，通过同一事务提交目录与内容。内部节点无独立中央记录、编号或目录项。根级并发令牌只用于避免覆盖其他窗口或页面会话的编辑；不写入资源地址和导出。草稿按编辑地址保存。
 - 导出沿三类关系从 `entry` 遍历，按完整地址去重。直接导出内部节点不会带上无关的上级或兄弟；它们只有在关系可达时才会进入导出。找不到的目标写入 `missing`。导出读取当前已发布内容。

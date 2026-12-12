@@ -71,6 +71,10 @@ export class LibraryReplica {
     }));
   }
 
+  async isBound() {
+    return this.repository.transact("readonly", async (records) => Boolean(await records.setting(binding)));
+  }
+
   synchronize(transport, recover) {
     const task = this.#running.then(() => this.#exchange(transport, recover));
     this.#running = task.catch(() => {});

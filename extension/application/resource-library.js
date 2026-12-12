@@ -317,7 +317,8 @@ export class ResourceLibrary {
         if (resource) {
           if (!existing) {
             const number = Number(rootId);
-            if (!ranges.some(({ first, last }) => number >= first && number <= last) || await records.setting(`issued-root:${rootId}`)) {
+            const allocated = RootNumbers.ownsOffline(replicaId, number) || ranges.some(({ first, last }) => number >= first && number <= last);
+            if (!allocated || await records.setting(`issued-root:${rootId}`)) {
               throw new LibraryError("BAD_REQUEST", "根素材编号不在此副本的可用号段内");
             }
             await records.setting(`issued-root:${rootId}`, true);

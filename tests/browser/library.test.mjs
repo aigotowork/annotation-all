@@ -130,6 +130,62 @@ class Workspace {
   }
 }
 
+test("fresh install: annotate, copy, save and reopen without a server, then sync", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "annotation-first-"));
+  const fixture = new LibraryFixture(directory);
+  const path = process.env.ANNOTATION_TEST_EXTENSION || extension;
+  const context = await chromium.launchPersistentContext(join(directory, "profile"), {
+    channel: "chromium", args: [`--disable-extensions-except=${path}`, `--load-extension=${path}`],
+  });
+  t.after(async () => {
+    await context.close();
+    await fixture.dispose();
+    await rm(directory, { recursive: true, force: true });
+  });
+  context.setDefaultTimeout(wait.timeout);
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+  const id = new URL(worker.url()).host;
+  const port = await listen(fixture.gateway);
+  await worker.evaluate((annotationServerPort) => chrome.storage.local.set({ annotationServerPort }), port);
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.bringToFront();
+  const cdp = await context.browser().newBrowserCDPSession();
+  const filter = [{ type: "tab" }];
+  await cdp.send("Target.setDiscoverTargets", { discover: true, filter });
+  const { targetInfos } = await cdp.send("Target.getTargets", { filter });
+  const target = targetInfos.find(({ url }) => url === page.url());
+  await cdp.send("Extensions.triggerAction", { id, targetId: target.targetId });
+  const overlay = new PageOverlay(page, await context.newCDPSession(page));
+  await overlay.control(/查看全部页面批注|没有可用的素材编号/, false);
+  const { nodes } = await overlay.session.send("Accessibility.getFullAXTree");
+  const label = nodes.find(node => /查看全部页面批注|没有可用的素材编号/.test(node.name?.value))?.name.value;
+  assert.match(label, /查看全部页面批注 #\d+/);
+  const number = label.match(/#\d+/)[0];
+  const heading = await page.locator("h1").first().boundingBox();
+  await page.mouse.click(heading.x + 20, heading.y + 10);
+  await overlay.control("添加评论");
+  await page.keyboard.insertText("First offline note");
+  await overlay.control("保存评论");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
+  await overlay.control("复制反馈");
+  await overlay.control(/^已复制本地/, false);
+  const markdown = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(markdown, /First offline note/);
+  assert.doesNotMatch(markdown, /\/api\/v1\/library/);
+  const library = await overlay.finishAndOpen(context);
+  await library.waitForURL(`chrome-extension://${id}/library/index.html${number}`);
+  await library.reload();
+  const local = new Workspace(library);
+  assert.match(JSON.stringify(await local.export("导出")), /First offline note/);
+  await fixture.start();
+  await local.button("立即同步").click();
+  await local.status("已检查同步队列");
+  const web = await context.newPage();
+  await web.goto(`http://127.0.0.1:${port}/library/${number}`);
+  assert.match(JSON.stringify(await new Workspace(web).export("导出")), /First offline note/);
+});
+
 class PageOverlay {
   constructor(page, session) { this.page = page; this.session = session; }
 
