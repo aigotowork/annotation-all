@@ -114,17 +114,20 @@ export function clientFor({ url, token }) {
 }
 
 export async function localPairLink(request) {
-  if (!isLocalRequest(request)) invalidConfig("请在运行 OpenCode 的电脑上连接，或粘贴局域网配对链接。");
+  const remote = request.socket.remoteAddress.replace(/^::ffff:/, "");
+  if (!isLocalRequest(request) && !lanAddress(remote)) {
+    invalidConfig("仅允许从本机或可信局域网触发服务端 OpenCode 配对，或改用配对链接。");
+  }
   const run = promisify(execFile);
   const bin = process.env.OPENCODE_BIN || (process.platform === "win32" ? "opencode.exe" : "opencode");
   try {
     const { stdout } = await run(bin, ["pair"], { timeout: 10000 });
     const matched = stdout.match(/https?:\/\/[^\s]+\/auth\/connect\/[\w-]+/)?.[0];
-    if (!matched) invalidConfig("本机 opencode pair 未返回有效配对链接。");
+    if (!matched) invalidConfig("服务端主机 opencode pair 未返回有效配对链接。");
     return matched;
   } catch (error) {
     if (error instanceof SubmissionError) throw error;
-    invalidConfig("未找到本机 OpenCode。请确认 opencode 已在 PATH 中且正在运行，或改用配对链接。");
+    invalidConfig("服务端主机未找到 OpenCode。请确认 opencode 已在 PATH 中且正在运行，或改用配对链接。");
   }
 }
 

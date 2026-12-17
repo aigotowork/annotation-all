@@ -583,4 +583,25 @@ test("CLI backup and gc maintain SQLite health, and OpenCodeClient.probe rejects
 
   const legacyClient = new OpenCodeClient({ baseUrl: legacyUrl, token: "t" });
   await assert.rejects(() => legacyClient.probe(), { code: "OPENCODE_UNSUPPORTED_VERSION" });
+
+  // CLI submit (extension-free one-shot feedback intake with screenshot)
+  const shotPath = join(workDir, "cli-shot.png");
+  const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2f0AAAAASUVORK5CYII=", "base64");
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(shotPath, tinyPng);
+  const submitOut = await execFileAsync(process.execPath, [
+    "bin/annotation-all.mjs", "submit",
+    "--url", annotationUrl,
+    "--target", "http://127.0.0.1:5173/orders",
+    "--title", "按钮对齐",
+    "--comment", "主操作按钮与次按钮基线未对齐",
+    "--selector", "button.primary",
+    "--screenshot", shotPath,
+    "--app-id", "com.demo.cli",
+    "--name", "Demo CLI",
+  ]);
+  const submitted = JSON.parse(submitOut.stdout);
+  assert.ok(submitted.rootId);
+  assert.ok(submitted.submissionId);
+  assert.equal(submitted.task?.status, "unbound");
 });

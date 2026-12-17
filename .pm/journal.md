@@ -42,7 +42,15 @@
 
 ### 下一批次重点
 1. **T-105（P0）**：拆分 `extension/annotator.js`（2216 行）与 `extension/image-editor.js`（1136 行）领域控制器。
-2. **T-303（P0）**：无扩展采集与提单 CLI 一体化，抹平 Headless Agent 体验断层。
-3. **T-302 / T-304**：拆分 `ui/library/opencode.jsx`、提供目录自动候选、修复跨机配对与补齐逐条 `feedbackId` 验收。
-4. **T-204 / M4**：清理锁文件镜像污染与外部 tarball，落地 `TargetAdapter` 并跑通 4 类异构项目与陌生 Agent 盲测。
+2. **T-304**：补齐逐条 `feedbackId` 验收状态流转与 UI。
+3. **T-204**：清理锁文件镜像源污染与开发期外部 tarball 风险。
+4. **M4（T-401 ~ T-403）**：落地运行时 `TargetAdapter` + 可选 Console/Network 证据采集，执行 4 类异构项目接入与陌生 Agent 盲测，完成连续两轮收敛终审。
+
+## 2026-12-18 · Round 2：T-302 / T-303 落地（无扩展提单 CLI、路由拆解、局域网配对）
+
+### 本轮完成
+- **T-302（B-008, B-021）**：将 `IntegrationGuide` 拆分为独立 `ui/library/integration-guide.jsx`；应用绑定表单的工作目录允许留空（默认使用所选 OpenCode 项目根目录）；`server/opencode-registry.mjs` 的 `localPairLink` 放行可信局域网内发起服务端本机配对。
+- **T-303（B-007）**：`bin/annotation-all.mjs` 新增 `annotation-all submit` 命令，支持 `--file <json>` 或 `--target/--comment/--selector/--screenshot/--app-id/--name` 自动编码截图 base64 并直投 `/api/v1/agent/submissions`。
+- **验证证据**：`npm run check:versions`、`npm run build`、`npm test`（42/42，含新增 CLI `submit` 端到端断言）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）全绿。
+
 

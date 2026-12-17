@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, extname, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { createLibraryServer } from "../server/index.mjs";
 import { lanAddress } from "../server/agent-api.mjs";
@@ -60,6 +60,9 @@ function printHelp() {
 
   annotation-all review <targetUrl> [--focus "..."] [--context "..."] [--url http://127.0.0.1:4400] [--run]
       从控制中心生成零上下文页面视觉审查 Prompt；附加 --run 时直接调用本机 opencode run 执行审查。
+
+  annotation-all submit [--file <payload.json> | --target <pageUrl> --comment "..."] [--title "..."] [--selector "..."] [--screenshot <img.png>] [--app-id <id>] [--name <displayName>] [--url http://127.0.0.1:4400]
+      无扩展一键向控制中心提交结构化视觉反馈与截图（自动编码 base64 并返回提交回执与任务状态）。
 
   annotation-all backup [--db annotation-library.sqlite] --out <backup-file>
       使用 SQLite Online Backup API 导出一致性热备份（服务运行期间安全）。
@@ -280,6 +283,60 @@ async function cmdReview(positionals, flags) {
   });
 }
 
+function inferMimeType(filePath) {
+  const ext = extname(filePath).toLowerCase();
+  if (ext === ".png") return "image/png";
+  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
+  if (ext === ".webp") return "image/webp";
+  if (ext === ".gif") return "image/gif";
+  return "image/png";
+}
+
+async function cmdSubmit(flags) {
+  const baseUrl = String(flags.url || process.env.ANNOTATION_URL || "http://127.0.0.1:4400").replace(/\/+$/, "");
+  let payload;
+  if (typeof flags.file === "string" && flags.file.trim()) {
+    payload = JSON.parse(readFileSync(resolve(flags.file.trim()), "utf8"));
+  } else {
+    const targetUrl = String(flags.target || "").trim();
+    const comment = String(flags.comment || "").trim();
+    if (!targetUrl || !comment) {
+      console.error("错误: 请提供 --file <json> 或同时提供 --target <pageUrl> 与 --comment <反馈内容>");
+      process.exit(1);
+    }
+    const images = [];
+    if (typeof flags.screenshot === "string" && flags.screenshot.trim()) {
+      const imgPath = resolve(flags.screenshot.trim());
+      const bytes = readFileSync(imgPath);
+      images.push({ name: basename(imgPath), mimeType: inferMimeType(imgPath), base64: bytes.toString("base64") });
+    }
+    const appId = typeof flags["app-id"] === "string" ? flags["app-id"].trim() : "";
+    const displayName = typeof flags.name === "string" && flags.name.trim() ? flags.name.trim() : appId;
+    const projectId = typeof flags["project-id"] === "string" ? flags["project-id"].trim() : "";
+    const selector = typeof flags.selector === "string" ? flags.selector.trim() : "";
+    payload = {
+      url: targetUrl,
+      title: typeof flags.title === "string" && flags.title.trim() ? flags.title.trim() : comment.slice(0, 60),
+      viewport: { width: Number(flags.width || 1440), height: Number(flags.height || 900) },
+      ...(appId ? { appinfo: { schemaVersion: 1, appId, displayName, ...(projectId ? { projectId } : {}) } } : {}),
+      annotations: [{
+        title: typeof flags.title === "string" && flags.title.trim() ? flags.title.trim() : "视觉反馈",
+        priority: typeof flags.priority === "string" ? flags.priority : "medium",
+        body: comment,
+        ...(selector ? { target: { selector, tag: "ELEMENT" } } : {}),
+        ...(images.length ? { imageIndex: 0 } : {}),
+      }],
+      images,
+    };
+  }
+  const receipt = await fetchJson(`${baseUrl}/api/v1/agent/submissions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  console.log(JSON.stringify(receipt, null, 2));
+}
+
 async function cmdBackup(flags) {
   const dbPath = resolve(String(flags.db || process.env.ANNOTATION_DB || "annotation-library.sqlite"));
   const outPath = flags.out ? resolve(String(flags.out)) : "";
@@ -357,6 +414,8 @@ if (!command || command === "help" || flags.help || flags.h) {
   await cmdBind(flags);
 } else if (command === "review") {
   await cmdReview(positionals, flags);
+} else if (command === "submit") {
+  await cmdSubmit(flags);
 } else if (command === "backup") {
   await cmdBackup(flags);
 } else if (command === "gc") {
