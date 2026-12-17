@@ -11,7 +11,7 @@ import { IntegrationGuide, RoutingConsole } from "./opencode.jsx";
 import { WorkspaceLayout } from "./layouts/workspace.jsx";
 import { Plus, Download } from "lucide-react";
 import { LibraryWorkspace, locationAddress } from "./workspace.js";
-import { designSystemCss, designSystemStyleIds, IconButton, IconCopyAnimated } from "../design-system/index.ts";
+import { designSystemCss, designSystemStyleIds, DialogShell, IconButton, IconCopyAnimated } from "../design-system/index.ts";
 import catalogStyles from "../catalog.css" with { type: "text" };
 import stylesheet from "./workspace.css" with { type: "text" };
 import deliveryStyles from "./delivery.css" with { type: "text" };
@@ -39,6 +39,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
   const [sync, setSync] = useState(null);
   const [copiedKey, setCopiedKey] = useState(null);
   const [markdownPreview, setMarkdownPreview] = useState(null);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const [theme, setTheme] = useState(resolveInitialTheme);
   const active = useRef(false);
   const deferredNavigation = useRef(null);
@@ -250,11 +251,20 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       await workspace.discard(editor);
       await edit({ address: editor.address, owner: editor.owner, kind: editor.resource.kind });
     }),
-    remove: () => run(async () => {
-      if (!window.confirm("删除此反馈及其收纳的证据？已有引用将显示为缺失。")) return;
-      await editor.observation.remove();
-      await changed({ address: editor.snapshot.parent ?? undefined }, "已删除反馈");
-    }),
+    remove: () => {
+      setConfirmDialog({
+        title: "删除反馈",
+        detail: "删除此反馈及其收纳的证据？已有引用将显示为缺失。此操作不可撤销。",
+        confirmLabel: "确认删除",
+        onConfirm: () => {
+          setConfirmDialog(null);
+          void run(async () => {
+            await editor.observation.remove();
+            await changed({ address: editor.snapshot.parent ?? undefined }, "已删除反馈");
+          });
+        },
+      });
+    },
   };
 
   const syncControls = (sync || pendingWrite) ? (
@@ -277,14 +287,23 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         <Action
           className="catalog-button sync-action-warning"
           disabled={busy}
-          onClick={() => run(async () => {
-            if (!window.confirm("清空插件本地所有待同步数据与旧库绑定，并重新绑定当前服务器素材库？此操作不可撤销。")) return;
-            const state = await workspace.connection.resetLocalReplica();
-            void workspace.refreshCatalog();
-            setEditor(null);
-            history.replaceState(null, "", location.pathname);
-            setStatus(state.error ?? "已清空插件本地数据并重新绑定服务器素材库");
-          })}
+          onClick={() => {
+            setConfirmDialog({
+              title: "清空本地数据并重绑",
+              detail: "清空插件本地所有待同步数据与旧库绑定，并重新绑定当前服务器素材库？此操作不可撤销。",
+              confirmLabel: "确认清空并重绑",
+              onConfirm: () => {
+                setConfirmDialog(null);
+                void run(async () => {
+                  const state = await workspace.connection.resetLocalReplica();
+                  void workspace.refreshCatalog();
+                  setEditor(null);
+                  history.replaceState(null, "", location.pathname);
+                  setStatus(state.error ?? "已清空插件本地数据并重新绑定服务器素材库");
+                });
+              },
+            });
+          }}
         >
           清空本地并重绑
         </Action>
@@ -395,6 +414,21 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         <RoutingConsole prefillApp={prefillApp} onClearPrefill={() => setPrefillApp(null)} />
       )}
       {activeTab === "guide" && !isExtension && <IntegrationGuide />}
+      {confirmDialog && (
+        <DialogShell
+          open
+          title={confirmDialog.title}
+          theme={theme}
+          width="sm"
+          onClose={() => setConfirmDialog(null)}
+          actions={[
+            { id: "cancel", label: "取消", tone: "secondary", onSelect: () => setConfirmDialog(null) },
+            { id: "confirm", label: confirmDialog.confirmLabel, tone: "danger", onSelect: confirmDialog.onConfirm },
+          ]}
+        >
+          <p style={{ margin: 0 }}>{confirmDialog.detail}</p>
+        </DialogShell>
+      )}
     </WorkspaceLayout>
   );
 }

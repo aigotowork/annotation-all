@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { networkInterfaces } from "node:os";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { backup, DatabaseSync } from "node:sqlite";
 import { createLibraryServer } from "../server/index.mjs";
 import { lanAddress } from "../server/agent-api.mjs";
 
@@ -59,6 +60,12 @@ function printHelp() {
 
   annotation-all review <targetUrl> [--focus "..."] [--context "..."] [--url http://127.0.0.1:4400] [--run]
       从控制中心生成零上下文页面视觉审查 Prompt；附加 --run 时直接调用本机 opencode run 执行审查。
+
+  annotation-all backup [--db annotation-library.sqlite] --out <backup-file>
+      使用 SQLite Online Backup API 导出一致性热备份（服务运行期间安全）。
+
+  annotation-all gc [--db annotation-library.sqlite]
+      清理失效的幂等回执与孤立二进制快照，并回收 SQLite 空间。
 `);
 }
 
@@ -113,7 +120,8 @@ async function cmdDoctor(flags) {
 
   if (overview) {
     if (overview.config?.paired) {
-      ok("OpenCode 配对", `${overview.config.url} · 自动派发${overview.config.enabled ? "已开启" : "已暂停"}`);
+      const engineUrls = (overview.config.engines ?? []).map((item) => item.url).filter(Boolean).join(", ");
+      ok("OpenCode 配对", `${engineUrls || "已配对"} · 自动派发${overview.config.enabled ? "已开启" : "已暂停"}`);
     } else {
       warn("OpenCode 配对", `尚未配对（仍可使用「复制 Agent 任务包」配合外部 Agent；如需自动派发请访问 ${baseUrl}/library/ → 应用与路由）`);
     }
@@ -272,6 +280,66 @@ async function cmdReview(positionals, flags) {
   });
 }
 
+async function cmdBackup(flags) {
+  const dbPath = resolve(String(flags.db || process.env.ANNOTATION_DB || "annotation-library.sqlite"));
+  const outPath = flags.out ? resolve(String(flags.out)) : "";
+  if (!outPath) {
+    console.error("错误: 请通过 --out 指定备份输出路径，例如 annotation-all backup --out ./backup.sqlite");
+    process.exit(1);
+  }
+  if (!existsSync(dbPath)) {
+    console.error(`错误: 找不到数据库文件 ${dbPath}`);
+    process.exit(1);
+  }
+  mkdirSync(dirname(outPath), { recursive: true });
+  const source = new DatabaseSync(dbPath, { readOnly: true });
+  try {
+    await backup(source, outPath);
+  } finally {
+    source.close();
+  }
+  console.log(`热备份完成: ${outPath}`);
+}
+
+async function cmdGc(flags) {
+  const dbPath = resolve(String(flags.db || process.env.ANNOTATION_DB || "annotation-library.sqlite"));
+  if (!existsSync(dbPath)) {
+    console.error(`错误: 找不到数据库文件 ${dbPath}`);
+    process.exit(1);
+  }
+  const db = new DatabaseSync(dbPath);
+  try {
+    db.exec("PRAGMA busy_timeout = 5000;");
+    const receiptsRemoved = db.prepare("DELETE FROM receipts").run().changes;
+    const staleRequestsRemoved = db.prepare(`
+      DELETE FROM agent_requests
+      WHERE token NOT IN (SELECT token FROM agent_tasks)
+    `).run().changes;
+    const referencedBlobs = new Set();
+    for (const { hash } of db.prepare("SELECT hash FROM agent_artifacts").all()) referencedBlobs.add(hash);
+    for (const { snapshot } of db.prepare("SELECT snapshot FROM submissions").all()) {
+      try {
+        const parsed = JSON.parse(snapshot);
+        for (const att of parsed?.attachments ?? []) {
+          if (att?.hash) referencedBlobs.add(att.hash);
+        }
+      } catch { /* ignore */ }
+    }
+    let blobsRemoved = 0;
+    const deleteBlob = db.prepare("DELETE FROM submission_blobs WHERE hash = ?");
+    for (const { hash } of db.prepare("SELECT hash FROM submission_blobs").all()) {
+      if (!referencedBlobs.has(hash)) {
+        deleteBlob.run(hash);
+        blobsRemoved++;
+      }
+    }
+    db.exec("VACUUM;");
+    console.log(`清理完成: 幂等回执 ${receiptsRemoved} 条, 失效任务请求 ${staleRequestsRemoved} 条, 孤立附件 ${blobsRemoved} 个`);
+  } finally {
+    db.close();
+  }
+}
+
 const { positionals, flags } = parseArgs(process.argv.slice(2));
 const command = positionals[0];
 
@@ -289,6 +357,10 @@ if (!command || command === "help" || flags.help || flags.h) {
   await cmdBind(flags);
 } else if (command === "review") {
   await cmdReview(positionals, flags);
+} else if (command === "backup") {
+  await cmdBackup(flags);
+} else if (command === "gc") {
+  await cmdGc(flags);
 } else {
   console.error(`未知命令: ${command}`);
   printHelp();

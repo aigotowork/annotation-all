@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Annotation All — 把网页反馈，交给你的 Agent。</title>
-  <meta name="description" content="本机优先的网页批注与结构化反馈协议。将反馈定位到页面元素，保留截图、布局草稿与组件诊断，并通过本机 SQLite 与 MCP 交给已接入的 AI Agent。" />
+  <meta name="description" content="面向 Web 视觉反馈与 AI Coding Agent 自动化修复闭环的基础设施。采集 DOM/React 证据，通过零污染自托管指南驱动 OpenCode 或任意外部 Agent 修复并上传 After 截图验收。" />
   <meta property="og:title" content="Annotation All — 把网页反馈，交给你的 Agent。" />
-  <meta property="og:description" content="Local-first web annotation for people and AI agents. Pin feedback to page elements, keep the evidence, and hand it off over MCP." />
+  <meta property="og:description" content="Agent-native web visual feedback and verification loop: capture DOM/React evidence, route to OpenCode or any coding agent with zero global pollution, and verify Before/After screenshots." />
   <link rel="canonical" href="https://annotation-all.aigotowork.work/" />
   <meta property="og:image" content="https://annotation-all.aigotowork.work/assets/video/poster.jpg" />
   <meta property="og:type" content="website" />
@@ -132,7 +132,7 @@
           <p class="hero-lead stagger-3">
             选中页面元素，附上评论、截图、布局草稿与组件诊断。Annotation All 将反馈整理成带有
             <code class="addr-chip">[100.1.1]</code>
-            稳定地址的资源图，并通过本机 SQLite 服务交给你配置的 MCP Agent。
+            稳定地址的资源图，通过本机 SQLite 控制中心自动派发给 OpenCode，或一键复制任务包交给任意 Coding Agent 修复并带图验收。
           </p>
 
           <div class="hero-cta-row stagger-4">
@@ -177,7 +177,7 @@
               </div>
               <div class="hud-float hud-float--bottom">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span class="mono">MCP /mcp · 127.0.0.1:4400</span>
+                <span class="mono">Agent Task API · 127.0.0.1:4400</span>
               </div>
             </div>
           </div>
@@ -199,7 +199,7 @@
           <h2 id="sandbox-title" class="section-title">交互式空间批注沙盒</h2>
           <p class="section-desc">
             点击下方模拟 <code class="mono-inline">OrdersPage</code> 订单管理界面的任意按钮、状态标签或表格行，实时生成带编号的
-            <span class="pin-inline">#100.x</span> 批注锚点；切换「组件结构」或「线框布局」，在右侧同步预览结构化 Markdown 与 MCP <code class="mono-inline">get_submission</code> JSON。
+            <span class="pin-inline">#100.x</span> 批注锚点；切换「组件结构」或「线框布局」，在右侧同步预览结构化 Markdown 与 Agent <code class="mono-inline">task snapshot</code> JSON。
           </p>
         </div>
 
@@ -379,12 +379,12 @@
                   class="pin-note-input"
                   type="text"
                   value=""
-                  placeholder="输入批注说明，右侧 Markdown 与 MCP JSON 实时同步..."
+                  placeholder="输入批注说明，右侧 Markdown 与 Agent 任务快照实时同步..."
                 />
               </div>
             </div>
 
-            <!-- Right: Real-time Markdown / MCP JSON Output -->
+            <!-- Right: Real-time Markdown / Agent Task Snapshot Output -->
             <div class="output-panel">
               <div class="output-header">
                 <div class="output-tabs" role="tablist" aria-label="输出格式切换">
@@ -404,7 +404,7 @@
                     aria-selected="false"
                     data-output="mcp"
                   >
-                    MCP get_submission
+                    Agent Task JSON
                   </button>
                 </div>
 
@@ -479,7 +479,7 @@
               </li>
               <li>
                 <strong>复制、保存、发送三态清晰</strong>
-                <p>复制为 Markdown、保存到本机 SQLite 素材库，或发送固定提交快照供已接入的 MCP Agent 读取并原线程回复。</p>
+                <p>复制为 Markdown、保存到本机 SQLite 控制中心，或冻结提交快照自动路由给 OpenCode / 外部 Agent 修复并上传 After 截图。</p>
               </li>
             </ul>
           </article>
@@ -493,7 +493,7 @@
         <div class="section-head">
           <h2 id="features-title" class="section-title">面向人机协作的六大核心能力</h2>
           <p class="section-desc">
-            从浏览器 Shadow DOM 标注层，到本机 SQLite 资源图与 Streamable HTTP MCP 协议，每一步都建立在可检查的工程事实之上。
+            从浏览器 Shadow DOM 标注层，到本机 SQLite 状态机、自托管指南与 Before/After 验收闭环，每一步都建立在可检查的工程事实之上。
           </p>
         </div>
 
@@ -559,13 +559,13 @@
             </p>
           </article>
 
-          <!-- Card 6: AI Agent Streamable HTTP MCP Protocol (Span 12, Architecture Anchor) -->
+          <!-- Card 6: Bidirectional Agent Loop & Capability API (Span 12, Architecture Anchor) -->
           <article id="architecture" class="bento-card bento-span-12 bento-arch">
             <div class="arch-copy">
-              <div class="bento-eyebrow mono">06 · STREAMABLE HTTP MCP ARCHITECTURE</div>
-              <h3>原生 MCP 协议，把确认后的提交交给你的 Agent</h3>
+              <div class="bento-eyebrow mono">06 · ZERO-POLLUTION AGENT LOOP</div>
+              <h3>双向 Agent 协作，把确认后的提交变成带图验收闭环</h3>
               <p>
-                无需云账号，本机服务默认仅监听回环地址 <code class="mono-inline">127.0.0.1:4400</code>。点击「发送」会固定当前版本快照并排入代理协作队列，已连接的 MCP 客户端可通过 Streamable HTTP <code class="mono-inline">/mcp</code> 与 Bearer SSE/Webhook 接收通知、读取获授权证据并在原线程回复。
+                无需云账号，无需污染全局 Skill。页面通过 <code class="mono-inline">window.appinfo</code> 声明稳定应用身份，发送后冻结为不可变快照并按路由自动派发给 OpenCode；也可一键复制自包含任务包交给 Claude Code / Cursor / Codex，Agent 通过 12 位能力链接下载附件、上传 After 截图并逐条回写报告进入 <code class="mono-inline">review</code> 验收。
               </p>
 
               <div class="arch-pipeline mono">
@@ -579,28 +579,28 @@
                 <div class="pipe-step">
                   <span class="pipe-num">02</span>
                   <div>
-                    <strong>本机 SQLite 服务</strong>
-                    <span>Node.js 24+ · node:sqlite · 127.0.0.1:4400</span>
+                    <strong>本机 SQLite 控制中心</strong>
+                    <span>Node.js 24+ · 状态机 · 自托管 /api/v1/agent/guides</span>
                   </div>
                 </div>
                 <div class="pipe-step">
                   <span class="pipe-num">03</span>
                   <div>
-                    <strong>MCP / SSE / Webhook</strong>
-                    <span>/mcp 工具集 · 幂等回执 · 仅开放已发送冻结快照</span>
+                    <strong>OpenCode / 外部 Agent 闭环</strong>
+                    <span>12 位能力链接 · Before/After 截图 · 人类多轮验收</span>
                   </div>
                 </div>
               </div>
 
               <p class="arch-boundary">
-                透明边界：Annotation All 不托管也不自动启动 AI Agent，也不会向 Agent 暴露未发送草稿；代理客户端由使用者在本地自行配置。
+                透明边界：Agent 仅能读取冻结快照与获授权附件，不能越权标记 resolved；每轮续处理自动签发新能力令牌，旧链接立即失效。
               </p>
             </div>
 
             <div class="arch-visual">
               <img
                 src="assets/images/agent-mcp-visual.jpg"
-                alt="浏览器批注界面通过结构化数据流连接到本机 SQLite 与 MCP Agent 协议栈"
+                alt="浏览器批注界面通过结构化数据流连接到本机 SQLite 控制中心与双向 Agent 协作闭环"
                 width="1024"
                 height="1024"
               />
@@ -633,7 +633,7 @@
               本机 SQLite 服务
             </button>
             <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="mcp">
-              接入 AI Agent (MCP)
+              接入 AI Agent
             </button>
           </div>
 
@@ -696,7 +696,7 @@
           <a class="doc-link-card" href="../docs/docs-site/index.html">
             <span class="mono doc-tag">DOCS SITE</span>
             <h3>产品文档中心</h3>
-            <p>快速上手指南、资源图寻址规则、React 诊断边界与 MCP 接口契约说明。</p>
+            <p>快速上手指南、资源图寻址规则、React 诊断边界与双向 Agent 协作协议说明。</p>
             <span class="doc-arrow">进入文档站 →</span>
           </a>
 
@@ -735,7 +735,7 @@
           <h4>产品</h4>
           <a href="#sandbox">交互式沙盒</a>
           <a href="#features">核心能力</a>
-          <a href="#architecture">MCP 架构协议</a>
+          <a href="#architecture">双向 Agent 协议</a>
           <a href="#quickstart">快速开始</a>
         </div>
         <div class="footer-col">

@@ -116,6 +116,26 @@ export class OpenCodeClient {
     return { version: info.version };
   }
 
+  async probe() {
+    const [info, projects] = await Promise.all([this.getInfo(), this.projects()]);
+    const major = Number.parseInt(String(info.version).split(".")[0], 10);
+    const supported = Number.isInteger(major) ? major >= 2 : true;
+    if (!supported) {
+      throw new OpenCodeError(502, "OPENCODE_UNSUPPORTED_VERSION", `OpenCode 版本 ${info.version} 不受支持，请升级至 OpenCode 2.x。`);
+    }
+    return {
+      version: info.version,
+      protocol: "opencode-v2",
+      capabilities: {
+        projects: true,
+        agents: true,
+        sessions: true,
+        prompts: true,
+      },
+      projects,
+    };
+  }
+
   async #rawProjects() {
     const projects = await this.#request("project");
     requireResponse(Array.isArray(projects), "project list");

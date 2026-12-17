@@ -55,10 +55,12 @@ export function createLibraryServer({ filename }) {
   }));
   ready.catch(() => {});
 
+  let dispatcher = null;
+
   async function handle(request) {
     if (request.url.startsWith("/api/v1/opencode/") || request.url.startsWith("/api/v1/agent/")) {
       await ready;
-      return JSON.stringify({ value: await agentRequest(repository, request, readRequest, pairs, library) });
+      return JSON.stringify({ value: await agentRequest(repository, request, readRequest, pairs, library, () => dispatcher?.wake()) });
     }
     if (request.method !== "POST" || request.url !== "/api/v1/library") {
       request.resume();
@@ -87,6 +89,9 @@ export function createLibraryServer({ filename }) {
         : await dispatchLibrary(library, body, command);
       const response = JSON.stringify({ value });
       if (write) repository.recordReceipt(key, hash, response);
+      if (write && ["submit", "submitPageDraft", "applyReplicaChange", "agentTaskDecision"].includes(body.operation)) {
+        dispatcher?.wake();
+      }
       return response;
     });
   }
@@ -97,13 +102,18 @@ export function createLibraryServer({ filename }) {
     try {
       const address = request.socket.localAddress.replace(/^::ffff:/, "");
       const host = request.socket.localPort === 80 ? address : `${address}:${request.socket.localPort}`;
-      if (request.headers.host !== host || (address !== "127.0.0.1" && !lanAddress(address))) {
+      const reqHost = request.headers.host ?? "";
+      const reqHostName = reqHost.split(":")[0];
+      const reqPort = Number(reqHost.split(":")[1] || 80);
+      const validLocalHostname = (reqHostName === "localhost" || /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:local|lan)$/i.test(reqHostName)) &&
+        reqPort === request.socket.localPort;
+      if ((reqHost !== host && !validLocalHostname) || (address !== "127.0.0.1" && !lanAddress(address))) {
         request.resume();
         throw new HttpError(400, "BAD_REQUEST", "请使用服务的本机或局域网 IP 访问素材库");
       }
       const origin = request.headers.origin;
       const extension = (address === "127.0.0.1" || lanAddress(address)) && request.url === "/api/v1/library" && origin?.startsWith("chrome-extension://");
-      if (origin && origin !== `http://${host}` && !extension) throw new HttpError(403, "FORBIDDEN", "跨站请求被拒绝");
+      if (origin && origin !== `http://${reqHost}` && !extension) throw new HttpError(403, "FORBIDDEN", "跨站请求被拒绝");
       if (request.method === "GET" && ["/", "/library"].includes(request.url)) {
         response.writeHead(308, { Location: "/library/" }).end();
         return;
@@ -176,7 +186,7 @@ export function createLibraryServer({ filename }) {
       }));
     }
   });
-  startDispatch(server, repository, ready);
+  dispatcher = startDispatch(server, repository, ready);
   server.on("close", () => repository.close());
   return server;
 }

@@ -35,25 +35,7 @@ export class SqliteResourceRepository {
       );
       CREATE INDEX IF NOT EXISTS collaboration_replies_feedback ON collaboration_replies(feedback_id);
     `);
-    this.#migrateRootHeaders();
     this.agentTasks = new AgentTasks(this.#db, this);
-  }
-
-  #migrateRootHeaders() {
-    const rows = this.#db.prepare("SELECT root_id, header, resource FROM roots").all();
-    const update = this.#db.prepare("UPDATE roots SET header = ? WHERE root_id = ?");
-    for (const { root_id, header, resource } of rows) {
-      try {
-        const parsed = JSON.parse(header);
-        if (parsed?.header?.kind !== "page-feedback" || parsed.header.feedbackSummary) continue;
-        const stored = JSON.parse(resource);
-        const first = stored.relations?.find(({ kind, resource: child }) => kind === "owns" && child?.kind === "annotation")?.resource?.data?.body;
-        if (typeof first === "string" && first.trim()) {
-          parsed.header.feedbackSummary = first.trim().split("\n")[0].slice(0, 120);
-          update.run(JSON.stringify(parsed), root_id);
-        }
-      } catch { /* skip malformed historical rows */ }
-    }
   }
 
   #get(sql, ...args) { return this.#db.prepare(sql).get(...args); }

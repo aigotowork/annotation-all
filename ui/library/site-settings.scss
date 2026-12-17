@@ -19,4 +19,8 @@
 .site-settings li { justify-content:space-between; border-top:1px solid var(--ba-border); padding:8px 0; }
 .site-settings span { overflow-wrap:anywhere; }
 .site-settings [role=alert] { color:var(--ba-danger); }
-.aa-settings hr { border:0; border-top:1px solid var(--ba-border); }
+.aa-settings hr { border:0; border-top:1px solid var(--ba-border); margin: 20px 0; }
+.aa-settings .aa-secondary-button { background:var(--ba-surface); color:var(--ba-ink); }
+.aa-settings .aa-danger-button { background:var(--ba-danger); color:#fff; border-color:transparent; }
+.aa-settings .aa-connection-hint { font-size:13px; color:var(--ba-ink-muted); }
+.aa-settings .aa-confirm-box { padding:12px 14px; border:1px solid var(--ba-danger); border-radius:8px; background:color-mix(in srgb, var(--ba-danger) 8%, var(--ba-surface)); }

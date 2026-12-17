@@ -19,11 +19,13 @@ const sites = {
 };
 
 function isValidServerHost(value) {
-  if (value === "127.0.0.1") return true;
+  if (value === "127.0.0.1" || value === "localhost") return true;
   const parts = value.split(".");
-  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return false;
-  const [a, b] = parts.map(Number);
-  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+  if (parts.length === 4 && parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) {
+    const [a, b] = parts.map(Number);
+    return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+  }
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.(?:local|lan))$/i.test(value);
 }
 
 function LibrarySettings() {
@@ -35,7 +37,10 @@ function LibrarySettings() {
   const [confirmBeforeSend, setConfirmBeforeSend] = useState(false);
   const [autoSubmit, setAutoSubmit] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [status, setStatus] = useState("");
+  const [connectionHint, setConnectionHint] = useState("");
 
   useEffect(() => {
     async function load() {
@@ -113,8 +118,33 @@ function LibrarySettings() {
     finally { setBusy(false); }
   }
 
+  async function testConnection() {
+    const cleanHost = host.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+    const nextPort = Number(port);
+    if (!isValidServerHost(cleanHost) || !Number.isInteger(nextPort) || nextPort < 1 || nextPort > 65535) {
+      setConnectionHint("请先填写有效的服务器主机（127.0.0.1、局域网 IPv4 或 *.local）与端口");
+      return;
+    }
+    setTesting(true);
+    setConnectionHint("正在检测服务连通性…");
+    const started = performance.now();
+    try {
+      const response = await fetch(`http://${cleanHost}:${nextPort}/api/v1/agent/guides`, { signal: AbortSignal.timeout(4000) });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(payload?.value?.guides)) {
+        throw new Error(payload?.error?.message || `HTTP ${response.status}`);
+      }
+      const ms = Math.max(1, Math.round(performance.now() - started));
+      setConnectionHint(`连接正常（${ms} ms · ${payload.value.guides.length} 篇自托管指南就绪）`);
+    } catch (error) {
+      setConnectionHint(`无法连接 http://${cleanHost}:${nextPort}（${error?.message || "网络不可达"}）`);
+    } finally {
+      setTesting(false);
+    }
+  }
+
   async function resetLocalReplica() {
-    if (!window.confirm("清空插件本地所有数据、草稿与旧库绑定，并重新绑定当前服务器素材库？此操作不可撤销。")) return;
+    setConfirmReset(false);
     setBusy(true);
     try {
       const connection = new BrowserLibrary(chrome.runtime);
@@ -147,17 +177,29 @@ function LibrarySettings() {
         onChange={(event) => setConfirmBeforeSend(event.target.checked)} /> 发送前确认跨页范围</label></p>
       <p><label><input type="checkbox" checked={autoSubmit} disabled={saved === null || busy}
         onChange={(event) => setAutoSubmit(event.target.checked)} /> 保存页面反馈时自动发送（按上述发送策略）</label></p>
-      <button disabled={saved === null || busy}>保存</button>
+      <button disabled={saved === null || busy}>保存</button>{" "}
+      <button type="button" className="aa-secondary-button" disabled={saved === null || busy || testing} onClick={() => void testConnection()}>
+        {testing ? "检测中…" : "测试连接"}
+      </button>
     </form>
+    {connectionHint && <p role="status" aria-live="polite" className="aa-connection-hint">{connectionHint}</p>}
     <p role="status" aria-live="polite">{status}</p>
     {saved && <p><a href={`http://${saved.host}:${saved.port}/library/`} target="_blank" rel="noreferrer">打开服务器素材库</a></p>}
     <p><a href="library/index.html" target="_blank" rel="noreferrer">打开扩展素材库</a></p>
     <hr />
-    <p>
-      <button type="button" disabled={saved === null || busy} onClick={resetLocalReplica}>
-        清空插件本地数据并重新绑定服务器
-      </button>
-    </p>
+    {!confirmReset ? (
+      <p>
+        <button type="button" disabled={saved === null || busy} onClick={() => setConfirmReset(true)}>
+          清空插件本地数据并重新绑定服务器
+        </button>
+      </p>
+    ) : (
+      <div className="aa-confirm-box" role="alert">
+        <p>确认清空插件本地所有数据、草稿与旧库绑定并重新绑定当前服务器？此操作不可撤销。</p>
+        <button type="button" className="aa-danger-button" disabled={busy} onClick={() => void resetLocalReplica()}>确认清空并重绑</button>{" "}
+        <button type="button" disabled={busy} onClick={() => setConfirmReset(false)}>取消</button>
+      </div>
+    )}
   </main>;
 }
 

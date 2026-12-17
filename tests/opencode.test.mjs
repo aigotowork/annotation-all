@@ -16,7 +16,7 @@ const listen = (server, port = 0) => new Promise(resolve => server.listen(port, 
 const sharing = { images: true, react: false };
 
 async function json(url, body, status = 200, method = body ? "POST" : "GET") {
-  const response = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(url, { method, headers: { "Content-Type": "application/json", Connection: "close" }, body: JSON.stringify(body) });
   const payload = await response.json();
   assert.equal(response.status, status, JSON.stringify(payload.error));
   return payload.value;
@@ -66,7 +66,6 @@ test("one-time OpenCode pairing keeps the session server-side and activation exp
   const saved = await json(`${api}/config`, { pairId: paired.pairId, enabled: false }, 200, "PUT");
   assert.deepEqual(saved, {
     enabled: false,
-    url,
     annotationUrl: "",
     bindings: [],
     engines: [{ id: "default", name: new URL(url).host, url, paired: true }],

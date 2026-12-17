@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -8,18 +8,28 @@ const output = join(root, "dist/site");
 const { version } = JSON.parse(readFileSync(join(root, "extension/manifest.json"), "utf8"));
 const filename = `annotation-all-chrome-v${version}.zip`;
 const releaseUrl = `https://github.com/aigotowork/annotation-all/releases/download/v${version}/${filename}`;
-const checksum = "8c392e9cf2ea8ee502a9225f0f3c03a3f1f396a884e541edc54b021f8c252b21";
+const localZip = join(root, "dist/releases", filename);
+const localManifest = join(root, "dist/releases/manifest.json");
 
 async function releasePackage() {
-  if (process.env.ANNOTATION_ZIP) return readFileSync(process.env.ANNOTATION_ZIP);
+  if (process.env.ANNOTATION_ZIP) {
+    const bytes = readFileSync(process.env.ANNOTATION_ZIP);
+    return { bytes, expectedSha: process.env.ANNOTATION_ZIP_SHA256 || null };
+  }
+  if (existsSync(localZip)) {
+    const bytes = readFileSync(localZip);
+    const manifest = existsSync(localManifest) ? JSON.parse(readFileSync(localManifest, "utf8")) : null;
+    return { bytes, expectedSha: manifest?.filename === filename ? manifest.sha256 : null };
+  }
   const response = await fetch(releaseUrl);
-  if (!response.ok) throw new Error(`Cannot download ${filename}: ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
+  if (!response.ok) throw new Error(`Cannot download ${filename}: ${response.status} (run npm run package:extension first for local builds)`);
+  return { bytes: Buffer.from(await response.arrayBuffer()), expectedSha: process.env.ANNOTATION_ZIP_SHA256 || null };
 }
 
-const archive = await releasePackage();
-if (createHash("sha256").update(archive).digest("hex") !== checksum) {
-  throw new Error(`Unexpected checksum for ${filename}`);
+const { bytes: archive, expectedSha } = await releasePackage();
+const actualSha = createHash("sha256").update(archive).digest("hex");
+if (expectedSha && actualSha !== expectedSha) {
+  throw new Error(`Unexpected checksum for ${filename}: expected ${expectedSha}, got ${actualSha}`);
 }
 
 rmSync(output, { recursive: true, force: true });
@@ -61,3 +71,4 @@ const docs = readFileSync(join(root, "docs/docs-site/index.html"), "utf8")
   .replaceAll('href="../../SECURITY.md"', 'href="#security"');
 writeFileSync(join(output, "index.html"), home);
 writeFileSync(join(output, "docs/index.html"), docs);
+console.log(`Built static site with ${filename} (sha256: ${actualSha})`);

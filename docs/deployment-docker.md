@@ -1,82 +1,71 @@
-# Docker 部署
+# Docker 部署指南
 
-Annotation All 控制中心以单容器运行，SQLite 数据保存在 Docker volume。容器使用 host network，便于同机 OpenCode（默认 `127.0.0.1:49374`）回调，并直接监听局域网地址。
+Annotation All 控制中心采用多阶段构建的单容器运行，生产镜像仅包含 Node.js 24 运行时与构建后的前端静态产物（不含 `node_modules` 与开发依赖），SQLite 数据保存在持久化 Docker Volume 中。
 
-## 启动
+容器默认使用 `host` 网络模式，便于同机 OpenCode 引擎直连回调，并直接监听局域网地址。
 
-在服务器上克隆或同步项目到 `~/works/annotation-all/app` 后，从该目录运行：
+## 1. 启动与验证
+
+在服务器同步或克隆仓库后，在仓库根目录执行：
 
 ```sh
 docker compose up -d --build
 docker compose ps
-curl -fsS http://192.168.10.9:4400/api/v1/agent/guides
 ```
 
-控制中心地址：`http://192.168.10.9:4400/library/`。
+将 `<LAN_IP>` 替换为宿主机局域网 IP（例如 `192.168.10.4`），验证服务与自托管指南可达：
 
-## 数据、备份与恢复
+```sh
+curl -fsS http://<LAN_IP>:4400/api/v1/agent/guides
+docker compose exec annotation-all node bin/annotation-all.mjs doctor --url http://<LAN_IP>:4400
+```
 
-Compose 声明卷名为 `annotation-data`；Docker 实际卷名通常是 `<Compose项目名>_annotation-data`。当前部署卷名是 `app_annotation-data`。查看实际名称：
+控制中心访问地址：`http://<LAN_IP>:4400/library/`。
+
+## 2. 数据持久化、热备份与恢复
+
+`docker-compose.yml` 声明了命名卷 `annotation-data`（实际卷名通常为 `<compose项目名>_annotation-data`）。查看实际卷名：
 
 ```sh
 docker volume ls --format '{{.Name}}' | grep annotation-data
 ```
 
-在线热备份 SQLite 时，先通过 SQLite Backup API 导出一致性数据库，再打包；不要直接复制仍在写入的数据库主文件：
+### 在线热备份（推荐）
+
+使用 SQLite Backup API 导出一致性数据库快照（写入期间安全，不直接拷贝 WAL 中的裸文件）：
 
 ```sh
-VOLUME=app_annotation-data
 BACKUP_DIR="$HOME/annotation-all-backups"
 mkdir -p "$BACKUP_DIR"
-docker exec annotation-all node --input-type=module -e '
-  import { DatabaseSync } from "node:sqlite";
-  const source = new DatabaseSync("/data/annotation-all.sqlite", { readOnly: true });
-  await source.backup(process.argv[1]);
-  source.close();
-' "$BACKUP_DIR/annotation-all.sqlite"
-docker run --rm -v "$VOLUME:/data:ro" -v "$BACKUP_DIR:/backup" alpine \
-  tar czf /backup/annotation-all-data.tgz -C /data .
+docker exec annotation-all node bin/annotation-all.mjs backup --db /data/annotation-all.sqlite --out /data/backup-latest.sqlite
+docker cp annotation-all:/data/backup-latest.sqlite "$BACKUP_DIR/annotation-all-$(date +%Y%m%d-%H%M%S).sqlite"
+docker exec annotation-all rm -f /data/backup-latest.sqlite
 ```
 
-The archive includes SQLite WAL/SHM files and binaries stored alongside the database. The standalone SQLite backup is consistent while writes continue. For an exact volume restore, stop the application first:
+### 恢复与演练
+
+恢复前先停止容器，将备份文件写回数据卷并重启：
 
 ```sh
 docker compose down
-docker run --rm -v app_annotation-data:/data -v "$BACKUP_DIR:/backup:ro" alpine \
-  sh -c 'find /data -mindepth 1 -maxdepth 1 -exec rm -rf {} + && tar xzf /backup/annotation-all-data.tgz -C /data'
+VOLUME=$(docker volume ls --format '{{.Name}}' | grep annotation-data | head -n 1)
+docker run --rm -v "$VOLUME:/data" -v "$BACKUP_DIR:/backup:ro" alpine \
+  sh -c 'rm -f /data/annotation-all.sqlite* && cp /backup/<备份文件名>.sqlite /data/annotation-all.sqlite'
 docker compose up -d
 ```
 
-Test a restore without touching production by creating a disposable volume, extracting the archive there, and checking `annotation-all.sqlite` before restoring:
+## 3. 升级与回滚
 
-```sh
-docker volume create annotation-all-restore-check
-docker run --rm -v annotation-all-restore-check:/restore -v "$BACKUP_DIR:/backup:ro" alpine \
-  sh -c 'tar xzf /backup/annotation-all-data.tgz -C /restore && test -s /restore/annotation-all.sqlite'
-```
+1. **升级前**先完成一次热备份。
+2. 拉取新代码并重建容器：
+   ```sh
+   docker compose up -d --build
+   docker compose logs --tail=100 annotation-all
+   ```
+3. **回滚**：切回上一稳定 Git 提交并重新执行 `docker compose up -d --build`。仅当旧版本无法读取新数据结构时才恢复数据库备份，并保留故障库副本用于排查。
 
-## Upgrade and rollback
+## 4. OpenCode 配对与局域网边界
 
-Deploy updates from the project directory:
-
-```sh
-docker compose up -d --build
-docker compose ps
-docker compose logs --tail=100 annotation-all
-```
-
-Before upgrade, keep a verified database backup. Roll back the application image by rebuilding or restoring the previous source revision, then recreate the container. Restore the database archive only when the previous version cannot read the migrated schema; preserve the failed database copy for diagnosis.
-
-## OpenCode
-
-在控制中心「应用与路由」中配对 `192.168.10.9` 上的 OpenCode。由于 Annotation All 使用 host network，OpenCode 监听本机 `127.0.0.1:49374` 时仍可被容器访问；提交页面和 OpenCode 回调地址使用 `http://192.168.10.9:4400`。
-
-## 运行检查
-
-```sh
-docker compose exec annotation-all node bin/annotation-all.mjs doctor --url http://192.168.10.9:4400
-```
-
-`doctor` runs inside Annotation All's host and container namespaces. A binding whose directory exists only on the remote OpenCode host is reported as remotely managed, not missing.
-
-该部署默认面向可信局域网，不提供独立登录层。不要将 4400 端口暴露到不可信网络。
+- 在控制中心 **应用与路由** 中配对同机或局域网内的 OpenCode 引擎。容器使用 `host` 网络时，同机运行的 OpenCode 监听 `127.0.0.1` 亦可直连；跨机提交页面与 OpenCode 回调地址统一使用 `http://<LAN_IP>:4400`。
+- `doctor` 在容器内执行时，仅存在于远程 OpenCode 主机上的工作目录会识别为「由远程 OpenCode 主机管理」，不会误报缺失。
+- **安全边界**：本部署面向可信局域网，不提供独立登录认证，切勿将 `4400` 端口暴露到公网或不可信网络。

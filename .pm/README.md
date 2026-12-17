@@ -1,6 +1,6 @@
 # Annotation All `.pm/` 产品工作台
 
-> `.pm/` 是 Annotation All 产品治理的唯一可信状态源。所有产品目标、原则规范、里程碑、任务状态、问题池、架构决策与实验证据均只在此维护，不再在 `tasks/` 或 `docs/analysis/` 维护第二套并行状态。
+> `.pm/` 是 Annotation All 产品治理的唯一可信状态源。所有产品目标、原则规范、里程碑、任务状态、问题池、架构决策与实验证据均只在此维护。
 
 | 文件 | 作用 |
 | --- | --- |
@@ -16,7 +16,7 @@
 
 ## 当前快照（2026-12-18）
 
-- **所处阶段**：已完成工程与协议级闭环（Chrome MV3 扩展 + Node 24/SQLite 控制中心 + OpenCode V2 路由派发 + 自托管 Agent 指南 + Before/After 验收），现启动系统化产品收口与架构治理（M0 治理基线建立完成，准备进入 M1 架构收口与遗留清零）。
-- **基线验证**：`npm test` 41/41 通过；`npm run storybook:typecheck` 通过；当前工作区存在大量未提交的前序迭代改动，进入代码改造前须先做好 git 检查点。
-- **问题池概况**：首轮全面审视登记 **25 项**问题（P0 5 项、P1 15 项、P2 5 项），覆盖架构、使用场景、历史遗留、功能/设置匹配、交互体验与外部依赖 6 大维度，见 [backlog.md](backlog.md)。
-- **首要决策**：[ADR-001 统一产品治理工作台与单一真相源收口](decisions/ADR-001-governance-and-single-source-of-truth.md)。
+- **里程碑进度**：M0 完成；M1–M3 核心收口批次完成（已关闭 13 项 Backlog，含 3 项 P0），剩余结构拆分、逐条验收、无扩展 CLI 一体化与 M4 异构实验按序推进。
+- **最新全量验证（全绿）**：`npm run check:versions`、`npm run build`、`npm run package:extension`、`npm run build:site`、`npm test`（42/42）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）、`site/` 旧 MCP/SSE/Webhook 叙事 0 残留。
+- **问题池概况**：25 项中 **13 项已关闭**，剩余 12 项（P0 2 项：B-001 扩展单体拆分、B-007 无扩展采集 CLI 一体化；P1 7 项；P2 3 项），见 [backlog.md](backlog.md)。
+- **决策入口**：[ADR-001 统一产品治理工作台与单一真相源收口](decisions/ADR-001-governance-and-single-source-of-truth.md)。

@@ -1,17 +1,36 @@
 {
   "name": "annotation-all",
   "version": "0.2.0",
-  "private": true,
+  "description": "Web visual feedback and AI Coding Agent verification loop infrastructure",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "annotation-all": "./bin/annotation-all.mjs"
   },
+  "files": [
+    "bin/",
+    "server/",
+    "skills/",
+    "docs/contracts/",
+    "extension/domain/",
+    "extension/application/",
+    "extension/infrastructure/",
+    "extension/capture/",
+    "extension/library/",
+    "extension/ui-build/",
+    "extension/page-api.d.ts",
+    "LICENSE",
+    "README.md"
+  ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "build": "node build.mjs",
     "build:site": "node scripts/build-site.mjs",
+    "check:versions": "node scripts/package-extension.mjs --check-versions",
+    "package:extension": "node scripts/package-extension.mjs",
+    "prepack": "npm run check:versions && npm run build",
     "dev": "node build.mjs --watch",
     "example:react": "vite --config examples/react/vite.config.mjs",
     "example:react:build": "vite build --config examples/react/vite.config.mjs",

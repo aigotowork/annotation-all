@@ -53,7 +53,10 @@ const GUIDE_SPECS = [
     id: "inspect",
     filename: "inspect.js",
     mimeType: "text/javascript; charset=utf-8",
-    source: new URL("../extension/capture/agent-inspect.js", import.meta.url),
+    sources: [
+      new URL("../extension/capture/fiber-core.js", import.meta.url),
+      new URL("../extension/capture/agent-inspect.js", import.meta.url),
+    ],
     fallbackName: "Extension-free DOM & React Fiber Inspector",
     fallbackDescription: "Zero-dependency browser helper for extension-free Agents to capture DOM rect, details, React componentPath, source, and Fiber diagnostic trees.",
   },
@@ -78,7 +81,9 @@ export class AgentGuideCatalog {
 
   async #load(spec) {
     if (this.#cache.has(spec.id)) return this.#cache.get(spec.id);
-    const raw = await readFile(spec.source, "utf8");
+    const raw = Array.isArray(spec.sources)
+      ? (await Promise.all(spec.sources.map((file) => readFile(file, "utf8")))).join("\n")
+      : await readFile(spec.source, "utf8");
     const { meta } = parseFrontmatter(raw);
     const entry = {
       id: spec.id,

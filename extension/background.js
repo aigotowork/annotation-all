@@ -114,10 +114,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
     void readSettings().then((settings) => {
       for (const [tabId, documentId] of draftReaders) {
         void chrome.tabs.sendMessage(tabId, { type: "annotation.settings", settings }, { documentId }).catch(() => {});
-        if (changes.annotationAutoSubmit) {
-          void chrome.tabs.sendMessage(tabId,
-            { type: "annotation.autoSubmit", enabled: settings.autoSubmit }, { documentId }).catch(() => {});
-        }
       }
     });
   }
@@ -151,10 +147,10 @@ async function injectAnnotation(target, mode) {
   ] });
   const documentTarget = { tabId, documentIds: [installed.documentId] };
   await chrome.scripting.executeScript({ target: documentTarget, world: "MAIN",
-    files: ["domain/random-id-runtime.js", "infrastructure/document-objects.js", "capture/react-inspection.js", "page-api.js"] });
+    files: ["domain/random-id-runtime.js", "infrastructure/document-objects.js", "capture/fiber-core.js", "capture/react-inspection.js", "page-api.js"] });
   if (mode === "toggle") {
     await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, world: "MAIN",
-      files: ["domain/random-id-runtime.js", "capture/react-inspection.js"] }).catch(() => {});
+      files: ["domain/random-id-runtime.js", "capture/fiber-core.js", "capture/react-inspection.js"] }).catch(() => {});
   }
   await chrome.scripting.executeScript({ target: documentTarget,
     func: mode === "activate" ? () => globalThis.annotationAllController.activate() : () => globalThis.annotationAllController.toggle() });

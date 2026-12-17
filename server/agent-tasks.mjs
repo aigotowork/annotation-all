@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { randomId } from "../extension/domain/random-id.js";
 import { SubmissionError } from "./submission.mjs";
 import { AgentTaskPrompt } from "./agent-prompt.mjs";
+import { findEngine, normalizeConfig } from "./opencode-registry.mjs";
 
 const now = () => new Date().toISOString();
 const text = (value, limit) => typeof value === "string" && value.trim() && value.length <= limit;
@@ -15,34 +16,6 @@ function matchBinding(bindings, identity) {
   if (!identity?.appId) return null;
   return (bindings ?? []).find((item) =>
     item.appId === identity.appId && (item.projectId ?? "") === (identity.projectId ?? "")) ?? null;
-}
-
-function normalizeEngines(saved) {
-  if (Array.isArray(saved?.engines) && saved.engines.length > 0) {
-    return saved.engines
-      .filter((item) => item && typeof item.id === "string" && item.id && typeof item.url === "string" && item.url)
-      .map((item) => ({
-        id: item.id,
-        name: (typeof item.name === "string" && item.name.trim()) || URL.parse(item.url)?.host || item.id,
-        url: item.url,
-        token: item.token ?? "",
-      }));
-  }
-  if (saved?.url && saved?.token) {
-    return [{
-      id: "default",
-      name: URL.parse(saved.url)?.host || "OpenCode",
-      url: saved.url,
-      token: saved.token,
-    }];
-  }
-  return [];
-}
-
-function findEngine(config, engineId) {
-  const engines = config.engines ?? [];
-  if (engineId) return engines.find((item) => item.id === engineId) ?? null;
-  return engines[0] ?? null;
 }
 
 function routeFromBinding(binding, identity, engine) {
@@ -130,23 +103,10 @@ export class AgentTasks {
       created_at TEXT NOT NULL,
       PRIMARY KEY (submission_id, round, hash)
     );`);
-    if (!db.prepare("PRAGMA table_info(agent_tasks)").all().some((column) => column.name === "message_id")) {
-      db.exec("ALTER TABLE agent_tasks ADD COLUMN message_id TEXT");
-    }
   }
 
   config() {
-    const saved = this.#repository.settingValue("opencode-config");
-    const engines = normalizeEngines(saved);
-    const primary = engines[0] ?? null;
-    return {
-      enabled: Boolean(saved?.enabled),
-      url: primary?.url ?? saved?.url ?? "",
-      token: primary?.token ?? saved?.token ?? "",
-      annotationUrl: saved?.annotationUrl ?? "",
-      engines,
-      bindings: Array.isArray(saved?.bindings) ? saved.bindings : [],
-    };
+    return normalizeConfig(this.#repository.settingValue("opencode-config"));
   }
 
   enqueue(submission, identity = submission.appinfo) {

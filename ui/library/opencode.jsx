@@ -127,11 +127,8 @@ export function OpenCodeForm({
   }, [prefillApp]);
 
   const busy = Boolean(pending);
-  const engines = connection.engines?.length
-    ? connection.engines
-    : connection.url
-      ? [{ id: "default", name: connection.url, url: connection.url, paired: Boolean(connection.paired) }]
-      : [];
+  const engines = connection.engines ?? [];
+  const primaryEngine = engines[0] ?? null;
   const connected = Boolean(connection.paired || connection.pairId || initial.paired || savedBindings.length || options || engines.length);
   const selectedProject = options?.projects?.find((item) => item.id === selectedProjectId);
   const selectedAgent = options?.agents?.find((item) => item.id === selectedAgentId);
@@ -302,7 +299,7 @@ export function OpenCodeForm({
         <div className="opencode-row">
           <div>
             <strong>{connected ? "OpenCode 已配对" : "尚未连接 OpenCode"}</strong>
-            {connection.url && <p>{connection.url}{connection.annotationUrl ? ` ← 回调 ${connection.annotationUrl}` : ""}</p>}
+            {primaryEngine?.url && <p>{primaryEngine.url}{engines.length > 1 ? ` 等 ${engines.length} 个引擎` : ""}{connection.annotationUrl ? ` ← 回调 ${connection.annotationUrl}` : ""}</p>}
           </div>
           <div className="opencode-actions">
             {!connected ? (
@@ -698,7 +695,7 @@ const md = await window.annotation?.feedback.format();`;
       />
       <CopySnippet
         title="3. OpenCode 原生插件（可选增强）"
-        description="启用后注册 annotation_get_task / download_attachment / report_progress / submit_report 四个结构化工具；未启用时自动通过标准 HTTP 能力链接闭环。"
+        description="启用后注册 annotation_get_task / download_attachment / report_progress / upload_artifact / submit_report 五个结构化工具；未启用时自动通过标准 HTTP 能力链接闭环。"
         code={pluginSnippet}
       />
       <CopySnippet

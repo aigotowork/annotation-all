@@ -21,7 +21,14 @@ function SettingsStory({ state, save }: {
     appId: "com.example.orders", projectId: "", displayName: "订单管理", projectName: "订单管理",
     workingDirectory: "/work/orders", agentId: "build", agentName: "Build",
   }] : [];
-  const initial = enabled ? { enabled, paired: true, url: "http://127.0.0.1:49374", annotationUrl: "http://192.168.10.4:4400" } : { enabled };
+  const initial = enabled
+    ? {
+      enabled,
+      paired: true,
+      engines: [{ id: "default", name: "127.0.0.1:49374", url: "http://127.0.0.1:49374", paired: true }],
+      annotationUrl: "http://192.168.10.4:4400",
+    }
+    : { enabled, engines: [] };
   async function connect(_input: { local?: boolean; link?: string }) {
     await delay();
     if (state === "error") throw new Error("配对链接无效或已过期，请重新生成链接。");

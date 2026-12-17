@@ -114,7 +114,7 @@ window.appinfo = {
 
 - **服务自托管指南（默认，可跨机迁移）**：Annotation All **不要求**往 `~/.config/opencode/skills/` 安装任何全局 Skill。派发给 OpenCode 的半结构化 Prompt 以及控制中心一键复制的「Agent 任务包」均自带完整 5 步工作流与回写契约，并通过 `/api/v1/agent/guides`（`resolver.md`、`operator.md`、`visual-review.md`、`onboarding.md`、`page-api.d.ts`）按需拉取详细规范。
 - **外部 Agent 双向闭环**：在控制中心任意已提交反馈（含 `unbound` 状态）点击「复制 Agent 任务包」，即可粘贴给 Claude Code、Cursor、Codex 或任意支持 HTTP 的 Agent；外部 Agent 读取附件并直接回写进度与逐条报告到本机控制中心进入 `review` 验收。
-- **可选增强（`opencode-plugin/`）**：若希望 OpenCode 原生提供结构化 `annotation_*` 工具（`annotation_get_task`、`annotation_download_attachment`、`annotation_report_progress`、`annotation_submit_report`），可将 `opencode-plugin/` 路径加入 `opencode.json` 的 `plugins` 数组；未安装插件时同样可通过纯 HTTP/`curl` 完成全流程。
+- **可选增强（`opencode-plugin/`）**：若希望 OpenCode 原生提供结构化 `annotation_*` 工具（`annotation_get_task`、`annotation_download_attachment`、`annotation_report_progress`、`annotation_upload_artifact`、`annotation_submit_report`），可将 `opencode-plugin/` 路径加入 `opencode.json` 的 `plugins` 数组；未安装插件时同样可通过纯 HTTP/`curl` 完成全流程。
 
 ### 2. 页面对象 API `window.annotation`（Agent-as-Operator）
 
@@ -122,13 +122,13 @@ window.appinfo = {
 
 | 对象 | 核心属性与方法 |
 | --- | --- |
-| `session` | `state`（含 `active`、`paused`、`capturing`、`mode`、`ready`、`url`、`rootId`、`appinfo`、`pages`、`addresses`）；`flush()` |
+| `session` | `state`（含 `active`、`paused`、`capturing`、`mode`、`ready`、`url`、`rootId`、`appinfo`、`pages`、`addresses`）；`flush()`、`save()`、`submit(options?)` |
 | `toolbar` / `settings` | `setPaused(boolean)`（幂等暂停/恢复覆盖层）、`togglePause()`、`setDrawing(active)`、`setStructure(active)`、`setLayout(active)` / `markersVisible`、`showMarkers(visible)`、`autoSubmit`、`includeImages`、`includeReact`、`confirmBeforeSend` |
 | `selection` / `structure` | `state`、`select(target)` / `state`、`focus(id)`、`setDepth(depth)`、`returnToFullPath()`、`annotate()` |
 | `layout` / `drawing` | `state`、`set(property, value)`、`move({x,y})`、`order(index)` / `state`、`undo()`、`clear()` |
 | `layout.canvas` | `state`、`mode("page" \| "wireframe")`、`select(id)`、`enter(id \| null)`、`importElement(target)`、`place(...)`、`edit(...)`、`reparent(...)`、`drop(...)`、`remove(id)` |
 | `feedback` | `active`、`list()`、`get(id)`、`add(target, text)`、`format()` |
-| `images` | `items`、`result`、`active`、`open(id)` |
+| `images` | `items`、`result`、`active`、`capture(region?)`、`open(id)` |
 | 批注 / 评论编辑器 / 图片编辑器 | 批注：`id`、`state`、`editor`、`open()`、`update(text)`、`remove()`；评论编辑器：`setComment(text)`、`openImage(id)`、`save()`、`cancel()`；图片编辑器：`setTool(tool)`、`move(index, {dx, dy})`、`undo()`、`redo()`、`save()`、`cancel()` |
 
 ```js
@@ -138,7 +138,7 @@ window.annotation.toolbar.setPaused(true);
 window.annotation.toolbar.setPaused(false);
 ```
 
-目标支持唯一 CSS 选择器或视口坐标 `{x, y}`；用 ` >>> ` 进入开放 Shadow DOM，用 ` ::frame ` 进入同源 iframe。删除批注、关闭编辑器、切换页面或结束会话后旧句柄失效，需重新读取。`window.annotation.subscribe(listener)` 订阅 `"images"` 与 `"workspace"` 事件。截图、保存与发送由扩展 UI 或控制中心触发。
+目标支持唯一 CSS 选择器或视口坐标 `{x, y}`；用 ` >>> ` 进入开放 Shadow DOM，用 ` ::frame ` 进入同源 iframe。删除批注、关闭编辑器、切换页面或结束会话后旧句柄失效，需重新读取。`window.annotation.subscribe(listener)` 订阅 `"images"` 与 `"workspace"` 事件。页面 API 支持 `images.capture()`、`session.save()` 与 `session.submit()`；特权截屏与持久化由扩展后台统一执行。
 
 ## 开发、Storybook 与测试
 

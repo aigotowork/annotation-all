@@ -388,10 +388,6 @@
       applySettings(message.settings);
       render();
     }
-    if (message?.type === "annotation.autoSubmit") {
-      autoSubmit = message.enabled === true;
-      render();
-    }
   });
 
   function toggle() {

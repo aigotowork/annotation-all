@@ -61,7 +61,7 @@
 
 ### 4.1 领域聚合分离
 
-1. **`OpenCodeConnection`（`opencode-config`）**：仅保存连接配置 `{ enabled, url, token, annotationUrl, bindings }`，不含历史 V1 顶层 `projectId`/`agentId`。凭据 `token` 仅留在服务端 SQLite。
+1. **`OpenCodeConnection`（`opencode-config`）**：仅保存连接配置 `{ enabled, annotationUrl, engines, bindings }`，采用单一 `engines[]` 模型（无顶层 `url`/`token` 双轨字段）。凭据 `token` 仅留在服务端 SQLite。
 2. **`AppBinding`（`bindings[]`）**：映射 `(appId, projectId?) -> (openCodeProjectId, workingDirectory, agentId)`。`workingDirectory` 必须位于所选 OpenCode 项目的规范仓库目录内。
 3. **`Submission`（`server/submission.mjs`）**：不可变提交快照，冻结 `markdown`、`feedback[]`、`resources[]`、`attachments[]` 与发起提交页面的 `appinfo`。
 4. **`FeedbackTask`（`agent_tasks`）**：仅冻结业务路由目标（`openCodeProjectId`、`workingDirectory`、`agentId`、`application`），**不冻结**连接 `url` / `token` / `annotationUrl`（派发时动态读取当前 `OpenCodeConnection`）。任务记录 OpenCode 返回的 `sessionId` 与可点击的 `sessionUrl`。

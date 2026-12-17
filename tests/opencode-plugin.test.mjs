@@ -539,3 +539,48 @@ test("multiple OpenCode engines route distinct apps independently and review-pro
   assert.match(review.prompt, /window\.annotation\.images\.capture\(\)/);
   assert.match(review.prompt, /window\.annotation\.session\.submit\(\)/);
 });
+
+test("CLI backup and gc maintain SQLite health, and OpenCodeClient.probe rejects unsupported versions", async t => {
+  const { execFile } = await import("node:child_process");
+  const { promisify } = await import("node:util");
+  const { existsSync } = await import("node:fs");
+  const { OpenCodeClient } = await import("../server/opencode.mjs");
+  const execFileAsync = promisify(execFile);
+
+  const workDir = await mkdtemp(join(tmpdir(), "annotation-ops-"));
+  const dbPath = join(workDir, "live.sqlite");
+  const backupPath = join(workDir, "backups/snap.sqlite");
+  const server = createLibraryServer({ filename: dbPath });
+  const legacyOpenCode = createServer((req, res) => {
+    if (req.url === "/api/info") return res.end(JSON.stringify({ version: "1.9.0" }));
+    if (req.url === "/api/project") return res.end(JSON.stringify([]));
+    res.writeHead(404).end();
+  });
+  t.after(async () => {
+    await Promise.all([close(server), close(legacyOpenCode)]);
+    await rm(workDir, { recursive: true, force: true });
+  });
+  const [annotationUrl, legacyUrl] = await Promise.all([bind(server), bind(legacyOpenCode)]);
+  const port = new URL(annotationUrl).port;
+
+  // localhost hostname is accepted by the server
+  const localhostResp = await fetch(`http://localhost:${port}/api/v1/agent/guides`);
+  assert.equal(localhostResp.status, 200);
+
+  const library = connectLibrary(httpLibraryTransport({ endpoint: `${annotationUrl}/api/v1/library` }));
+  await library.publish({
+    kind: "page-feedback",
+    data: { title: "Ops", url: "http://127.0.0.1:4000", viewport: { width: 1280, height: 800 } },
+    relations: [{ kind: "owns", localId: "1", resource: { kind: "annotation", data: { body: "Check backup" } } }],
+  });
+
+  const backupOut = await execFileAsync(process.execPath, ["bin/annotation-all.mjs", "backup", "--db", dbPath, "--out", backupPath]);
+  assert.match(backupOut.stdout, /热备份完成/);
+  assert.equal(existsSync(backupPath), true);
+
+  const gcOut = await execFileAsync(process.execPath, ["bin/annotation-all.mjs", "gc", "--db", dbPath]);
+  assert.match(gcOut.stdout, /清理完成/);
+
+  const legacyClient = new OpenCodeClient({ baseUrl: legacyUrl, token: "t" });
+  await assert.rejects(() => legacyClient.probe(), { code: "OPENCODE_UNSUPPORTED_VERSION" });
+});

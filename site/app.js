@@ -196,13 +196,18 @@
 
   function buildMcpOutput() {
     const payload = {
-      tool: 'get_submission',
-      endpoint: 'http://127.0.0.1:4400/mcp',
+      taskUrl: 'http://127.0.0.1:4400/api/v1/agent/tasks/Ab12Cd34Ef56',
+      guidesUrl: 'http://127.0.0.1:4400/api/v1/agent/guides',
+      task: { status: 'queued', round: 1 },
       submission: {
-        submissionId: 'sub_100_v1',
-        rootId: 100,
-        status: 'queued',
+        id: 'sub_100_v1',
+        rootId: '100',
+        appinfo: { schemaVersion: 1, appId: 'com.example.orders', displayName: 'Orders' },
         pageUrl: 'https://app.example.local/orders',
+        feedback: pins.map((pin) => ({
+          id: `fb-${pin.index}`,
+          address: `100.${pin.index}`,
+        })),
         resources: pins.map((pin) => {
           const meta = TARGET_CATALOG[pin.targetId];
           return {
@@ -317,7 +322,7 @@
       outputHint.textContent =
         outputTab === 'markdown'
           ? '默认 Markdown 仅含定位与组件摘要，不展开完整诊断 JSON'
-          : 'Streamable HTTP /mcp · 仅读取已发送冻结快照与获授权附件';
+          : 'Agent 能力链接 /api/v1/agent/tasks/<token> · 仅开放冻结快照与授权附件';
     }
   }
 
@@ -458,39 +463,37 @@
       code: '浏览器设置 → 扩展管理 → 添加本地文件夹'
     },
     sqlite: {
-      title: '启动本机 Node.js 24+ / SQLite 服务',
-      desc: '本机服务使用原生 node:sqlite 持久化资源树、附件与版本戳，默认仅绑定回环地址 127.0.0.1:4400，无需云账号。',
+      title: '启动本机 Node.js 24+ / SQLite 控制中心',
+      desc: '本机服务使用原生 node:sqlite 持久化资源树、附件与任务状态机，默认监听 127.0.0.1:4400；加 --host 0.0.0.0 可在可信局域网内共享。',
       lang: 'bash',
-      code: `# 可选：仅同步、附件链接和 Agent 交付需要服务。使用 Node.js 24+
-git clone --branch v0.2.0 https://github.com/aigotowork/annotation-all.git
-cd annotation-all
-npm ci
-npm run build
-npm run server
+      code: `# 方式 A：直接通过 npx 启动（需要 Node.js 24+）
+npx annotation-all start --host 0.0.0.0 --port 4400
+npx annotation-all doctor
 
-# 启动后可访问本机网页素材库：
-# http://127.0.0.1:4400/library/`
+# 方式 B：从源码构建启动
+git clone --branch v0.2.0 https://github.com/aigotowork/annotation-all.git
+cd annotation-all && npm ci && npm run build
+node bin/annotation-all.mjs start --host 0.0.0.0 --port 4400
+
+# 访问控制中心：http://127.0.0.1:4400/library/`
     },
     mcp: {
-      title: '标准 MCP Streamable HTTP 客户端配置与工具集',
-      desc: '支持任何兼容 Streamable HTTP 的 MCP 客户端（如 Cursor / Claude Code / OpenCode）。Agent 仅能读取已发送的冻结提交与获授权附件。',
-      lang: 'json · mcp-client',
-      code: `{
-  "mcpServers": {
-    "annotation-all": {
-      "url": "http://127.0.0.1:4400/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_LOCAL_AGENT_TOKEN"
-      }
-    }
-  }
-}
+      title: '零污染接入 OpenCode 或任意外部 Coding Agent',
+      desc: '无需向全局安装 Skill。在页面声明 window.appinfo 即可自动路由给 OpenCode；也可在控制中心一键复制任务包交给 Claude Code / Cursor / Codex 回写状态与 After 截图。',
+      lang: 'js · appinfo & guides',
+      code: `// 1. 在页面入口声明稳定应用身份（不受随机开发端口影响）
+window.appinfo = {
+  schemaVersion: 1,
+  appId: "com.example.orders",
+  displayName: "Orders",
+};
 
-// 服务端暴露的核心 MCP 工具：
-// - list_submissions   列出已发送的提交队列
-// - get_submission     读取指定提交的资源图、评论与可用诊断
-// - get_attachment     读取获授权的截图或文件附件
-// - reply_submission   在原批注线程中写回 Agent 回复`
+// 2. 服务自托管 Agent 指南（零全局污染，按需 GET）：
+// GET http://127.0.0.1:4400/api/v1/agent/guides
+// GET http://127.0.0.1:4400/api/v1/agent/guides/resolver.md
+// GET http://127.0.0.1:4400/api/v1/agent/guides/operator.md
+// GET http://127.0.0.1:4400/api/v1/agent/guides/page-api.d.ts
+// GET http://127.0.0.1:4400/api/v1/agent/guides/inspect.js`
     }
   };
 

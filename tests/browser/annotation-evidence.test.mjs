@@ -7,7 +7,7 @@ test("paste and drop evidence in the library, restore the draft and edit without
   const server = createLibraryServer({ filename: ":memory:" });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: "chromium" });
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
