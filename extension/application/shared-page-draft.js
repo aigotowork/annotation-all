@@ -2,6 +2,7 @@ import { LibraryCallError } from "./library-contract.js";
 import { randomId } from "../domain/random-id.js";
 import { PageResources } from "./page-resources.js";
 import { ResourceAddress } from "../domain/resource-address.js";
+import { ApplicationIdentity } from "../domain/application-identity.js";
 
 export class SharedPageDraft {
   static key = "shared-page-draft";
@@ -32,11 +33,13 @@ export class SharedPageDraft {
     this.#slots = slots;
   }
 
-  view(url) {
+  view(url, identity = null) {
+    const page = this.#pages.get(url);
+    if (!page) this.#pages.set(url, { url, title: "", viewport: {}, annotations: [], screenshots: [], appinfo: identity?.snapshot() ?? null });
     const projection = this.rootId && this.project(new ResourceAddress(this.rootId), true);
-    return { id: this.id, rootId: this.rootId, addresses: projection?.addresses ?? {}, page: this.#pages.get(url),
+    return { id: this.id, rootId: this.rootId, addresses: projection?.addresses ?? {}, page: this.#pages.get(url), appinfo: this.#pages.get(url)?.appinfo ?? null,
       pages: [...this.#pages.values()].filter((page) => SharedPageDraft.hasContent(page) || page.composer).map((page) => ({
-        url: page.url, title: page.title, version: page.version,
+        url: page.url, title: page.title, appinfo: page.appinfo ?? null, version: page.version,
         annotations: page.annotations.map(({ id, comment, label, resources }) => ({ id, comment, label,
           resources: resources.map(SharedPageDraft.materialSummary) })),
         screenshots: page.screenshots.map(SharedPageDraft.materialSummary),
@@ -52,7 +55,8 @@ export class SharedPageDraft {
   }
 
   update(id, version, page, { advance = true } = {}) {
-    if (id !== this.id || version !== this.#pages.get(page.url)?.version) {
+    const previous = this.#pages.get(page.url);
+    if (id !== this.id || version !== previous?.version) {
       throw new LibraryCallError("VERSION_CONFLICT", "草稿已在另一个页面更新，请重新打开批注工作区");
     }
     this.#pages.set(page.url, { ...page, version: advance ? randomId() : version });
@@ -86,7 +90,7 @@ export class SharedPageDraft {
         notes.set(composer.note.id, composer.note);
         annotations = [...notes.values()];
       }
-      return { ...page, annotations };
+      return { ...page, appinfo: ApplicationIdentity.from(page.appinfo)?.snapshot() ?? null, annotations };
     });
     if (!pages.length) {
       if (!reserving) throw new LibraryCallError("BAD_REQUEST", "没有可提交的反馈");
@@ -98,8 +102,8 @@ export class SharedPageDraft {
       return projection;
     };
     if (pages.length === 1) return project(pages[0]);
-    return project({ ...pages[0],
-      pages: pages.map(({ title, url, viewport, strokes, layout }) => ({ title: title.slice(0, 120), url, viewport, strokes, ...(layout?.items.length && { layout }) })),
+    return project({ ...pages[0], appinfo: null,
+      pages: pages.map(({ title, url, viewport, strokes, layout, appinfo }) => ({ title: title.slice(0, 120), url, viewport, appinfo: ApplicationIdentity.from(appinfo)?.snapshot() ?? null, strokes, ...(layout?.items.length && { layout }) })),
       annotations: pages.flatMap(({ annotations }, pageIndex) => annotations.map((note) => ({ ...note, pageIndex }))),
       screenshots: pages.flatMap(({ screenshots }, pageIndex) => screenshots.map((screenshot) => ({ ...screenshot, pageIndex }))),
     });

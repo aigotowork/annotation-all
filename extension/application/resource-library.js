@@ -7,6 +7,7 @@ import { ResourceMarkdown } from "./resource-markdown.js";
 import { CatalogQuery } from "../domain/catalog-query.js";
 import { SharedPageDraft } from "./shared-page-draft.js";
 import { RootNumbers } from "./root-numbers.js";
+import { ApplicationIdentity } from "../domain/application-identity.js";
 
 export class LibraryError extends Error {
   constructor(code, message) {
@@ -67,7 +68,8 @@ export class ResourceLibrary {
   publish(input, draftKey) {
     return this.#write(async (graph, records) => {
       const address = new ResourceAddress(await this.#allocateRoot(records));
-      return this.#result(await this.#commit(graph, records, [[address.rootId, input]], { clearDraft: draftKey }), address);
+      const resource = typeof input === "function" ? input(address) : input;
+      return this.#result(await this.#commit(graph, records, [[address.rootId, resource]], { clearDraft: draftKey }), address);
     });
   }
 
@@ -99,8 +101,14 @@ export class ResourceLibrary {
     });
   }
 
-  pageDraft(url) {
-    return this.#repository.transact("readwrite", async (records) => (await SharedPageDraft.load(records, this.#allocateRoot)).view(url));
+  pageDraft(url, appinfo = null) {
+    const identity = ApplicationIdentity.from(appinfo);
+    return this.#repository.transact("readwrite", async (records) => {
+      const draft = await SharedPageDraft.load(records, this.#allocateRoot);
+      const view = draft.view(url, identity);
+      await draft.store(records);
+      return view;
+    });
   }
 
   updatePageDraft(id, version, page) {
@@ -158,16 +166,20 @@ export class ResourceLibrary {
     });
   }
 
-  submitPageDraft(id, version, page, sharing, review) {
+  submitPageDraft(id, version, page, sharing, review, appinfo = null) {
     return this.#write(async (graph, records) => {
+      const identity = ApplicationIdentity.from(appinfo)?.snapshot() ?? null;
       const draft = await SharedPageDraft.load(records, this.#allocateRoot);
       if (review) draft.checkReview(review, page.url);
       draft.update(id, version ?? undefined, page);
       const address = new ResourceAddress(draft.rootId ?? await this.#allocateRoot(records));
       draft.checkPublication(graph.rootStamp(address));
-      const resource = draft.project(address);
+      const snapshot = draft.project(address).snapshot();
+      snapshot.data.appinfo = identity;
+      const resource = new Resource(snapshot);
       const saved = await this.#commit(graph, records, [[address.rootId, resource.snapshot()]], { latestPage: address.rootId });
       const submission = sharing && { id: randomId(), rootId: address.rootId, stamp: saved.rootStamp(address),
+        appinfo: identity,
         react: sharing.react, images: sharing.images };
       if (submission) await records.submission(submission, resource.snapshot());
       const next = new SharedPageDraft({ rootId: await this.#allocateRoot(records) });
@@ -197,13 +209,24 @@ export class ResourceLibrary {
     return this.#withFeedback(value, stamp, "readwrite", async (records, rootId) => {
       const previous = await records.delivery(rootId, stamp, { images, react });
       if (previous) return previous;
-      await records.submission({ id: randomId(), rootId, stamp, images, react }, await records.get(rootId));
+      const resource = await records.get(rootId);
+      const appinfo = resource.kind === "page-feedback" ? resource.data.appinfo ?? null : null;
+      await records.submission({ id: randomId(), rootId, stamp, images, react, appinfo }, resource);
       return records.delivery(rootId, stamp);
     });
   }
 
   delivery(value, stamp) {
     return this.#withFeedback(value, stamp, "readonly", (records, rootId) => records.delivery(rootId, stamp));
+  }
+
+  agentTaskDecision(value, stamp, decision) {
+    return this.#withFeedback(value, stamp, "readwrite", async (records, rootId) => {
+      const receipt = await records.delivery(rootId, stamp);
+      if (!receipt?.task) throw new LibraryError("RESOURCE_NOT_FOUND", "此版本没有自动处理任务");
+      await records.agentTaskDecision(receipt.id, decision);
+      return records.delivery(rootId, stamp);
+    });
   }
 
   move(source, destination, stamp, ownerStamp) {
@@ -255,13 +278,22 @@ export class ResourceLibrary {
 
   search(criteria) {
     const query = new CatalogQuery(criteria);
-    return this.#repository.transact("readonly", async (records) => (await records.headers())
-      .filter(row => query.matches(row))
-      .sort((a, b) => b.updatedAt - a.updatedAt || Number(b.rootId) - Number(a.rootId))
-      .map(({ rootId, stamp, updatedAt, header: { kind, title, url, relations } }) => ({
-        address: new ResourceAddress(rootId).snapshot(), kind, title, url, stamp, updatedAt,
-        hasChildren: relations.some(({ kind }) => kind === "owns"),
-      })));
+    return this.#repository.transact("readonly", async (records) => {
+      const tasks = await records.taskSummaries?.();
+      return (await records.headers())
+        .filter(row => query.matches(row))
+        .sort((a, b) => b.updatedAt - a.updatedAt || Number(b.rootId) - Number(a.rootId))
+        .map(({ rootId, stamp, updatedAt, header: { kind, title, feedbackSummary, url, appinfo, relations } }) => {
+          const task = tasks?.get(`${rootId}:${stamp}`);
+          return {
+            address: new ResourceAddress(rootId).snapshot(), kind, title, url, stamp, updatedAt,
+            ...(feedbackSummary && { feedbackSummary }),
+            ...(appinfo && { appinfo }),
+            ...(task && { task }),
+            hasChildren: relations.some(({ kind }) => kind === "owns"),
+          };
+        });
+    });
   }
 
   browse(value) {
@@ -286,7 +318,21 @@ export class ResourceLibrary {
         for (const child of entry.children) {
           if (child.kind !== "annotation") continue;
           const path = ResourceAddress.from(child.address);
-          child.body = tree.find(path).data.body;
+          const node = tree.find(path);
+          child.body = node.data.body;
+          if (node.data.feedbackId) child.feedbackId = node.data.feedbackId;
+          if (node.data.priority) child.priority = node.data.priority;
+          const targetEdge = node.relations?.find((edge) => edge.kind === "annotates");
+          if (targetEdge?.target) {
+            const targetNode = tree.find(ResourceAddress.from(targetEdge.target));
+            if (targetNode?.kind === "dom-element") {
+              if (targetNode.data?.component?.componentPath?.length) {
+                child.componentPath = targetNode.data.component.componentPath;
+              }
+              const css = targetNode.data?.locators?.find(({ strategy }) => strategy === "css")?.value;
+              if (css) child.selector = css;
+            }
+          }
           if (repliesAt) child.replies = repliesAt.get(path.key) ?? [];
         }
       }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SqliteResourceRepository } from "../server/repository.mjs";
-import { Submission } from "../server/collaboration.mjs";
+import { Submission } from "../server/submission.mjs";
 import { ResourceLibrary } from "../extension/application/resource-library.js";
 import { connectLibrary, inProcessLibraryTransport } from "../extension/application/library-client.js";
 import { LibraryWorkspace } from "../ui/library/workspace.js";

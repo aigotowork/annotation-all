@@ -138,14 +138,14 @@ export class ResourceEditorActionModel {
 
     const descriptors = [];
 
-    const makeCopyDescriptor = (priority) => ({
+    const makeCopyDescriptor = (priority = "inline") => ({
       id: "copy-feedback",
       label: this.#copied ? "已复制反馈" : "复制反馈",
       ariaLabel: this.#copied ? "已复制反馈" : "复制反馈",
       tooltip: hasDraft ? "复制已保存版本的 Markdown 反馈" : "复制 Markdown 反馈给 Agent",
       icon: createElement(IconCopyAnimated, { copied: this.#copied, size: 15 }),
       priority,
-      tone: priority === "primary" ? "primary" : "secondary",
+      tone: "secondary",
       disabled: busy,
       requireTrusted: true,
       onSelect: () => actions.copyFeedback(address),
@@ -193,7 +193,7 @@ export class ResourceEditorActionModel {
         onSelect: () => actions.continueLatest(),
       });
     } else if (canCopyFeedback) {
-      descriptors.push(makeCopyDescriptor("primary"));
+      descriptors.push(makeCopyDescriptor());
     } else if (!pageFeedback && !stale) {
       const primaryLabel = address || owner ? "保存" : "发布";
       descriptors.push({
@@ -211,7 +211,7 @@ export class ResourceEditorActionModel {
 
     // 2. High-frequency inline actions
     if (canCopyFeedback && descriptors[0]?.id !== "copy-feedback") {
-      descriptors.push(makeCopyDescriptor("inline"));
+      descriptors.push(makeCopyDescriptor());
     }
 
     if (canPreviewMarkdown && (!editableForm || stale)) {
@@ -278,30 +278,6 @@ export class ResourceEditorActionModel {
             downloadGraph(await observation.export(), `resource-${addressKey(address)}`),
           ),
       });
-    }
-
-    if (!stale && !pageFeedback) {
-      descriptors.push({
-        id: "move",
-        label: "移动到…",
-        priority: "overflow",
-        tone: "secondary",
-        disabled: busy,
-        requireTrusted: true,
-        onSelect: () => actions.pickMove(),
-      });
-
-      if (parent) {
-        descriptors.push({
-          id: "promote",
-          label: "发布为独立素材",
-          priority: "overflow",
-          tone: "secondary",
-          disabled: busy,
-          requireTrusted: true,
-          onSelect: () => actions.promote(),
-        });
-      }
     }
 
     if (preview) {

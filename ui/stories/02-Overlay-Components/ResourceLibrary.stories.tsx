@@ -19,7 +19,7 @@ export const EmptyInbox: Story = {
   parameters: { layout: "fullscreen" },
   render: () => <WorkspaceHarness initialTheme="light" empty />,
   play: async ({canvas, userEvent}) => {
-    await expect(await canvas.findByText("暂无素材")).toBeVisible();
+    await expect(await canvas.findByText("暂无反馈")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", {name:"新建批注"}));
     await expect(await canvas.findByRole("toolbar", {name:"素材操作"})).toBeVisible();
   },
@@ -29,7 +29,7 @@ export const CatalogReady: Story = {
   play: manualPlay(async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText("OrderRow · src/orders/OrderRow.tsx:24")).toBeVisible();
     await userEvent.type(canvas.getByRole("searchbox"), "no-match");
-    await expect(await canvas.findByText("无匹配素材")).toBeVisible();
+    await expect(await canvas.findByText("无匹配反馈")).toBeVisible();
     await userEvent.clear(canvas.getByRole("searchbox"));
     await expect(await canvas.findByText("OrderRow · src/orders/OrderRow.tsx:24")).toBeVisible();
   }),

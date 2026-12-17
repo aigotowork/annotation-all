@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { OrdersLayout } from "./layouts/OrdersLayout.jsx";
 
 const initialOrders = [
@@ -15,6 +15,8 @@ export function OrdersPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [notice, setNotice] = useState("订单操作仅在本页演示，刷新即可恢复。");
+  const actionRefs = useRef(new Map());
+  const feedbackRef = useRef(null);
   const search = query.trim().toLocaleLowerCase();
   const visibleOrders = orders.filter((order) =>
     (status === "all" || order.status === status)
@@ -22,10 +24,17 @@ export function OrdersPage() {
   );
 
   function changeOrderStatus(id, nextStatus) {
+    const currentOrder = orders.find((order) => order.id === id);
+    if (!currentOrder || currentOrder.status === nextStatus) return;
+
     setOrders((current) => current.map((order) =>
       order.id === id ? { ...order, status: nextStatus } : order
     ));
-    setNotice(`订单 #${id} 已更新为「${statusLabels[nextStatus]}」。`);
+    setNotice(`订单 #${id} 状态已更新：${statusLabels[currentOrder.status]} → ${statusLabels[nextStatus]}。`);
+    requestAnimationFrame(() => {
+      const nextAction = actionRefs.current.get(id);
+      (nextAction ?? feedbackRef.current)?.focus();
+    });
   }
 
   function resetExample() {
@@ -38,8 +47,8 @@ export function OrdersPage() {
   return (
     <OrdersLayout header={<OrdersHeader onReset={resetExample} />} footer={<SourceGuide />}>
       <OrderFilters query={query} status={status} onQueryChange={setQuery} onStatusChange={setStatus} />
-      <OrderTable orders={visibleOrders} onStatusChange={changeOrderStatus} />
-      <OrderFeedback count={visibleOrders.length} total={orders.length} notice={notice} />
+      <OrderTable orders={visibleOrders} onStatusChange={changeOrderStatus} actionRefs={actionRefs} />
+      <OrderFeedback ref={feedbackRef} count={visibleOrders.length} total={orders.length} notice={notice} />
     </OrdersLayout>
   );
 }
@@ -69,14 +78,14 @@ function OrderFilters({ query, status, onQueryChange, onStatusChange }) {
   );
 }
 
-function OrderTable({ orders, onStatusChange }) {
+function OrderTable({ orders, onStatusChange, actionRefs }) {
   return (
     <div className="order-table-scroll">
       <table>
         <caption className="visually-hidden">近期订单及处理操作</caption>
         <thead><tr><th scope="col">订单 / 商品</th><th scope="col">客户</th><th scope="col">金额</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
         <tbody>
-          {orders.map((order) => <OrderRow key={order.id} order={order} onStatusChange={onStatusChange} />)}
+          {orders.map((order) => <OrderRow key={order.id} order={order} onStatusChange={onStatusChange} actionRefs={actionRefs} />)}
           {orders.length === 0 ? <tr><td className="empty-orders" colSpan={5}>没有匹配的订单，请调整搜索或状态筛选。</td></tr> : null}
         </tbody>
       </table>
@@ -84,14 +93,14 @@ function OrderTable({ orders, onStatusChange }) {
   );
 }
 
-function OrderRow({ order, onStatusChange }) {
+function OrderRow({ order, onStatusChange, actionRefs }) {
   return (
     <tr data-order-id={order.id}>
       <th scope="row"><span className="order-number">#{order.id}</span><span className="order-item">{order.item}</span></th>
       <td className="order-customer">{order.customer}</td>
       <td className="order-amount">{currency.format(order.total)}</td>
       <td><OrderStatus status={order.status} /></td>
-      <td><OrderActions order={order} onStatusChange={onStatusChange} /></td>
+      <td><OrderActions order={order} onStatusChange={onStatusChange} actionRefs={actionRefs} /></td>
     </tr>
   );
 }
@@ -100,22 +109,22 @@ function OrderStatus({ status }) {
   return <span className={`order-status order-status--${status}`}>{statusLabels[status]}</span>;
 }
 
-function OrderActions({ order, onStatusChange }) {
+function OrderActions({ order, onStatusChange, actionRefs }) {
   return (
     <div className="order-actions" role="group" aria-label={`订单 #${order.id} 操作`}>
       {order.status === "pending" ? (
         <>
-          <button className="primary-action" type="button" onClick={() => onStatusChange(order.id, "completed")}>完成</button>
-          <button type="button" onClick={() => onStatusChange(order.id, "cancelled")}>取消</button>
+          <button className="primary-action" type="button" ref={(element) => actionRefs.current.set(order.id, element)} onClick={() => onStatusChange(order.id, "completed")}>完成</button>
+          <button type="button" ref={(element) => actionRefs.current.set(order.id, element)} onClick={() => onStatusChange(order.id, "cancelled")}>取消</button>
         </>
-      ) : <button type="button" onClick={() => onStatusChange(order.id, "pending")}>重新打开</button>}
+      ) : <button type="button" ref={(element) => actionRefs.current.set(order.id, element)} onClick={() => onStatusChange(order.id, "pending")}>重新打开</button>}
     </div>
   );
 }
 
-function OrderFeedback({ count, total, notice }) {
+function OrderFeedback({ count, total, notice, ...props }) {
   return (
-    <div className="order-feedback" role="status" aria-live="polite">
+    <div {...props} className="order-feedback" role="status" aria-live="polite" tabIndex={-1}>
       <span>显示 {count} / {total} 笔订单</span><span>{notice}</span>
     </div>
   );

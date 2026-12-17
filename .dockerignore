@@ -1,0 +1,15 @@
+.git
+.cache
+dist
+extension/ui-build
+node_modules
+coverage
+*.log
+annotation-library.sqlite
+annotation-library.sqlite-*
+docs/site
+tests/browser/.cache
+__pycache__
+*.pyc
+.venv
+.pytest_cache

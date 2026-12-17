@@ -1,99 +1,110 @@
-# Annotation All Server · V1 契约
+# Annotation All Server · 服务契约
 
-## 对象与边界
+## 1. 对象与边界
 
-v0.1.1 起，服务分配的根编号小于 2⁵²。插件没有预留号段时，在 2⁵² 到 2⁵³−1 内使用由副本 ID 映射的 65536 个连续编号，计数器与草稿同事务持久化。同步时校验副本区间、已发行记录和版本戳；如遇冲突，保留本地副本，不覆盖已有记录。同步此类离线编号需要 v0.1.1 或更高版本的服务。
+服务端分配的根编号小于 $2^{52}$。扩展尚未预留号段时，在 $2^{52}$ 到 $2^{53}-1$ 之间使用由副本 ID 映射的 65536 个连续离线编号，计数器与草稿在同一 IndexedDB 事务持久化。同步时校验副本区间、已发行记录与版本戳；发生冲突时保留双方，不覆盖已有记录。
 
-`ResourceAddress { rootId, localPath }` 继续作为值对象。一个已发布根及其 `owns` 子树构成一个聚合；地址是子节点在聚合内的身份，不为节点另建全局 ID。现有 `Resource` 校验类型和关系，`ResourceTree` 修改树，`ResourceGraph` 解析引用、反向批注和导出。页面会话经 `PageResources` 转成聚合快照。`ResourceLibrary` 继续协调这些对象与事务；这版不另写一个同义的根对象或在 HTTP 层重写领域规则。
+`ResourceAddress { rootId, localPath }` 是值对象。一个已发布根及其 `owns` 子树构成聚合，根与子地址分别从 `100` 和 `1` 起分配。`Resource` 校验类型与关系，`ResourceTree` 修改树，`ResourceGraph` 解析引用、反向批注与导出，`ResourceLibrary` 协调应用操作与事务。
 
-根保存 `{rootId, header, stamp, updatedAt}` 和完整 `Resource {kind, data, lastChild, relations}` 快照。`stamp` 是不透明的根级并发令牌。根与子地址分别从 `100` 和 `1` 起分配；地址即目录身份。跨根移动由应用服务在同一事务中提交两个根，重写子树内部地址，子树外引用保留原有地址。
+根保存 `{ rootId, header, stamp, updatedAt }` 与完整 `Resource { kind, data, lastChild, relations }` 快照。`Resource.header()` 携带页面的 `appinfo`，`ResourceLibrary.search()` 在服务端返回权威 `task` 摘要，彻底替代浏览器本地待办队列。
 
-服务是一个绑定 `127.0.0.1` 的单工作区。SQLite 保存共享状态；插件的 IndexedDB 保存离线副本及尚未同步的变更。素材库使用本机回环地址，代理协作接口需要独立的 Bearer 令牌。扩展后台校验发起内部操作的消息来源。
+服务默认监听 `127.0.0.1:4400`；设置 `HOST=0.0.0.0` 可在可信局域网内通过私有 IPv4 访问控制中心与任务接口（无独立用户认证）。SQLite 保存共享状态；扩展 IndexedDB 保存离线副本与待同步队列。
 
-## 对象 SDK 与 transport
+## 2. 对象 SDK 与 HTTP Transport
 
-素材库和标注层通过 `connectLibrary(transport)` 调用对象方法。扩展消息只传可序列化的数据；后台校验来源和权限，再调用 IndexedDB 中的库，后台同步使用 HTTP transport。 [`library-contract.js`](../extension/application/library-contract.js) 声明方法归属、参数、写入标记和线上操作名；SDK 据此装配方法，服务端据此校验并分发给 `ResourceLibrary`。领域校验和事务由应用层和仓储负责。
+控制中心与扩展通过 `connectLibrary(transport)` 调用对象方法，契约统一声明在 [`extension/application/library-contract.js`](../extension/application/library-contract.js)。
 
-```js
-const library = connectLibrary(transport);
-const roots = await library.search({ text: "反馈" });
-const source = await library.resource(sourceAddress).open();
-const destination = await library.resource(roots[0].address).open();
-if (source.state === "available" && destination.state === "available") {
-  const moved = await source.moveTo(destination);
-  const graph = await moved.export();
-}
-```
+- `GET /library/`：提供控制中心单页应用 HTML 与构建产物（`GET /` 与 `GET /library` 308 重定向至此）。
+- `POST /api/v1/library`：接收 JSON `{ "operation": "...", "args": [...] }`，`Content-Type: application/json`，响应 `{ "value": ... }` 或 `{ "error": { "code": "...", "message": "..." } }`。不开放跨源访问（仅允许同源及本机 `127.0.0.1` 下的 `chrome-extension://`）。
+- `GET /api/v1/library/resources/<address>`：读取资源视图；带附件扩展名（如 `/api/v1/library/resources/100.1.png`）直接返回二进制附件。
 
-`resource(address)` 创建地址句柄，`open()` 取得含 `snapshot` 的版本化对象，缺失时返回 `state: "missing"`。`save`、`addComment`、`moveTo`、`promote` 使用已观察的版本并返回新对象；原对象仍代表旧地址和旧版本。`moveTo` 只接受同一 SDK 连接的版本化目标。素材编辑草稿用 `draft(key)`。一份 UI 会话固定到它连接时的素材库设置；设置变化后，后台拒绝旧会话发起的请求，避免旧草稿进入另一套库。SDK 错误保留 `code`；传输中断后无法确认写入时为 `WRITE_OUTCOME_UNKNOWN`，不自动换新键再提交。
-
-## HTTP transport
-
-`GET /library/` 提供与扩展共用的 HTML 和 React 构建产物。普通网页直接用同源 HTTP transport 连接服务；扩展素材库经过消息连接。网页只在浏览器中保存该来源的待确认写入意图，素材与编辑草稿由 SQLite 保存。
-
-`POST /api/v1/library`，JSON `{ "operation": "open", "args": [{ "rootId": "...", "localPath": [] }] }`；使用 `127.0.0.1` 和实际监听端口，并发送 `Content-Type: application/json`。服务不开放跨源访问。同一条路由承载显式允许的业务操作，参数顺序与 `ResourceLibrary` 一致。响应为 `{ "value": ... }` 或 `{ "error": { "code": "...", "message": "..." } }`。
-
-| 操作 | 参数 | `value` |
+| 操作 | 参数 | 返回 `value` |
 | --- | --- | --- |
-| `search` | `[{text?, kind?}]` 或 `[]` | 已发布根摘要，按更新时间排序；V1 完整列表 |
-| `browse`, `open` | `[address]` | `state: "available"` 的浏览结果及根 `stamp`；`open` 另含资源视图、目标与反向批注；也可返回 `state: "missing"` |
-| `publish` | `[resource, draftKey?]` | 新地址、摘要和 `stamp` |
-| `replicaIdentity` | `["numeric"]` | 持久化的库标识；更换服务端口但使用同一数据库时保持不变 |
-| `reserveRootNumbers` | `[replicaId]` | 为该离线副本保留连续根 ID，返回 `{first, last}`（含两端）。 |
-| `replicaState` | `[]` | `{roots: [{row, resource}], latestPage}`，同一事务中的库快照 |
-| `applyReplicaChange` | `[{replicaId, roots: [{rootId, base?, stamp?, resource}], latestPage?}]` | 校验基准版本和新根号段后原子提交。`resource: null` 表示删除，不携带 `stamp`。成功返回 `null`。 |
-| `save` | `[address, resourceView, stamp]` | 原地址、摘要和新 `stamp`；普通编辑保留原子树 |
-| `format` | `[address]` | 返回素材 Markdown，链接使用当前素材库的绝对回环地址。 |
-| `previewSubmission` | `[address, stamp, {images, react}]` | `{markdown, attachments: [{name, size}], feedback: [{id, address}]}`，大小单位为字节。 |
-| `submit` | `[address, stamp, {images, react}]` | 当前版本的交付回执 `{id, stamp, createdAt, replies}`。 |
-| `delivery` | `[address, stamp]` | 当前版本的交付回执（包含最新回复）；未提交为 `null`。 |
+| `search` | `[{ text?, kind? }]` 或 `[]` | 已发布根摘要列表（含 `stamp`、`updatedAt`、`appinfo` 及服务端权威 `task` 摘要），按更新时间排序 |
+| `browse`, `open` | `[address]` | `state: "available"` 时的资源视图、根 `stamp`、目标与反向批注（含子批注 `body` 与 `replies`）；缺失返回 `state: "missing"` |
+| `publish` | `[resource, draftKey?]` | 新地址、摘要与 `stamp` |
+| `save` | `[address, resourceView, stamp]` | 原地址、摘要与新 `stamp` |
+| `addComment` | `[owner, resource, stamp, draftKey?]` | 新评论地址、摘要与 `stamp` |
+| `move`, `promote`, `remove` | 对应地址与观察 `stamp` | 更新后摘要与 `stamp`，或删除成功返回 `null` |
+| `export`, `latestPage` | `[address]`、`[]` | `{ entry, resources, missing }`；无最近页面返回 `null` |
+| `format` | `[address]` | 带当前服务绝对地址的资源与附件链接 Markdown |
+| `previewSubmission` | `[address, stamp, { images, react }]` | 只读投影 `{ markdown, attachments: [{ name, size }], feedback: [{ id, address }] }` |
+| `submit` | `[address, stamp, { images, react }]` | 冻结不可变快照并创建/关联任务，返回交付回执 `{ id, stamp, createdAt, replies, task }` |
+| `delivery` | `[address, stamp]` | 当前版本交付回执（含最新回复与权威任务状态）；未提交返回 `null` |
+| `agentTaskDecision` | `[address, stamp, { round, action, note? }]` | 人工验收/流转任务：`resolve`、`continue`、`retry` 或 `dispatch`（针对 `unbound` 任务补绑后派发） |
+| `replicaIdentity` | `["numeric"]` | 持久化库标识 |
+| `reserveRootNumbers` | `[replicaId]` | 预留连续根号段 `{ first, last }` |
+| `replicaState` | `[]` | `{ roots: [{ row, resource }], latestPage }` 事务快照 |
+| `applyReplicaChange` | `[{ replicaId, roots, latestPage? }]` | 原子应用离线副本变更（含提交快照与任务创建），成功返回 `null` |
+| `loadDraft`, `saveDraft` | `[key]`、`[key, value]` | 工作区共享草稿读写 |
 
-| `addComment` | `[owner, resource, stamp, draftKey?]` | 新评论地址、摘要和 `stamp`，评论必须批注 owner |
-| `move` | `[source, destination, stamp, ownerStamp]` | 移动后的地址、摘要和 `stamp` |
-| `promote`, `remove` | `[address, stamp]` | 提升后摘要及 `stamp`；删除成功为 `null` |
-| `export`, `latestPage` | `[address]`、`[]` | `{entry, resources, missing}`；无最近页面时 `latestPage` 为 `null` |
-| `loadDraft`, `saveDraft` | `[key]`、`[key, value]` | 草稿或 `null`；保存返回 `null` |
+### 幂等性与错误码
 
-`GET /api/v1/library/resources/100.1` 按完整素材地址读取 `{value}`，与对象 SDK 的 `resource(address).open()` 使用同一视图。带附件扩展名（如 `/api/v1/library/resources/100.1.png`）直接返回图片字节或文件下载。Markdown 保留根素材的 API 入口，附件直接链接内容，已展开的定位和其他字段不重复链接子素材。
+- 写操作必须携带 `Idempotency-Key`（1–128 位字母、数字、`_` 或 `-`）。回执与修改在同一 SQLite 事务提交；相同键重放相同请求字节返回原回执，请求体不同返回 `409 IDEMPOTENCY_KEY_REUSED`。传输中断后未确认结果时 SDK 抛出 `WRITE_OUTCOME_UNKNOWN`，必须以原键重放。
+- 请求体上限 32 MiB。
+- 错误码：`400 BAD_REQUEST` / `BAD_CONFIGURATION`、`403 FORBIDDEN`、`404 NOT_FOUND` / `RESOURCE_NOT_FOUND`、`409 VERSION_CONFLICT` / `IDEMPOTENCY_KEY_REUSED`、`413 PAYLOAD_TOO_LARGE`、`422 INVALID_RESOURCE`、`503 BUILD_REQUIRED`、`500 INTERNAL_ERROR`。
 
-`dom-element` 的 `data.details` 保存 class、属性、内联样式、计算样式与常用 DOM property 快照，`data.diagnostic` 保存 React props/state/hooks；两者属于目标自身，不分配子资源地址，`format` 不展开它们。代理可按目标地址 `open` 或在 `get_submission` 的 `resources` 中读取；取消发送 React 诊断时，提交快照省略 `diagnostic`，本地保存内容保留。`react` 只控制目标上的诊断字段。所有图片与文件（包括 JSON）只受 `images` 控制，文件名、MIME 类型及附加元数据均不能改变分享范围。
+## 3. 持久化与证据边界
 
-扩展后台在 IndexedDB 持有一份跨网页草稿，通过扩展内部消息按发送网页地址读取或更新各页内容。草稿创建时消费预留号段取得稳定根编号，写入时预留稳定子地址；根始终为 `page-feedback`。更新校验对应页面版本，提交另校验已观察的跨页版本，拒绝悄悄加入新内容。页面 API 的 `formatPageDraft` 从草稿及已发布引用的完整图只读投影 Markdown；工具栏「复制反馈」（`copyPageDraft`）则在不轮换草稿的前提下将当前草稿快照发布并同步到本机 SQLite 服务，再返回带 `127.0.0.1` 资源与附件链接的 Markdown，若服务不可达或同步未完成则明确报错。保存和发送在发布事务中轮换到新编号的空草稿，并按持久化的统一发送策略（`includeImages`、`includeReact`、`autoSubmit`、`confirmBeforeSend`）决定是否直接发送及包含的附件范围。发布与同步队列在同一事务写入。跨页根保存页面列表，其直属批注和截图通过页面索引归组。扩展草稿消息不作为 HTTP 操作开放；SQLite 接收已发布的根。
+使用 Node.js 24+ 内置 `node:sqlite`：
 
-草稿为工作区共享设置；当前界面采用原有的地址及编辑用途作为键。`ResourceView` 中的 `owns` 只给 `localId`，导出时子项作为独立列表条目。写操作需要 `Idempotency-Key`（1–128 个字母、数字、`_` 或 `-`）。扩展在发起写入前把一次写入意图和键持久化到当前库；同一意图的 transport 重试沿用同一个键，服务器成功后再清除意图。连接中断时，界面显示待确认操作；用户确认后使用原键重放并接收服务器回执，不生成第二个资源。服务器的回执与修改在同一 SQLite 事务提交，改变请求字节则返回 `409 IDEMPOTENCY_KEY_REUSED`。
+- `roots`：聚合快照与摘要；`binaries`：图片与文件 BLOB（与所属记录同事务写入/替换/删除）；
+- `settings`：库标识、目录计数、最近页面、草稿及 `opencode-config`；
+- `receipts`：写操作幂等回执；
+- `submissions` / `submission_attachments` / `agent_tasks` / `agent_task_receipts`：不可变提交快照、SHA-256 内容寻址授权附件、任务状态机与 Agent 回写幂等记录。
 
-错误：`400 BAD_REQUEST`（协议错误）、`404 RESOURCE_NOT_FOUND`（写入目标不存在）、`409 VERSION_CONFLICT`、`409 IDEMPOTENCY_KEY_REUSED`、`413 PAYLOAD_TOO_LARGE`、`422 INVALID_RESOURCE`（资源校验失败）、`500 INTERNAL_ERROR`。关系目标缺失与写入目标不存在是不同情况。
+`dom-element` 的 `data.details` 保存样式与属性快照，`data.diagnostic` 保存 React props/state/hooks；两者属于目标自身，不分配子资源地址。提交时 `react` 开关仅控制是否包含 `diagnostic`，`images` 开关控制所有图片与文件附件；未授权附件不进入冻结快照，图片仅交付成品不含原图。
 
-插件将一次操作修改的全部根、基准版本与稳定写入键作为队列条目，与本地资源及回执同事务提交。服务端统一推进根号序列；插件以同一写入键重试预留请求，并在本地写入事务中消费号段。服务器验证整个变更并保留插件已分配的地址与版本戳；回复丢失时用原键重放。同步按顺序发送有共同根的变更；冲突保留在队列，且不阻塞无关根。拉取快照时跳过仍有本地待提交变更的根。插件绑定首次连接的库标识。
+## 4. 反馈任务领域与 OpenCode V2 协议
 
-## 持久化
+旧版 `/mcp`、`/api/v1/events`（SSE）、Webhook 与 `ANNOTATION_AGENT_TOKEN` 已完全移除。服务端协作统一收敛为由 `server/submission.mjs`、`server/agent-tasks.mjs`、`server/agent-api.mjs` 与 `server/opencode.mjs` 驱动的 **Feedback Dispatch Domain**。
 
-SQLite 的 `roots` 保存聚合快照和摘要，`settings` 保存库标识、目录计数、最近页面与草稿，`receipts` 保存请求哈希和已提交响应。所有变更通过 `ResourceLibrary` 的仓储端口落库；请求级事务也包含回执。使用 Node.js 24+ 的 `node:sqlite`，启动和验证见 [README](../README.md#网页素材库与本机服务)。
+### 4.1 领域聚合分离
 
-图片和文件在 SQLite `binaries` 表中存为 BLOB，在 IndexedDB 中存为字节数组。附件与所属记录在同一事务写入、替换或删除。JSON 同步、编辑和自包含导出使用 `mimeType` 与 Base64 `content`；原图使用 `original: {mimeType, content}`。带扩展名的资源地址直接返回二进制。请求上限 32 MiB。
+1. **`OpenCodeConnection`（`opencode-config`）**：仅保存连接配置 `{ enabled, url, token, annotationUrl, bindings }`，不含历史 V1 顶层 `projectId`/`agentId`。凭据 `token` 仅留在服务端 SQLite。
+2. **`AppBinding`（`bindings[]`）**：映射 `(appId, projectId?) -> (openCodeProjectId, workingDirectory, agentId)`。`workingDirectory` 必须位于所选 OpenCode 项目的规范仓库目录内。
+3. **`Submission`（`server/submission.mjs`）**：不可变提交快照，冻结 `markdown`、`feedback[]`、`resources[]`、`attachments[]` 与发起提交页面的 `appinfo`。
+4. **`FeedbackTask`（`agent_tasks`）**：仅冻结业务路由目标（`openCodeProjectId`、`workingDirectory`、`agentId`、`application`），**不冻结**连接 `url` / `token` / `annotationUrl`（派发时动态读取当前 `OpenCodeConnection`）。任务记录 OpenCode 返回的 `sessionId` 与可点击的 `sessionUrl`。
 
-## React 查询与编辑边界
+### 4.2 显式任务状态机
 
-`search` 的根条目包含 `stamp`、`updatedAt`，用于版本标记与日期展示。`open` 页面反馈时，直接子批注条目附带 `body` 和可用的 `replies`，不额外载入附件到目录。
+任务状态为全局唯一真相源：
 
-React 素材库和网页内选择器共用 `Catalog`。每个素材库页面或标注会话有独立的 [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview) 缓存；查询键按筛选条件或完整地址区分，缓存对象只包含目录和关系目标的纯数据摘要。写入成功后使目录查询失效。打开编辑器独立读取服务端快照；保存和移动使用观察版本，不从查询缓存替换编辑前提。
+`unbound` → `queued` → `dispatched` → `running` → `review` → `resolved`
 
-当前采用按地址浏览和服务端关系查询。[TanStack DB](https://tanstack.com/db/latest/docs/collections/query-collection) 的本地集合与响应式连接查询没有对应的消费场景；增加一份客户端关系库会重复 `ResourceGraph` 的职责。详情、反向批注和导出从素材库取得，跨根写入和并发检查仍由服务端处理。
+（执行过程中可转入 `blocked` 或 `failed`，验收或重试时轮次 `round` 递增并签发新的 12 位能力令牌，旧令牌立即失效。）
 
-## 验收
+- 页面未声明 `window.appinfo` 或未命中 `bindings[]` 时，提交依然落库，但任务显式记为 `unbound`（附原因）；用户在控制中心补全绑定后调用 `agentTaskDecision({ action: "dispatch" })` 即可进入 `queued` 并自动派发。
+- `opencode pair` 通过 `PATH`（或 `OPENCODE_BIN` 环境变量）查找本机 `opencode` 可执行文件。当 OpenCode 与 Annotation All 位于同一主机时，回调地址自适应支持 `127.0.0.1:<port>`；跨设备时要求以 `HOST=0.0.0.0` 启动并使用局域网 IP 回调。
 
-- 网页入口能发布、重开、编辑和导出素材；扩展结束批注后留在当前网页，点击「打开素材库」进入已保存的详情，离线可查看本地版本并自动补传。
-- 离线转换保留已存记录的正文、引用与附件；丢失响应不会重复建档；网页修改可拉回，两端冲突时保留双方且独立变更继续同步。
-- 重启服务保留资源及回执，重复请求不能覆盖新内容；失败的跨根操作不能写入半棵树。
-- 本地资源库回归测试继续通过；HTTP 验证覆盖类型校验、两根移动和重放。
-## 代理协作
+### 4.3 OpenCode 管理接口
 
-已发布的根 `annotation` 或 `page-feedback` 通过 `const observation = await library.resource(address).open()` 取得。`observation.previewSubmission({images, react})` 只读投影，与 `observation.submit({images, react})` 使用同一冻结逻辑，不写入附件、事件或提交。两个开关都是必填布尔值。无反馈 ID 的批注在快照内按地址生成可回复 ID，不修改原素材。`observation.delivery()` 的回执表示服务已持久化并可供 MCP 读取，不代表代理已读。回复只关联该根该版本的提交，修改后需重新打开，旧观察对象返回 `VERSION_CONFLICT`。
+| 路由 | 方法 | 职责 |
+| --- | --- | --- |
+| `/api/v1/opencode/overview` | `GET` | 返回 `{ config, stats, bindings, discoveredApps, serverUrl }` 供控制中心一次性渲染 |
+| `/api/v1/opencode/config` | `GET` / `PUT` | 读取或保存连接与自动派发开关（`token` 不回传客户端，仅返回 `paired: true`） |
+| `/api/v1/opencode/bindings` | `GET` / `PUT` | 读取或校验并保存 `window.appinfo` 到 OpenCode 项目/目录/Agent 的路由绑定 |
+| `/api/v1/opencode/stats` | `GET` | 返回各状态任务计数 |
+| `/api/v1/opencode/pair` | `POST` | 本机执行 `opencode pair`（`{ local: true }`）或消费局域网配对链接（`{ link }`），返回临时 `pairId` 与发现的项目/Agent |
+| `/api/v1/opencode/test` | `POST` | 校验连接连通性并返回版本与项目列表 |
+| `/api/v1/opencode/agents` | `POST` | 查询指定 OpenCode 项目可用的主控 Agent 列表 |
+| `/api/v1/opencode/engines` | `POST` | 注册或更新已配对的局域网/本机 OpenCode 引擎（支持多引擎并存，不同项目可绑定各自默认引擎） |
+| `/api/v1/opencode/engines/<id>` | `DELETE` | 移除指定 OpenCode 引擎及其关联绑定 |
+| `/api/v1/agent/review-prompt` | `GET` | 按 `url` / `context` / `focus` 参数生成自包含页面视觉审查 Prompt，引导任意 Agent 拉取自托管指南、脚本化标注截图并一键提交 |
+| `/api/v1/opencode/handoff/<submissionId>` | `GET` | 生成自包含、半结构化的外部 Agent 任务包（内联反馈 Markdown、能力回写链接、按需指南地址与 `feedbackId` 模板），供 Claude Code / Cursor / Codex 等外部平台直接协作并回写状态 |
+| `/api/v1/agent/guides` | `GET` | 列出服务自托管的全部 Agent 指南索引（`resolver`、`operator`、`visual-review`、`onboarding`、`page-api`），实现零全局 Skill 污染与跨机迁移 |
+| `/api/v1/agent/guides/<id-or-filename>` | `GET` | 读取单篇指南（不带后缀返回 JSON；带 `.md` / `.d.ts` 后缀直接返回纯文本 Markdown 或 TypeScript 定义） |
 
-扩展素材库先完成同步并检查该根没有待同步变更，再向服务请求以上操作。未配置 `ANNOTATION_AGENT_TOKEN` 时直接提交报 `503 AGENT_NOT_CONFIGURED`。直接提交使用 HTTP 写入键，另在事务内按根和版本去重（含已同步的草稿提交）；相同范围重试返回已有回执，不重复生成事件，范围不同返回 `VERSION_CONFLICT`。连接中断可通过 `delivery()` 核对或按原范围重试，无需加入本地发布队列。
+### 4.4 Agent 能力链接接口（插件与 HTTP 通用）
 
-发布资源与发送是不同的领域操作。发送固定根地址、资源版本和反馈 ID，并在 IndexedDB 的同一事务写入现有同步队列。服务器应用副本变更时在一个 SQLite 事务中校验提交所绑定的根版本、保存资源、存储代理能读取的冻结快照及内容寻址附件、创建事件和记录幂等回执。代理的视图沿自有关系生成，不遍历外部引用；未授权的附件不进入快照。图像附件只有当次授权的成品，不包含原始图片。代理回复引用提交、版本和反馈 ID，不会通过旧地址重新定位。
+每次派发轮次签发唯一的 12 位字母数字能力令牌，路径为 `/api/v1/agent/tasks/<12-char-token>`。`opencode-plugin/` 封装了对应结构化工具，未加载插件时可直接以 HTTP/`curl` 调用：
 
-- MCP `/mcp`：Bearer 身份验证、无状态 JSON 响应。`list_submissions({after})` 使用事件序号翻页；`get_submission({id})` 获取提交、证据清单和回复；`read_attachment({id,hash})` 返回授权内容与 base64；`reply_to_feedback({id,stamp,feedbackId,body,requestId})` 同一提交中按请求 ID 去重。
-- SSE `/api/v1/events`：Bearer 身份验证，使用 `Last-Event-ID` 恢复，事件类型有 `submission.created` 和 `feedback.replied`。
-- Webhook：投递同一序列，成功响应后更新持久游标；未确认的事件可能重复投递，接收方按 `Idempotency-Key` 去重。
+- `GET /api/v1/agent/tasks/<token>`：返回 `{ task, submission, protocol }`，包含当前轮次 `round`、目标应用、用户补充要求 `note`、反馈 `markdown`、`feedback: [{ id, address }]`、授权附件清单 `attachments: [{ hash, name, mimeType, size }]`、历史 `replies` 及自描述 `protocol`（`requiredFeedbackIds`、`reportActions`、`guidesUrl` 等）。
+- `GET /api/v1/agent/tasks/<token>/attachments/<64-hex-hash>`：按授权哈希读取附件内容。
+- `POST /api/v1/agent/tasks/<token>`：按本轮 `round` 与幂等键 `requestId` 回写状态或报告（同键同体返回原结果，同键异体返回 `409`）：
+  - 进度/阻塞/失败：`{ "round": 1, "requestId": "...", "action": "progress" | "blocked" | "failed", "progress": "..." }`
+  - 最终报告：`{ "round": 1, "requestId": "...", "action": "report", "summary": "...", "replies": [{ "feedbackId": "...", "body": "..." }] }`
+
+- `POST /api/v1/agent/tasks/<token>/artifacts`：上传修复后验证截图（`image/png` / `image/jpeg` / `image/webp`，单张 ≤ 5 MiB，单轮 ≤ 12 张，按 `requestId` 幂等、SHA-256 复用 `submission_blobs`），供控制中心与 Before 证据并排验收；只读读取地址为 `GET /api/v1/library/artifacts/<hash>`。
+- `GET /api/v1/agent/guides/target-contract.md`：统一目标与证据契约（`TargetAdapter` / `TargetDescriptor`，为未来 Canvas 等渲染载体预留同一协议）。
+- 人工决策 `agentTaskDecision` 支持 `resolve`、`continue`、`retry`、`dispatch` 与 `reset_session`（重置 OpenCode 主控会话并重新派发）。

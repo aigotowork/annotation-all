@@ -7,7 +7,12 @@ export class ResourceGraph {
 
   constructor(roots, { summariesOnly = false } = {}) {
     this.roots = new Map(roots.map((root) => [root.rootId, root]));
+    const rootFeedback = new Map();
     for (const { rootId, header } of this.roots.values()) {
+      if (header.kind === "page-feedback") {
+        const firstAnnotation = header.relations.find(({ kind, resource }) => kind === "owns" && resource.kind === "annotation")?.resource;
+        if (firstAnnotation?.summary) rootFeedback.set(rootId, firstAnnotation.summary);
+      }
       const pending = [[new ResourceAddress(rootId), header]];
       while (pending.length) {
         const [address, { relations, mentions = [], ...summary }] = pending.pop();
@@ -21,6 +26,10 @@ export class ResourceGraph {
         }
         this.nodes.set(address.key, { address, summary, outgoing });
       }
+    }
+    for (const [rootId, feedbackSummary] of rootFeedback) {
+      const root = this.nodes.get(rootId);
+      if (root) root.summary = { ...root.summary, feedbackSummary };
     }
     if (summariesOnly) return;
     for (const node of this.nodes.values()) {

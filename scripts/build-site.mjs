@@ -56,7 +56,7 @@ const docs = readFileSync(join(root, "docs/docs-site/index.html"), "utf8")
   .replaceAll("../../brand/", "../brand/")
   .replaceAll('href="../QUICKSTART.md"', 'href="#quickstart"')
   .replaceAll('href="../ARCHITECTURE.md"', 'href="#architecture"')
-  .replaceAll('href="../MCP-AGENT-GUIDE.md"', 'href="#mcp"')
+  .replaceAll('href="../feedback-delivery.md"', 'href="#agent"')
   .replaceAll('href="../../CONTRIBUTING.md"', 'href="#contributing"')
   .replaceAll('href="../../SECURITY.md"', 'href="#security"');
 writeFileSync(join(output, "index.html"), home);

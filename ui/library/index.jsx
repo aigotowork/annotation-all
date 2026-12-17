@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { BrowserLibrary } from "../../extension/infrastructure/browser-library.js";
 import { WebLibrary } from "../../extension/infrastructure/web-library.js";
 import { Action, addressKey, Catalog, createCatalogCache, entryLabel } from "../catalog.jsx";
 import { copyTextToClipboard } from "./clipboard.js";
 import { downloadLatest } from "./download.js";
 import { ResourceEditor } from "./editor.jsx";
-import { WorkspaceLayout, ReviewControl, useReviewQueue } from "./layouts/workspace.jsx";
-import { Plus, Ellipsis, Download, FileUp, Component } from "lucide-react";
+import { IntegrationGuide, RoutingConsole } from "./opencode.jsx";
+import { WorkspaceLayout } from "./layouts/workspace.jsx";
+import { Plus, Download } from "lucide-react";
 import { LibraryWorkspace, locationAddress } from "./workspace.js";
 import { designSystemCss, designSystemStyleIds, IconButton, IconCopyAnimated } from "../design-system/index.ts";
 import catalogStyles from "../catalog.css" with { type: "text" };
@@ -28,8 +29,8 @@ function resolveInitialTheme() {
 }
 
 function LibraryPage({ workspace, isExtension, hostElement }) {
-  const queue = useReviewQueue(true);
-  const menu = useRef(null);
+  const [activeTab, setActiveTab] = useState("inbox");
+  const [prefillApp, setPrefillApp] = useState(null);
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,9 +41,20 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
   const [markdownPreview, setMarkdownPreview] = useState(null);
   const [theme, setTheme] = useState(resolveInitialTheme);
   const active = useRef(false);
-  const fileInput = useRef(null);
   const deferredNavigation = useRef(null);
   const copiedTimer = useRef(null);
+
+  const statsQuery = useQuery({
+    queryKey: ["opencode", "stats"],
+    queryFn: async () => {
+      const response = await fetch("/api/v1/opencode/stats");
+      if (!response.ok) return null;
+      return (await response.json()).value;
+    },
+    enabled: !isExtension,
+    refetchInterval: 10000,
+    retry: false,
+  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -77,8 +89,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         const [pending, replication] = await Promise.all([connection.pendingWrite(), connection.syncStatus?.()]);
         setPendingWrite(Boolean(pending));
         setSync(replication);
-      }
-      catch { /* The action or catalog already reports connection failures. */ }
+      } catch { /* The action or catalog already reports connection failures. */ }
       active.current = false;
       setBusy(false);
       const pending = deferredNavigation.current;
@@ -97,6 +108,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
     setPicker(null);
     setMarkdownPreview(null);
     setEditor(next);
+    setActiveTab("inbox");
     if (next.hasDraft) setStatus(next.stale ? "素材已变化。草稿仍保留，可对照已保存内容后继续。" : "已恢复草稿");
   }
 
@@ -107,9 +119,11 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         if (address || history.state?.create) return edit(address ? { address } : history.state.create, false);
         setEditor(null);
         if (matchMedia("(max-width: 780px)").matches) return;
-        const rows = await workspace.cache.fetchQuery({ queryKey: ["catalog", "search", "", ""],
-          queryFn: () => workspace.library.search({ text: "", kind: "" }) });
-        const first = rows.find(row => row.kind === "page-feedback") ?? rows[0];
+        const rows = await workspace.cache.fetchQuery({
+          queryKey: ["catalog", "search", "", ""],
+          queryFn: () => workspace.library.search({ text: "", kind: "" }),
+        });
+        const first = rows.find((row) => row.task?.status === "review") ?? rows.find((row) => row.kind === "page-feedback") ?? rows[0];
         if (first) await edit({ address: first.address }, false);
       });
       if (active.current) deferredNavigation.current = read;
@@ -145,16 +159,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
     }
   }
 
-  function requireSaved() {
-    if (editor.hasDraft) throw new Error("请先保存或放弃当前草稿。");
-  }
-
   function select(entry, anchor) {
-    if (picker === "move") return run(async () => {
-      requireSaved();
-      if (!window.confirm("移动后，指向旧地址的引用可能显示为缺失。继续移动？")) return;
-      await changed(await workspace.move(editor, entry.address), "已移动素材");
-    });
     const { resource } = editor;
     const edge = { kind: picker, target: entry.address, ...(anchor && { anchor }) };
     let { data } = resource;
@@ -224,6 +229,10 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
     formatMarkdown: (targetAddress) => workspace.format(targetAddress),
     clearMarkdownPreview: () => setMarkdownPreview(null),
     open: (selection) => run(() => edit(selection)),
+    openRouting: (app) => {
+      setPrefillApp(app ?? null);
+      setActiveTab("routing");
+    },
     save: () => run(async () => {
       try {
         const saved = await workspace.save(editor);
@@ -241,16 +250,10 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       await workspace.discard(editor);
       await edit({ address: editor.address, owner: editor.owner, kind: editor.resource.kind });
     }),
-    pickMove: () => run(() => { requireSaved(); setPicker("move"); }),
-    promote: () => run(async () => {
-      requireSaved();
-      if (!window.confirm("发布会移出当前归属。指向旧地址的引用将显示为缺失。")) return;
-      await changed(await editor.observation.promote(), "已发布为独立素材");
-    }),
     remove: () => run(async () => {
-      if (!window.confirm("删除此素材及其收纳的素材？已有引用将显示为缺失。")) return;
+      if (!window.confirm("删除此反馈及其收纳的证据？已有引用将显示为缺失。")) return;
       await editor.observation.remove();
-      await changed({ address: editor.snapshot.parent ?? undefined }, "已删除素材");
+      await changed({ address: editor.snapshot.parent ?? undefined }, "已删除反馈");
     }),
   };
 
@@ -305,30 +308,18 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
   const toolbar = (
     <>
       <Action className="catalog-button create-note" disabled={busy} onClick={() => actions.open({})}>
-        <Plus size={16}/>新建批注
+        <Plus size={16} />新建批注
       </Action>
-      <Action aria-label="素材工具" title="素材工具" popoverTarget="library-tools"><Ellipsis size={18}/></Action>
-      <div popover="auto" id="library-tools" ref={menu} onClick={() => menu.current.hidePopover()}>
-      <Action disabled={busy} onClick={() => actions.open({ kind: "react-component" })}>
-        <Component size={16}/>登记 React 组件
-      </Action>
-      <Action disabled={busy} onClick={() => fileInput.current.click()}>
-        <FileUp size={16}/>导入文件或图片
-      </Action>
-      <input
-        ref={fileInput}
-        type="file"
-        hidden
-        onChange={(event) => {
-          const file = event.target.files[0];
-          event.target.value = "";
-          if (file) void run(async () => changed(await workspace.import(file), "已导入素材"));
-        }}
+      <IconButton
+        label="下载最近保存的反馈"
+        tooltip="下载最近保存的反馈"
+        tooltipSide="bottom"
+        icon={<Download size={16} />}
+        shape="rounded"
+        disabled={busy}
+        requireTrusted
+        onClick={() => run(() => downloadLatest(workspace.library))}
       />
-      <Action disabled={busy} onClick={() => run(() => downloadLatest(workspace.library))}>
-        <Download size={16}/>下载最近保存的反馈
-      </Action>
-      </div>
     </>
   );
 
@@ -346,13 +337,15 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
 
   return (
     <WorkspaceLayout
-      queue={queue}
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      showTabs={!isExtension}
+      reviewBadge={statsQuery.data?.counts?.review ?? 0}
       selectionKey={editor?.address && addressKey(editor.address)}
-      onSelectRow={row => actions.open({ address: row.address })}
       reading={Boolean(editor)}
       selection={editor?.draftKey}
       onBack={() => { setEditor(null); history.pushState(null, "", location.pathname); }}
-      modeLabel={isExtension ? "扩展素材库" : "本机服务"}
+      modeLabel={isExtension ? "扩展离线库" : "控制中心"}
       syncControls={syncControls}
       toolbar={toolbar}
       status={combinedStatus}
@@ -361,7 +354,7 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
       catalog={
         <Catalog
-          queue={queue}
+          inboxMode
           connection={workspace.connection}
           selected={editor?.address && addressKey(editor.address)}
           onSelect={({ address }) => actions.open({ address })}
@@ -385,24 +378,36 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
         />
       }
     >
-      {editor && <ResourceEditor
-        reviewControl={editor.snapshot?.stamp &&
-          <ReviewControl queue={queue} snapshot={editor.snapshot}/>}
-        editor={editor}
-        busy={busy}
-        connection={workspace.connection}
-        actions={actions}
-        picker={picker}
-        setPicker={setPicker}
-        onError={setStatus}
-        copiedKey={copiedKey}
-        markdownPreview={markdownPreview}
-      />}
+      {activeTab === "inbox" && editor && (
+        <ResourceEditor
+          editor={editor}
+          busy={busy}
+          connection={workspace.connection}
+          actions={actions}
+          picker={picker}
+          setPicker={setPicker}
+          onError={setStatus}
+          copiedKey={copiedKey}
+          markdownPreview={markdownPreview}
+        />
+      )}
+      {activeTab === "routing" && !isExtension && (
+        <RoutingConsole prefillApp={prefillApp} onClearPrefill={() => setPrefillApp(null)} />
+      )}
+      {activeTab === "guide" && !isExtension && <IntegrationGuide />}
     </WorkspaceLayout>
   );
 }
 
 const isExtension = location.protocol === "chrome-extension:";
+if (!isExtension) {
+  window.appinfo = {
+    schemaVersion: 1,
+    appId: "com.annotation-all.control-center",
+    displayName: "Annotation All 控制中心",
+    projectId: "",
+  };
+}
 const cache = createCatalogCache();
 const connection = isExtension ? new BrowserLibrary(chrome.runtime) : new WebLibrary();
 const workspace = new LibraryWorkspace(connection, cache);

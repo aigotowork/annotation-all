@@ -67,52 +67,93 @@ export function PageSource({ data }) {
   );
 }
 
+const priorityLabels = { high: "高", medium: "中", low: "低" };
+
 export function PageFeedbackContents({ snapshot, onOpen, onCopyAddress, copiedKey, busy }) {
   const contents = snapshot.children ?? [];
+  const annotations = contents.filter((entry) => entry.kind === "annotation");
+  const evidence = contents.filter((entry) => entry.kind !== "annotation");
+  const renderRow = (entry) => {
+    const key = addressKey(entry.address);
+    const isCopied = copiedKey === key;
+    return (
+      <li className={`feedback-item-row${entry.kind === "annotation" ? " feedback-item-annotation" : ""}`} key={key}>
+        <div className="feedback-item-main">
+          <Action
+            className="catalog-button feedback-item-open"
+            disabled={busy}
+            onClick={() => onOpen({ address: entry.address })}
+          >
+            <span className="feedback-reference">{key} · </span>
+            <span className="feedback-text">
+              {entry.body && !entry.body.startsWith(entry.title) && <strong>{entry.title}</strong>}
+              {entry.body || entry.title}
+              {entry.replies?.map((reply) => (
+                <span className="inline-reply" key={reply.requestId}>
+                  {reply.round ? `第 ${reply.round} 轮 · ` : ""}Agent 回复：{reply.body}
+                </span>
+              ))}
+            </span>
+          </Action>
+          {(entry.priority || entry.componentPath?.length > 0 || entry.selector) && (
+            <div className="feedback-item-meta">
+              {entry.priority && (
+                <span className={`feedback-priority feedback-priority-${entry.priority}`}>
+                  {priorityLabels[entry.priority] ?? entry.priority}
+                </span>
+              )}
+              {entry.componentPath?.length > 0 && (
+                <code className="feedback-component-chip" title={entry.componentPath.join(" › ")}>
+                  {entry.componentPath.slice(-3).join(" › ")}
+                </code>
+              )}
+              {!entry.componentPath?.length && entry.selector && (
+                <code className="feedback-component-chip">{entry.selector}</code>
+              )}
+            </div>
+          )}
+        </div>
+        {onCopyAddress && (
+          <IconButton
+            className="feedback-item-copy"
+            label={`复制 ${key} 的 Markdown 反馈`}
+            aria-label={`复制 ${key} 的 Markdown 反馈`}
+            tooltip={isCopied ? "已复制" : "复制此条 Markdown"}
+            icon={<IconCopyAnimated copied={isCopied} size={14} />}
+            tone="secondary"
+            size="sm"
+            shape="circle"
+            disabled={busy}
+            requireTrusted
+            onClick={() => onCopyAddress(entry.address)}
+          />
+        )}
+      </li>
+    );
+  };
   return (
     <section className="page-feedback-contents" aria-label="页面批注与截图">
       <div className="section-header-row">
-        <h3>页面批注与截图</h3>
-        {contents.length > 0 && <span className="meta-chip">{contents.length} 项</span>}
+        <h3>{annotations.length ? "页面批注与回复" : "页面批注与截图"}</h3>
+        {contents.length > 0 && (
+          <span className="meta-chip">
+            {annotations.length ? `${annotations.length} 条批注` : `${contents.length} 项`}
+            {annotations.length && evidence.length ? ` · ${evidence.length} 项证据` : ""}
+          </span>
+        )}
       </div>
       {contents.length ? (
-        <ul className="feedback-item-list">
-          {contents.map((entry) => {
-            const key = addressKey(entry.address);
-            const isCopied = copiedKey === key;
-            return (
-              <li className="feedback-item-row" key={key}>
-                <Action
-                  className="catalog-button feedback-item-open"
-                  disabled={busy}
-                  onClick={() => onOpen({ address: entry.address })}
-                >
-                  <span className="feedback-reference">{key} · </span>
-                  <span className="feedback-text">
-                    {entry.body && !entry.body.startsWith(entry.title) && <strong>{entry.title}</strong>}
-                    {entry.body || entry.title}
-                    {entry.replies?.map(reply => <span className="inline-reply" key={reply.requestId}>Agent 回复：{reply.body}</span>)}
-                  </span>
-                </Action>
-                {onCopyAddress && (
-                  <IconButton
-                    className="feedback-item-copy"
-                    label={`复制 ${key} 的 Markdown 反馈`}
-                    aria-label={`复制 ${key} 的 Markdown 反馈`}
-                    tooltip={isCopied ? "已复制" : "复制此条 Markdown"}
-                    icon={<IconCopyAnimated copied={isCopied} size={14} />}
-                    tone="secondary"
-                    size="sm"
-                    shape="circle"
-                    disabled={busy}
-                    requireTrusted
-                    onClick={() => onCopyAddress(entry.address)}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {annotations.length > 0 && <ul className="feedback-item-list">{annotations.map(renderRow)}</ul>}
+          {evidence.length > 0 && (annotations.length > 0 ? (
+            <details className="feedback-evidence-group">
+              <summary>原始截图与 DOM 证据（{evidence.length} 项）</summary>
+              <ul className="feedback-item-list">{evidence.map(renderRow)}</ul>
+            </details>
+          ) : (
+            <ul className="feedback-item-list">{evidence.map(renderRow)}</ul>
+          ))}
+        </>
       ) : (
         <EmptyState compact tone="neutral" title="暂无页面批注或截图" />
       )}

@@ -1,0 +1,18 @@
+services:
+  annotation-all:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: annotation-all:local
+    container_name: annotation-all
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      ANNOTATION_PORT: 4400
+      ANNOTATION_DB: /data/annotation-all.sqlite
+    volumes:
+      - annotation-data:/data
+
+volumes:
+  annotation-data:

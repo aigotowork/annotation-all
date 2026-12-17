@@ -8,7 +8,7 @@ import { ResourceGraph } from "../../../extension/domain/resource-graph.js";
 import { IconButton, IconCopyAnimated } from "../../design-system/index.ts";
 import { addressKey, Catalog, createCatalogCache } from "../../catalog.jsx";
 import { ResourceEditor } from "../../library/editor.jsx";
-import { WorkspaceLayout, ReviewControl, useReviewQueue } from "../../library/layouts/workspace.jsx";
+import { WorkspaceLayout } from "../../library/layouts/workspace.jsx";
 import catalogCss from "../../catalog.css?inline";
 import workspaceCss from "../../library/workspace.css?inline";
 import "./resource-fixtures.css";
@@ -275,7 +275,6 @@ export function EditorHarness({ state = "ready" }: { state?: EditorFixtureState 
 }
 
 export function WorkspaceHarness({ initialTheme = "dark", empty = false }: { initialTheme?: "dark" | "light"; empty?: boolean }) {
-  const queue = useReviewQueue();
   const [reading, setReading] = useState(!empty);
   const [cache] = useState(createCatalogCache);
   const [theme, setTheme] = useState<"dark" | "light">(initialTheme);
@@ -312,11 +311,10 @@ export function WorkspaceHarness({ initialTheme = "dark", empty = false }: { ini
       <div className="workspace-fixture-root" data-theme={theme} style={{ background: "var(--ba-canvas)", minHeight: "100vh" }}>
         <style>{`@scope (.workspace-fixture-root) { ${catalogCss}\n${workspaceCss} }`}</style>
         <WorkspaceLayout
-          queue={queue}
+          showTabs
           selectionKey={editor?.address && addressKey(editor.address)}
-          onSelectRow={(row: { address: Address }) => actions.open({ address: row.address })}
           reading={reading} onBack={() => setReading(false)}
-          modeLabel="扩展素材库"
+          modeLabel="控制中心"
           theme={theme}
           onToggleTheme={() => setTheme(current => (current === "dark" ? "light" : "dark") )}
           status={status}
@@ -329,7 +327,7 @@ export function WorkspaceHarness({ initialTheme = "dark", empty = false }: { ini
           }
           catalog={
             <Catalog
-              queue={queue}
+              inboxMode
               connection={connection}
               accepts={undefined}
               selected={editor.address && addressKey(editor.address)}
@@ -354,7 +352,6 @@ export function WorkspaceHarness({ initialTheme = "dark", empty = false }: { ini
           }
         >
           {reading && <ResourceEditor
-            reviewControl={editor.snapshot?.stamp ? <ReviewControl queue={queue} snapshot={editor.snapshot}/> : null}
             editor={editor}
             busy={false}
             connection={connection}

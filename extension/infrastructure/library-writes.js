@@ -7,11 +7,14 @@ export class LibraryWrites {
 
   constructor(repository) { this.repository = repository; }
 
-  #record(selection, ...values) {
-    return this.repository.transact(values.length ? "readwrite" : "readonly", async (records) => {
+  #record(selection, next, expectedKey) {
+    return this.repository.transact(next === undefined ? "readonly" : "readwrite", async (records) => {
       const name = `pending-library-write:${selection}`;
       const pending = await records.setting(name);
-      if (values.length) await records.setting(name, values[0]);
+      if (next !== undefined) {
+        if (pending?.key !== expectedKey) throw new LibraryCallError("WRITE_BUSY", "素材库正在确认另一项操作");
+        await records.setting(name, next);
+      }
       return pending;
     });
   }
@@ -48,13 +51,13 @@ export class LibraryWrites {
       try {
         if (!Object.hasOwn(intent, "value")) {
           intent.value = await transport(intent.call, command, intent.key);
-          await this.#record(selection, intent);
+          await this.#record(selection, intent, intent.key);
         }
         return { key: intent.key, operation: intent.call.operation, value: intent.value,
           replayed: call !== null && JSON.stringify(intent.call) !== JSON.stringify(call) };
       } catch (error) {
         if (["BAD_REQUEST", "RESOURCE_NOT_FOUND", "VERSION_CONFLICT", "INVALID_RESOURCE", "NUMBERS_UNAVAILABLE", "PAYLOAD_TOO_LARGE", "IDEMPOTENCY_KEY_REUSED"].includes(error.code)) {
-          await this.#record(selection, null);
+          await this.#record(selection, null, intent.key);
         }
         throw error;
       }

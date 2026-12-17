@@ -15,7 +15,7 @@ export const webTypes = {
     validateLayout(page);
     for (const child of page.pages ?? []) validateLayout(child);
   }, title, [], null,
-    ({ title, url, viewport, pages, strokes, layout }) => ({ page: { title, url, viewport, strokes, layout }, pages })),
+    ({ title, url, viewport, pages, strokes, layout, appinfo }) => ({ page: { title, url, viewport, strokes, layout, appinfo }, pages })),
   "dom-element": new ResourceType("网页元素", ({ url, locators, observed, component, details, diagnostic }) => {
     http(url);
     requireValue(Array.isArray(locators) && locators.length > 0 && locators.every(({ strategy, value }) =>

@@ -235,6 +235,22 @@ test("the shared draft owns publication, page versions and rotation", async () =
   await assert.rejects(library.submitPageDraft(id, first.page.version, page), { code: "VERSION_CONFLICT" });
 });
 
+test("saved cross-page feedback keeps the submitting identity independently of evidence order", async () => {
+  const library = new ResourceLibrary(new MemoryRepository());
+  const orders = { schemaVersion: 1, appId: "com.example.orders", displayName: "Orders", projectId: "" };
+  const docs = { ...orders, appId: "com.example.docs", displayName: "Docs" };
+  const first = await library.pageDraft("http://localhost:5000", docs);
+  assert.deepEqual((await library.pageDraft("http://localhost:5000")).page.appinfo, docs);
+  const page = (url, appinfo) => ({ url, appinfo, title: "Page", viewport: {}, screenshots: [],
+    annotations: [{ id: url, comment: "Review", resources: [], markers: [] }] });
+  await library.updatePageDraft(first.id, null, page("http://localhost:5000", docs));
+  const current = page("http://localhost:6000", orders);
+  const saved = await library.submitPageDraft(first.id, null, current, null, undefined, orders);
+  const root = (await library.export(saved.address)).resources[0];
+  assert.deepEqual(root.data.appinfo, orders);
+  assert.deepEqual(root.data.pages.map(page => page.appinfo), [docs, orders]);
+});
+
 test("draft identity and all child addresses survive copy, cross-page edits, deletion and publication", async () => {
   const library = new ResourceLibrary(new MemoryRepository());
   const page = (url, id) => ({ url, title: url, viewport: { width: 400, height: 300 }, screenshots: [],

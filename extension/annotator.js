@@ -15,6 +15,7 @@
   let markersVisible = true;
   let sessionUrl = null;
   let lastSubmissionAddress = null;
+  let lastSubmissionId = null;
   let capturing = false;
   let paused = false;
   let finishing = false;
@@ -92,6 +93,11 @@
 
   class Toolbar extends DocumentObject {
     togglePause() { ensureEditable({ allowPaused: true }); togglePause(); }
+    setPaused(active) {
+      ensureEditable({ allowPaused: true });
+      if (paused !== (active === true)) togglePause();
+      return paused;
+    }
     setDrawing(active) { ensureEditable(); setDrawing(active === true); }
     setLayout(active) {
       ensureEditable();
@@ -124,13 +130,43 @@
   class Session extends DocumentObject {
     get state() {
       return { active: Boolean(overlay), paused, capturing, mode: interaction.current, ready: Boolean(notes.latestScreenshot), url: location.href,
-        rootId: draft?.rootId ?? null, pages: draft?.pages ?? [], addresses: draft?.addresses ?? {} };
+        rootId: draft?.rootId ?? null, appinfo: draft?.page?.appinfo ?? null, pages: draft?.pages ?? [], addresses: draft?.addresses ?? {} };
     }
     async flush() {
       const current = notes;
       await draftWrite;
       if (notes !== current || !draft || draft.writeFailed || draftConflict) throw new Error("草稿尚未保存");
       return true;
+    }
+    async save() {
+      if (!draft || finishing || loadingDraft || capturing || imageEditor || interaction.is("region") || selected?.readingFiles) {
+        throw new Error("当前无法保存页面反馈");
+      }
+      persistDraft();
+      await draftWrite;
+      await refreshDraft();
+      if (!draft) throw new Error("草稿不可用");
+      reviewedPages = draft.pages.map(({ url, version }) => [url, version]);
+      const address = await finishSession(undefined, true);
+      if (!address) throw new Error("当前草稿没有可保存的内容");
+      return { address, rootId: address.rootId };
+    }
+    async submit(options = {}) {
+      if (!draft || finishing || loadingDraft || capturing || imageEditor || interaction.is("region") || selected?.readingFiles) {
+        throw new Error("当前无法提交页面反馈");
+      }
+      persistDraft();
+      await draftWrite;
+      await refreshDraft();
+      if (!draft) throw new Error("草稿不可用");
+      reviewedPages = draft.pages.map(({ url, version }) => [url, version]);
+      const sharing = {
+        images: typeof options?.images === "boolean" ? options.images : includeImages,
+        react: typeof options?.react === "boolean" ? options.react : includeReact,
+      };
+      const address = await finishSession(sharing, true);
+      if (!address) throw new Error("当前草稿没有可提交的内容");
+      return { address, rootId: address.rootId, submissionId: lastSubmissionId };
     }
   }
 
@@ -212,6 +248,12 @@
     get result() { return captureResult(); }
     get items() { return notes.screenshots.map(publicResource); }
     get active() { return imageEditor; }
+    async capture(region) {
+      await captureScreenshot(region);
+      const result = captureResult();
+      if (!result) throw new Error("截图失败或未生成截图");
+      return result;
+    }
     open(id) {
       ensureEditable();
       const screenshot = notes.screenshot(id);
@@ -976,6 +1018,7 @@
         resetSession();
         draft = saved.draft;
         lastSubmissionAddress = saved.address;
+        lastSubmissionId = saved.submissionId ?? null;
       }
       if (saved) setNotice(sharing ? `已保存并排队发送：${saved.submissionId}` : `已保存 ${addressKey(saved.address)}，可以继续添加内容`);
       return lastSubmissionAddress;
@@ -2157,7 +2200,7 @@
 
   function pageContents() {
     return notes.submission({ ...pageMetadata({ includeFiles: true, includeDraft: false }), title: document.title,
-      strokes: drawing.state.strokes, layout: LayoutCanvas.snapshot(layoutCanvas) });
+      appinfo: draft?.page?.appinfo ?? null, strokes: drawing.state.strokes, layout: LayoutCanvas.snapshot(layoutCanvas) });
   }
 
   function draftContents() {

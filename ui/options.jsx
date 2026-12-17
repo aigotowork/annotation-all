@@ -18,8 +18,17 @@ const sites = {
   },
 };
 
+function isValidServerHost(value) {
+  if (value === "127.0.0.1") return true;
+  const parts = value.split(".");
+  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)) return false;
+  const [a, b] = parts.map(Number);
+  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+}
+
 function LibrarySettings() {
   const [saved, setSaved] = useState(null);
+  const [host, setHost] = useState("127.0.0.1");
   const [port, setPort] = useState("4400");
   const [includeImages, setIncludeImages] = useState(true);
   const [includeReact, setIncludeReact] = useState(true);
@@ -27,16 +36,19 @@ function LibrarySettings() {
   const [autoSubmit, setAutoSubmit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+
   useEffect(() => {
     async function load() {
       try {
         const {
+          annotationServerHost = "127.0.0.1",
           annotationServerPort = 4400,
           annotationIncludeImages = true,
           annotationIncludeReact = true,
           annotationConfirmBeforeSend = false,
           annotationAutoSubmit = false,
         } = await chrome.storage.local.get([
+          "annotationServerHost",
           "annotationServerPort",
           "annotationIncludeImages",
           "annotationIncludeReact",
@@ -44,12 +56,14 @@ function LibrarySettings() {
           "annotationAutoSubmit",
         ]);
         setSaved({
+          host: annotationServerHost,
           port: annotationServerPort,
           includeImages: annotationIncludeImages,
           includeReact: annotationIncludeReact,
           confirmBeforeSend: annotationConfirmBeforeSend,
           autoSubmit: annotationAutoSubmit,
         });
+        setHost(String(annotationServerHost));
         setPort(String(annotationServerPort));
         setIncludeImages(annotationIncludeImages);
         setIncludeReact(annotationIncludeReact);
@@ -62,6 +76,11 @@ function LibrarySettings() {
 
   async function save(event) {
     event.preventDefault();
+    const cleanHost = host.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+    if (!isValidServerHost(cleanHost)) {
+      setStatus("服务器主机请填写 127.0.0.1 或局域网 IPv4（例如 192.168.10.4）");
+      return;
+    }
     const nextPort = Number(port);
     if (!Number.isInteger(nextPort) || nextPort < 1 || nextPort > 65535) {
       setStatus("端口必须在 1–65535 之间");
@@ -69,31 +88,33 @@ function LibrarySettings() {
     }
     setBusy(true);
     try {
-      const portChanged = nextPort !== saved.port;
-      const changed = portChanged ||
+      const endpointChanged = nextPort !== saved.port || cleanHost !== saved.host;
+      const changed = endpointChanged ||
         includeImages !== saved.includeImages ||
         includeReact !== saved.includeReact ||
         confirmBeforeSend !== saved.confirmBeforeSend ||
         autoSubmit !== saved.autoSubmit;
       if (changed) {
         await chrome.storage.local.set({
+          annotationServerHost: cleanHost,
           annotationServerPort: nextPort,
           annotationIncludeImages: includeImages,
           annotationIncludeReact: includeReact,
           annotationConfirmBeforeSend: confirmBeforeSend,
           annotationAutoSubmit: autoSubmit,
-          ...(portChanged && { annotationLibrarySelection: randomId() }),
+          ...(endpointChanged && { annotationLibrarySelection: randomId() }),
         });
-        setSaved({ port: nextPort, includeImages, includeReact, confirmBeforeSend, autoSubmit });
+        setSaved({ host: cleanHost, port: nextPort, includeImages, includeReact, confirmBeforeSend, autoSubmit });
+        setHost(cleanHost);
         setPort(String(nextPort));
       }
-      setStatus(portChanged ? "已保存服务器端口，请重新打开已有的标注会话和素材库标签页。" : changed ? "已保存" : "设置未变化");
+      setStatus(endpointChanged ? "已保存服务器端口与地址，请重新打开已有的标注会话和素材库标签页。" : changed ? "已保存" : "设置未变化");
     } catch { setStatus("无法保存素材库设置"); }
     finally { setBusy(false); }
   }
 
   async function resetLocalReplica() {
-    if (!window.confirm("清空插件本地所有数据、草稿与旧库绑定，并重新绑定当前端口的服务器素材库？此操作不可撤销。")) return;
+    if (!window.confirm("清空插件本地所有数据、草稿与旧库绑定，并重新绑定当前服务器素材库？此操作不可撤销。")) return;
     setBusy(true);
     try {
       const connection = new BrowserLibrary(chrome.runtime);
@@ -101,18 +122,20 @@ function LibrarySettings() {
       setStatus(state?.error ? `已清空本地数据，但同步失败：${state.error}` : "已清空插件本地数据并重新绑定当前服务器素材库。");
     } catch (error) {
       setStatus(error?.message || "重置插件本地数据失败");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   return <main className="aa-settings">
     <style>{tokens}</style>
     <h1>Annotation All 设置</h1>
     <SiteSettings service={sites} />
-    <h2>素材库与发送</h2>
-    <p>批注先保存到插件，并自动同步到 <code>127.0.0.1</code> 上的素材库。服务器离线时可以继续批注。</p>
+    <h2>控制中心服务器与发送</h2>
+    <p>批注先保存到插件，并自动同步到本机或局域网中的 Annotation All 控制中心（如 <code>192.168.10.4</code>）。服务器离线时可继续批注。</p>
     <form onSubmit={save}>
+      <label htmlFor="host">服务器主机</label>{" "}
+      <input id="host" type="text" required value={host} disabled={saved === null || busy}
+        placeholder="127.0.0.1 或 192.168.10.4"
+        onChange={(event) => setHost(event.target.value)} />{" "}
       <label htmlFor="port">端口</label>{" "}
       <input id="port" type="number" min="1" max="65535" required value={port} disabled={saved === null || busy}
         onChange={(event) => setPort(event.target.value)} />{" "}
@@ -127,7 +150,7 @@ function LibrarySettings() {
       <button disabled={saved === null || busy}>保存</button>
     </form>
     <p role="status" aria-live="polite">{status}</p>
-    {saved && <p><a href={`http://127.0.0.1:${saved.port}/library/`} target="_blank" rel="noreferrer">打开服务器素材库</a></p>}
+    {saved && <p><a href={`http://${saved.host}:${saved.port}/library/`} target="_blank" rel="noreferrer">打开服务器素材库</a></p>}
     <p><a href="library/index.html" target="_blank" rel="noreferrer">打开扩展素材库</a></p>
     <hr />
     <p>

@@ -10,7 +10,7 @@ import { connectLibrary } from "../../extension/application/library-client.js";
 import { httpLibraryTransport } from "../../extension/infrastructure/server-library.js";
 
 test("extension delivery waits for sync and returns the server receipt, never an offline acknowledgement", async t => {
-  const server = createLibraryServer({ filename: ":memory:", token: "test-agent" });
+  const server = createLibraryServer({ filename: ":memory:" });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const port = server.address().port;
   const profile = await mkdtemp(join(tmpdir(), "annotation-delivery-"));

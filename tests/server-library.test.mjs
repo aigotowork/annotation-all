@@ -104,7 +104,7 @@ test("HTTP library preserves aggregate operations, retry receipts and attachment
     await call("remove", [{ rootId: "102", localPath: [] }, "created-offline"], { key: "delete" });
     assert.equal(await call("applyReplicaChange", [change], { key: "reused", status: 400 }), "BAD_REQUEST");
 
-    assert.equal(await call("pageDraft", ["https://example.com/"], { status: 404 }), "NOT_FOUND");
+    assert.equal(await call("pageDraft", [], { status: 404 }), "NOT_FOUND");
   } finally {
     if (server?.listening) await close();
     await rm(directory, { recursive: true });

@@ -1,0 +1,11 @@
+{
+  "name": "annotation-all-opencode-plugin",
+  "version": "0.3.0",
+  "description": "OpenCode V2 plugin exposing structured Annotation All feedback task tools",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "private": true
+}

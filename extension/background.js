@@ -62,15 +62,22 @@ async function readSettings() {
   return settingsFromStorage(await chrome.storage.local.get(settingsStorageKeys));
 }
 
-async function serverPort() {
-  await storageReady;
-  const { annotationServerPort = 4400 } = await chrome.storage.local.get("annotationServerPort");
-  return annotationServerPort;
+function buildServerOrigin(host = "127.0.0.1", port = 4400) {
+  const cleanHost = typeof host === "string" && host.trim() ? host.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "") : "127.0.0.1";
+  return `http://${cleanHost}:${port}`;
 }
 
-async function synchronize(port) {
-  const transport = httpLibraryTransport({ endpoint: `http://127.0.0.1:${port}/api/v1/library`, timeout: 1500 });
-  const target = `loopback:${port}`;
+async function serverOrigin() {
+  await storageReady;
+  const { annotationServerHost = "127.0.0.1", annotationServerPort = 4400 } = await chrome.storage.local.get([
+    "annotationServerHost", "annotationServerPort",
+  ]);
+  return buildServerOrigin(annotationServerHost, annotationServerPort);
+}
+
+async function synchronize(origin) {
+  const transport = httpLibraryTransport({ endpoint: `${origin}/api/v1/library`, timeout: 2500 });
+  const target = `server:${origin}`;
   return replica.synchronize(transport, async () => {
     if (await writes.pending(target)) {
       try {
@@ -87,22 +94,22 @@ async function scheduleSync() {
   if (chrome.alarms?.onAlarm) {
     if (!await chrome.alarms.get(syncAlarm)) await chrome.alarms.create(syncAlarm, { periodInMinutes: 0.5 });
   } else {
-    syncTimer ??= setInterval(() => void serverPort().then(synchronize), 30_000);
+    syncTimer ??= setInterval(() => void serverOrigin().then(synchronize), 30_000);
   }
 }
 
 async function resumeSync() {
   await scheduleSync();
-  await synchronize(await serverPort());
+  await synchronize(await serverOrigin());
 }
 
 chrome.runtime.onInstalled?.addListener(() => void scheduleSync());
 chrome.runtime.onStartup?.addListener(() => void resumeSync());
 chrome.alarms?.onAlarm?.addListener(({ name }) => {
-  if (name === syncAlarm) void serverPort().then(synchronize);
+  if (name === syncAlarm) void serverOrigin().then(synchronize);
 });
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.annotationServerPort) void resumeSync();
+  if (area === "local" && (changes.annotationServerPort || changes.annotationServerHost)) void resumeSync();
   if (area === "local" && settingsStorageKeys.some((key) => key in changes)) {
     void readSettings().then((settings) => {
       for (const [tabId, documentId] of draftReaders) {
@@ -198,9 +205,9 @@ async function libraryOperation(message, sender) {
   if (message.action === "kinds") return localLibrary.kinds;
   await storageReady;
   const stored = await chrome.storage.local.get([
-    "annotationServerPort", "annotationLibrarySelection", ...settingsStorageKeys,
+    "annotationServerHost", "annotationServerPort", "annotationLibrarySelection", ...settingsStorageKeys,
   ]);
-  const { annotationServerPort = 4400, annotationLibrarySelection = "default" } = stored;
+  const { annotationServerHost = "127.0.0.1", annotationServerPort = 4400, annotationLibrarySelection = "default" } = stored;
   const settings = settingsFromStorage(stored);
   if (message.action === "connect") return annotationLibrarySelection;
   if (message.selection !== annotationLibrarySelection) {
@@ -216,8 +223,8 @@ async function libraryOperation(message, sender) {
     if (Object.keys(update).length) await chrome.storage.local.set(update);
     return { ...settings, ...Object.fromEntries(Object.entries(settingsKeyMap).filter(([field]) => typeof patch[field] === "boolean").map(([field]) => [field, patch[field]])) };
   }
-  const server = `http://127.0.0.1:${annotationServerPort}`;
-  const sync = () => synchronize(annotationServerPort);
+  const server = buildServerOrigin(annotationServerHost, annotationServerPort);
+  const sync = () => synchronize(server);
   async function prepareNumbers() {
     const hasNumbers = await resourceRepository.transact("readonly", async (records) => (await records.setting("root-ranges"))?.length);
     if (!hasNumbers) await sync();
@@ -230,7 +237,10 @@ async function libraryOperation(message, sender) {
   if (!libraryPage && message.action === "pageDraft") {
     await prepareNumbers();
     if (sender.tab?.id) draftReaders.set(sender.tab.id, sender.documentId);
-    return localLibrary.pageDraft(sender.url);
+    const [declaration] = sender.tab?.id ? await chrome.scripting.executeScript({
+      target: { tabId: sender.tab.id, documentIds: [sender.documentId] }, world: "MAIN", func: () => window.appinfo ?? null,
+    }) : [{ result: null }];
+    return localLibrary.pageDraft(sender.url, declaration.result);
   }
   if (!libraryPage && message.page?.url === sender.url) {
     if (message.action === "formatPageDraft") {
@@ -267,8 +277,12 @@ async function libraryOperation(message, sender) {
         call.args[3] = sharing ?? null;
         call.args[4] = message.review;
       }
-      libraryCommand(call);
       await prepareNumbers();
+      const [declaration] = sender.tab?.id ? await chrome.scripting.executeScript({
+        target: { tabId: sender.tab.id, documentIds: [sender.documentId] }, world: "MAIN", func: () => window.appinfo ?? null,
+      }) : [{ result: null }];
+      call.args[5] = declaration.result;
+      libraryCommand(call);
       const receipt = await writes.execute("local", localWrite, call, { draftId: message.id });
       for (const [tabId, documentId] of draftReaders) {
         if (receipt.value.draft.id === message.id) break;

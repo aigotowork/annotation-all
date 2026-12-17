@@ -77,11 +77,16 @@ export class Resource {
 
   header() {
     const url = this.data.page?.url ?? this.data.url;
+    const appinfo = this.data.appinfo ?? null;
     const type = resourceTypes[this.kind];
-    const heading = this.data.title?.trim() || type.summary(this.data);
+    const firstFeedback = this.kind === "page-feedback" && this.relations
+      .find(({ kind, resource }) => kind === "owns" && resource.kind === "annotation")?.resource.data.body;
+    const heading = this.data.title?.trim() || (typeof firstFeedback === "string" && firstFeedback.trim()) || type.summary(this.data);
     const mentions = this.kind === "annotation" ? ResourceAddress.mentions(this.data.body).map((address) => address.snapshot()) : [];
     return { kind: this.kind, title: heading?.trim().split("\n")[0].slice(0, 100) || type.label,
+      ...(typeof firstFeedback === "string" && firstFeedback.trim() && { feedbackSummary: firstFeedback.trim().split("\n")[0].slice(0, 120) }),
       ...(mentions.length && { mentions }),
+      ...(appinfo && { appinfo }),
       ...(url && { url }), relations: this.relations.map(({ resource, ...edge }) =>
         resource ? { ...edge, resource: resource.header() } : edge) };
   }

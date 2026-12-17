@@ -36,9 +36,9 @@ export const SearchAndRecoverNoResults: Story = {
     await step("1. 检查目录 → 已有素材可见", async () => {
       await expect(await canvas.findByText("OrderRow · src/orders/OrderRow.tsx:24")).toBeVisible();
     });
-    await step("2. 输入无匹配搜索 → 显示无匹配素材", async () => {
+    await step("2. 输入无匹配搜索 → 显示无匹配反馈", async () => {
       await userEvent.type(canvas.getByRole("searchbox", { name: "搜索根素材" }), "no-match");
-      await expect(await canvas.findByText("无匹配素材", { exact: true })).toBeVisible();
+      await expect(await canvas.findByText("无匹配反馈", { exact: true })).toBeVisible();
     });
     await step("3. 清空搜索 → 原有素材恢复", async () => {
       await userEvent.clear(canvas.getByRole("searchbox", { name: "搜索根素材" }));
@@ -91,8 +91,8 @@ export const EmptyLibrary: Story = {
 
 **验证边界**：Fixture 不提供导入或发布，脚本检查初始空态；真实创建素材及服务持久化需宿主集成。` } } },
   play: manualPlay(async ({ canvas, step }) => {
-    await step("1. 检查空目录 → 显示暂无素材", async () => {
-      await expect(await canvas.findByText("暂无素材", { exact: true })).toBeVisible();
+    await step("1. 检查空目录 → 显示暂无反馈", async () => {
+      await expect(await canvas.findByText("暂无反馈", { exact: true })).toBeVisible();
     });
   }),
 };

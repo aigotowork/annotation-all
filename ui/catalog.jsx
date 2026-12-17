@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { ResourceAddress } from "../extension/domain/resource-address.js";
 import {
@@ -9,12 +9,43 @@ import {
   useEnsureStyles,
 } from "./design-system/index.ts";
 import { css as tokensCss } from "./design-system/tokens.scss";
-import { CheckCheck, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 export const addressKey = (address) => ResourceAddress.from(address).key;
 export const entryLabel = (entry) => `${addressKey(entry.address)} · ${entry.title}`;
 export const createCatalogCache = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 5000 } } });
+
+const taskBadgeMap = {
+  review: { label: "待验收", tone: "accent" },
+  running: { label: "处理中", tone: "info" },
+  dispatched: { label: "已投递", tone: "info" },
+  queued: { label: "排队中", tone: "neutral" },
+  blocked: { label: "需补充", tone: "warning" },
+  failed: { label: "失败", tone: "danger" },
+  unbound: { label: "未绑定", tone: "warning" },
+  resolved: { label: "已解决", tone: "success" },
+};
+
+const inboxFilters = [
+  ["all", "全部"],
+  ["review", "待验收"],
+  ["active", "处理中"],
+  ["attention", "需处理"],
+  ["unsent", "未提交"],
+  ["resolved", "已解决"],
+];
+
+function matchesTaskFilter(row, filter) {
+  if (filter === "all") return true;
+  const status = row.task?.status;
+  if (filter === "review") return status === "review";
+  if (filter === "active") return ["queued", "dispatched", "running"].includes(status);
+  if (filter === "attention") return ["blocked", "failed", "unbound"].includes(status);
+  if (filter === "unsent") return !status;
+  if (filter === "resolved") return status === "resolved";
+  return true;
+}
 
 export const Action = forwardRef(function Action(
   { children, onClick, className = "catalog-button", ...props },
@@ -35,10 +66,19 @@ export const Action = forwardRef(function Action(
   );
 });
 
-export function Catalog({ connection, onSelect, accepts, selected, autoFocus = false, renderRowActions, ...options }) {
-  const { queue } = options;
+export function Catalog({
+  connection,
+  onSelect,
+  accepts,
+  selected,
+  autoFocus = false,
+  renderRowActions,
+  inboxMode = false,
+}) {
   const [text, setText] = useState("");
   const [kind, setKind] = useState("");
+  const [taskFilter, setTaskFilter] = useState("all");
+  const [appFilter, setAppFilter] = useState("");
   const [trail, setTrail] = useState([]);
   const input = useRef(null);
   const back = useRef(null);
@@ -71,16 +111,39 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
     setTrail(next);
   }
 
-  const filtered = queue && !scope && queue.filter !== "all";
   const entries = scope ? results.data?.children : results.data;
-  const rows = filtered && entries ? queue.model.rows(entries, queue.filter) : entries;
-  const hasFilter = Boolean(text.trim() || kind || filtered);
+  const apps = useMemo(() => {
+    if (!inboxMode || scope || !Array.isArray(entries)) return [];
+    const map = new Map();
+    let hasAnonymous = false;
+    for (const row of entries) {
+      if (row.appinfo?.appId) {
+        const key = `${row.appinfo.appId}${row.appinfo.projectId ? `/${row.appinfo.projectId}` : ""}`;
+        if (!map.has(key)) map.set(key, row.appinfo.displayName || key);
+      } else {
+        hasAnonymous = true;
+      }
+    }
+    const list = [...map.entries()];
+    if (hasAnonymous) list.push(["__none__", "未声明应用"]);
+    return list;
+  }, [entries, inboxMode, scope]);
+
+  const rows = useMemo(() => {
+    if (!Array.isArray(entries)) return entries;
+    if (!inboxMode || scope) return entries;
+    return entries.filter((row) => {
+      if (!matchesTaskFilter(row, taskFilter)) return false;
+      if (!appFilter) return true;
+      if (appFilter === "__none__") return !row.appinfo?.appId;
+      const key = `${row.appinfo?.appId ?? ""}${row.appinfo?.projectId ? `/${row.appinfo.projectId}` : ""}`;
+      return key === appFilter;
+    });
+  }, [entries, inboxMode, scope, taskFilter, appFilter]);
+
+  const hasFilter = Boolean(text.trim() || kind || (inboxMode && (taskFilter !== "all" || appFilter)));
   const error = results.error ?? labels.error;
   const isRetrying = results.isFetching || labels.isFetching;
-  const setCatalog = queue?.setCatalog;
-  useLayoutEffect(() => {
-    setCatalog?.(error || !entries ? null : { entries, internal: Boolean(scope) });
-  }, [entries, error, scope, setCatalog]);
 
   function renderEmpty() {
     if (results.data?.state === "missing") {
@@ -94,8 +157,7 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
         <EmptyState
           compact
           tone="neutral"
-          title="无匹配素材"
-          detail={filtered ? "处理状态仅适用于页面反馈和独立批注。" : undefined}
+          title="无匹配反馈"
           action={{
             id: "clear-catalog-filter",
             label: "清除筛选",
@@ -105,18 +167,24 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
             onSelect: () => {
               setText("");
               setKind("");
-              queue?.setFilter("all");
+              setTaskFilter("all");
+              setAppFilter("");
             },
           }}
         />
       );
     }
-    return <EmptyState compact tone="neutral" title="暂无素材" />;
+    return <EmptyState compact tone="neutral" title="暂无反馈" />;
   }
 
   return (
     <section ref={tokenRef} className="catalog-browser" aria-label="素材目录">
-      {queue && <div className="inbox-title"><h2>{scope ? "内部素材" : "反馈收件箱"}</h2><span>{rows?.length}</span></div>}
+      {inboxMode && (
+        <div className="inbox-title">
+          <h2>{scope ? "内部素材" : "反馈收件箱"}</h2>
+          <span>{rows?.length ?? 0}</span>
+        </div>
+      )}
       {scope ? (
         <div className="catalog-filters catalog-breadcrumb">
           <IconButton
@@ -136,29 +204,48 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
         </div>
       ) : (
         <div className="catalog-filters">
-          {queue && <Search size={15} aria-hidden="true"/>}
+          {inboxMode && <Search size={15} aria-hidden="true" />}
           <input
             ref={input}
             type="search"
             aria-label="搜索根素材"
-            placeholder={queue ? "搜索标题、编号或网址" : "搜索素材"}
+            placeholder={inboxMode ? "搜索标题、编号或网址" : "搜索素材"}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
-          <select aria-label="素材类型" value={kind} onChange={(event) => setKind(event.target.value)}>
-            <option value="">全部类型</option>
-            {Object.entries(labels.data ?? {}).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          {inboxMode ? (
+            apps.length > 0 && (
+              <select aria-label="筛选应用" value={appFilter} onChange={(event) => setAppFilter(event.target.value)}>
+                <option value="">全部应用</option>
+                {apps.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            )
+          ) : (
+            <select aria-label="素材类型" value={kind} onChange={(event) => setKind(event.target.value)}>
+              <option value="">全部类型</option>
+              {Object.entries(labels.data ?? {}).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          )}
         </div>
       )}
-      {queue && !scope && <div className="queue-tabs" role="group" aria-label="处理状态">
-        {[["all", "全部"], ["open", "待处理"], ["done", "已处理"]].map(([value, label]) =>
-          <Action key={value} className={`catalog-button ${queue.filter === value ? "queue-tab-active" : "queue-tab"}`} aria-pressed={queue.filter === value} onClick={() => queue.setFilter(value)}>{label}</Action>)}
-      </div>}
+      {inboxMode && !scope && (
+        <div className="queue-tabs" role="group" aria-label="任务状态筛选">
+          {inboxFilters.map(([value, label]) => (
+            <Action
+              key={value}
+              className={`catalog-button ${taskFilter === value ? "queue-tab-active" : "queue-tab"}`}
+              aria-pressed={taskFilter === value}
+              onClick={() => setTaskFilter(value)}
+            >
+              {label}
+            </Action>
+          ))}
+        </div>
+      )}
       <div className="catalog-results" aria-label="素材结果" aria-busy={results.isPending}>
         {error ? (
           <div className="catalog-state" role="alert">
@@ -186,7 +273,7 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
           <div className="catalog-loading" role="status">
             <div className="catalog-loading-header">
               <span className="catalog-spinner" aria-hidden="true" />
-              <span>正在加载素材…</span>
+              <span>正在加载反馈…</span>
             </div>
             <div className="catalog-skeleton-list" aria-hidden="true">
               <div className="catalog-skeleton-row" />
@@ -197,22 +284,32 @@ export function Catalog({ connection, onSelect, accepts, selected, autoFocus = f
           rows.map((row) => {
             const key = addressKey(row.address);
             const type = labels.data?.[row.kind] ?? row.kind;
+            const badge = row.task?.status ? taskBadgeMap[row.task.status] : null;
             return (
               <div className="catalog-branch" key={key}>
                 <Action
                   className="catalog-item"
                   disabled={accepts && !accepts(row)}
-                  aria-current={selected === key || (queue && !scope && selected?.startsWith(`${key}.`)) || undefined}
+                  aria-current={selected === key || (inboxMode && !scope && selected?.startsWith(`${key}.`)) || undefined}
                   onClick={() => onSelect(row)}
                 >
-                  <span className="catalog-id">{queue && "#"}{key}</span>
+                  <span className="catalog-id">{inboxMode && "#"}{key}</span>
                   <span className="catalog-details">
-                    <strong title={row.title}>{row.title}</strong>
+                    <strong title={row.title}>{row.feedbackSummary || row.title}</strong>
+                    {row.feedbackSummary && <small className="catalog-page-title" title={row.title}>{row.title}</small>}
                     {row.url && <small title={row.url}>{row.url}</small>}
                   </span>
-                  <span className="catalog-kind">{type}
-                    {queue && row.updatedAt && <time>{new Date(row.updatedAt).toLocaleDateString("zh-CN", {month:"short", day:"numeric"})}</time>}
-                    {queue?.model.done(row) && <CheckCheck size={15} aria-label="已处理"/>}
+                  <span className="catalog-kind">
+                    {inboxMode && badge && (
+                      <span className={`task-pill task-pill-${badge.tone}`}>{badge.label}</span>
+                    )}
+                    {inboxMode && row.appinfo?.displayName && (
+                      <span className="app-chip">{row.appinfo.displayName}</span>
+                    )}
+                    {!inboxMode && <span>{type}</span>}
+                    {inboxMode && row.updatedAt && (
+                      <time>{new Date(row.updatedAt).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}</time>
+                    )}
                   </span>
                 </Action>
                 {renderRowActions && (

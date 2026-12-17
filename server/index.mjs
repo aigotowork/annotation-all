@@ -8,7 +8,10 @@ import { randomId } from "../extension/domain/random-id.js";
 import { Attachment } from "../extension/domain/attachment.js";
 import { dispatchLibrary, libraryCommand, libraryContract } from "../extension/application/library-contract.js";
 import { SqliteResourceRepository } from "./repository.mjs";
-import { Collaboration, CollaborationError } from "./collaboration.mjs";
+import { SubmissionError } from "./submission.mjs";
+import { agentRequest, lanAddress, PendingPairs, startDispatch } from "./agent-api.mjs";
+import { agentGuideCatalog } from "./agent-guide.mjs";
+import { OpenCodeError } from "./opencode.mjs";
 
 const libraryErrorStatus = new Map([
   ["BAD_REQUEST", 400], ["RESOURCE_NOT_FOUND", 404], ["VERSION_CONFLICT", 409], ["INVALID_RESOURCE", 422],
@@ -42,10 +45,10 @@ async function readRequest(request) {
   catch { throw new HttpError(400, "BAD_REQUEST", "请求必须是 JSON"); }
 }
 
-export function createLibraryServer({ filename, token, webhook, webhookToken }) {
+export function createLibraryServer({ filename }) {
   const repository = new SqliteResourceRepository(filename);
+  const pairs = new PendingPairs();
   const library = new ResourceLibrary(repository);
-  const collaboration = new Collaboration(repository, { token, webhook, webhookToken });
   const ready = repository.request(true, () => repository.transact("readwrite", async (records) => {
     for (const { rootId } of await records.headers()) new ResourceAddress(rootId);
     if (!await records.setting("replica-identity")) await records.setting("replica-identity", randomId());
@@ -53,13 +56,17 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
   ready.catch(() => {});
 
   async function handle(request) {
+    if (request.url.startsWith("/api/v1/opencode/") || request.url.startsWith("/api/v1/agent/")) {
+      await ready;
+      return JSON.stringify({ value: await agentRequest(repository, request, readRequest, pairs, library) });
+    }
     if (request.method !== "POST" || request.url !== "/api/v1/library") {
       request.resume();
       throw new HttpError(404, "NOT_FOUND", "接口不存在");
     }
     if (request.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
       request.resume();
-      throw new HttpError(400, "BAD_REQUEST", "请通过 127.0.0.1 发送 application/json 请求");
+      throw new HttpError(400, "BAD_REQUEST", "请发送 application/json 请求");
     }
     const { bytes, body } = await readRequest(request);
     const command = libraryCommand(body);
@@ -75,11 +82,9 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
         if (previous.request_hash !== hash) throw new HttpError(409, "IDEMPOTENCY_KEY_REUSED", "此请求键已用于其他内容");
         return previous.response;
       }
-      if (command === libraryContract.observed.submit && !token?.trim()) {
-        throw new HttpError(503, "AGENT_NOT_CONFIGURED", "未配置 Agent 服务，请设置 ANNOTATION_AGENT_TOKEN 并重启本机服务");
-      }
-      const value = command === libraryContract.resource.format ?
-        await library.format(body.args[0], `http://127.0.0.1:${request.socket.localPort}`) : await dispatchLibrary(library, body, command);
+      const value = command === libraryContract.resource.format
+        ? await library.format(body.args[0], `http://${request.headers.host}`)
+        : await dispatchLibrary(library, body, command);
       const response = JSON.stringify({ value });
       if (write) repository.recordReceipt(key, hash, response);
       return response;
@@ -90,25 +95,49 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     response.setHeader("Cache-Control", "no-store");
     try {
-      if (request.headers.host !== `127.0.0.1:${request.socket.localPort}`) {
+      const address = request.socket.localAddress.replace(/^::ffff:/, "");
+      const host = request.socket.localPort === 80 ? address : `${address}:${request.socket.localPort}`;
+      if (request.headers.host !== host || (address !== "127.0.0.1" && !lanAddress(address))) {
         request.resume();
-        throw new HttpError(400, "BAD_REQUEST", "请使用本机回环地址访问素材库");
+        throw new HttpError(400, "BAD_REQUEST", "请使用服务的本机或局域网 IP 访问素材库");
       }
-      if (await collaboration.route(request, response, readRequest)) return;
+      const origin = request.headers.origin;
+      const extension = (address === "127.0.0.1" || lanAddress(address)) && request.url === "/api/v1/library" && origin?.startsWith("chrome-extension://");
+      if (origin && origin !== `http://${host}` && !extension) throw new HttpError(403, "FORBIDDEN", "跨站请求被拒绝");
       if (request.method === "GET" && ["/", "/library"].includes(request.url)) {
         response.writeHead(308, { Location: "/library/" }).end();
         return;
       }
+      const guideRawMatch = request.method === "GET" && request.url.split("?")[0].match(/^\/api\/v1\/agent\/guides\/([A-Za-z0-9_-]+\.(?:md|d\.ts|js))$/);
+      if (guideRawMatch) {
+        const guide = await agentGuideCatalog.get(guideRawMatch[1], `http://${host}`);
+        if (!guide) throw new HttpError(404, "GUIDE_NOT_FOUND", "找不到指定的 Agent 指南");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Content-Type", guide.mimeType);
+        response.end(guide.content);
+        return;
+      }
+      const artifactMatch = request.method === "GET" && request.url.split("?")[0].match(/^\/api\/v1\/library\/artifacts\/([a-f0-9]{64})$/);
+      if (artifactMatch) {
+        await ready;
+        const artifact = await repository.request(false, () => repository.agentTasks.artifactBlob(artifactMatch[1]));
+        if (!artifact) throw new HttpError(404, "RESOURCE_NOT_FOUND", "找不到验证截图");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Content-Type", artifact.mimeType);
+        response.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+        response.end(artifact.bytes);
+        return;
+      }
       const prefix = "/api/v1/library/resources/";
       if (request.method === "GET" && request.url.startsWith(prefix)) {
-        let address;
+        let resourceAddress;
         const path = request.url.slice(prefix.length);
-        const extension = path.match(/\.([a-z0-9]{1,12})$/)?.[1];
-        const suffix = extension && !/^\d+$/.test(extension) ? extension : undefined;
-        try { address = ResourceAddress.parse(suffix ? path.slice(0, -suffix.length - 1) : path); }
+        const extensionMatch = path.match(/\.([a-z0-9]{1,12})$/)?.[1];
+        const suffix = extensionMatch && !/^\d+$/.test(extensionMatch) ? extensionMatch : undefined;
+        try { resourceAddress = ResourceAddress.parse(suffix ? path.slice(0, -suffix.length - 1) : path); }
         catch { throw new HttpError(400, "BAD_REQUEST", "无效的素材地址"); }
         await ready;
-        const value = await repository.request(false, () => library.open(address));
+        const value = await repository.request(false, () => library.open(resourceAddress));
         if (value.state === "missing") throw new HttpError(404, "RESOURCE_NOT_FOUND", "找不到素材");
         response.setHeader("X-Content-Type-Options", "nosniff");
         if (suffix) {
@@ -116,7 +145,7 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
           const attachment = Attachment.supports(kind) && new Attachment(kind, data);
           if (attachment?.extension !== suffix) throw new HttpError(404, "RESOURCE_NOT_FOUND", "找不到附件");
           response.setHeader("Content-Type", attachment.contentType);
-          if (!attachment.inline) response.setHeader("Content-Disposition", `attachment; filename="${attachment.filename(address)}"`);
+          if (!attachment.inline) response.setHeader("Content-Disposition", `attachment; filename="${attachment.filename(resourceAddress)}"`);
           response.end(Buffer.from(attachment.content, "base64"));
           return;
         }
@@ -128,9 +157,9 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
         const [path, mimeType] = asset;
         const content = await readFile(new URL(path, import.meta.url)).catch((error) => {
           if (error.code !== "ENOENT") throw error;
-          throw new HttpError(503, "BUILD_REQUIRED", "请先运行 npm run build 构建素材库界面");
+          throw new HttpError(503, "BUILD_REQUIRED", "请先运行 npm run build 构建控制中心界面");
         });
-        response.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+        response.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Content-Type", mimeType);
         response.end(content);
@@ -138,14 +167,16 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
       }
       response.end(await handle(request));
     } catch (error) {
-      const status = error instanceof HttpError || error instanceof CollaborationError ? error.status : libraryErrorStatus.get(error.code);
+      const status = error instanceof HttpError || error instanceof SubmissionError || error instanceof OpenCodeError
+        ? error.status : libraryErrorStatus.get(error.code);
       if (!status) console.error(error);
       response.statusCode = status ?? 500;
-      response.end(JSON.stringify({ error: status ? { code: error.code, message: error.message } :
-        { code: "INTERNAL_ERROR", message: "服务器无法完成素材库操作" } }));
+      response.end(JSON.stringify({
+        error: status ? { code: error.code, message: error.message } : { code: "INTERNAL_ERROR", message: "服务器无法完成素材库操作" },
+      }));
     }
   });
-  collaboration.start(server);
+  startDispatch(server, repository, ready);
   server.on("close", () => repository.close());
   return server;
 }
@@ -153,7 +184,7 @@ export function createLibraryServer({ filename, token, webhook, webhookToken }) 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.ANNOTATION_PORT ?? 4400);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("ANNOTATION_PORT 必须在 1–65535 之间");
-  const server = createLibraryServer({ filename: process.env.ANNOTATION_DB ?? "annotation-library.sqlite",
-    token: process.env.ANNOTATION_AGENT_TOKEN, webhook: process.env.ANNOTATION_WEBHOOK_URL, webhookToken: process.env.ANNOTATION_WEBHOOK_TOKEN });
-  server.listen(port, "127.0.0.1", () => console.log(`Annotation All library: http://127.0.0.1:${port}/library/`));
+  const server = createLibraryServer({ filename: process.env.ANNOTATION_DB ?? "annotation-library.sqlite" });
+  const host = process.env.HOST ?? "127.0.0.1";
+  server.listen(port, host, () => console.log(`Annotation All control center: http://${host}:${port}/library/`));
 }

@@ -100,19 +100,17 @@ test("management console supports copy-to-agent Markdown, preview, breadcrumbs, 
   await page.getByRole("searchbox").fill("");
   await page.getByRole("button", {name:"发送给 Agent"}).click();
   await page.getByRole("button", {name:"确认发送"}).click();
-  await page.getByRole("alert").filter({hasText:"未配置 Agent"}).waitFor(wait);
-  await page.getByRole("button", {name:"取消", exact:true}).click();
-  await page.getByRole("button", { name: "标为已处理" }).click();
-  await page.reload();
-  await page.locator(".review-toggle[aria-pressed=true]").waitFor(wait);
-  await page.getByRole("button", {name:"待处理", exact:true}).click();
-  await page.getByText("无匹配素材").waitFor(wait);
-  await page.locator(".queue-context").filter({hasText:`#${rootId}`}).waitFor(wait);
-  await page.locator(".queue-tabs").getByText("已处理").click();
+  await page.getByText("未绑定应用", { exact: false }).first().waitFor(wait);
+  await page.getByRole("button", {name:"需处理", exact:true}).click();
   await page.locator(".catalog-item").waitFor(wait);
-  await page.getByRole("button", {name:"素材工具"}).click();
-  await page.getByRole("button", {name:"导入文件或图片"}).waitFor(wait);
-  await page.keyboard.press("Escape");
+  await page.getByRole("button", {name:"待验收", exact:true}).click();
+  await page.getByText("无匹配反馈").waitFor(wait);
+  await page.getByRole("button", {name:"全部", exact:true}).click();
+  await page.locator(".catalog-item").waitFor(wait);
+  await page.getByRole("button", {name:"接入与诊断", exact:true}).click();
+  await page.getByText("1. 前端页面声明稳定身份").waitFor(wait);
+  await page.getByRole("button", {name:"反馈收件箱", exact:true}).click();
+  await page.locator(".catalog-item").waitFor(wait);
 
   // 1. Verify explicit theme-matched canvas background (fixes white-on-white bug)
   const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);

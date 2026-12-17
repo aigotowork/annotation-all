@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { chromium } from "playwright";
 import { build } from "esbuild";
+import { DatabaseSync } from "node:sqlite";
 import { createLibraryServer } from "../../server/index.mjs";
 
 const fixture = new URL("../../examples/index.html", import.meta.url);
@@ -38,20 +39,35 @@ class LibraryFixture {
   }
 
   async start() {
-    this.server = createLibraryServer({ filename: this.filename, token: "browser-test-agent" });
+    this.server = createLibraryServer({ filename: this.filename });
     this.port = await listen(this.server);
     if (!this.gateway.listening) this.gatewayPort = await listen(this.gateway);
   }
 
   async stop() { await close(this.server); }
 
-  async agent(name, args) {
-    const response = await fetch(`http://127.0.0.1:${this.port}/mcp`, { method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer browser-test-agent" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) });
+  submissions() {
+    const db = new DatabaseSync(this.filename, { readOnly: true });
+    try {
+      return db.prepare("SELECT s.id, json_extract(s.snapshot, '$.rootId') AS rootId, json_extract(s.snapshot, '$.stamp') AS stamp, t.token FROM submissions s LEFT JOIN agent_tasks t ON t.submission_id = s.id ORDER BY s.rowid").all();
+    } finally { db.close(); }
+  }
+
+  async taskRead(token) {
+    const response = await fetch(`http://127.0.0.1:${this.port}/api/v1/agent/tasks/${token}`);
     assert.equal(response.status, 200);
-    const { result } = await response.json();
-    return result.isError ? result.content[0].text : JSON.parse(result.content[0].text);
+    return (await response.json()).value;
+  }
+
+  async taskUpdate(token, body) {
+    const db = new DatabaseSync(this.filename);
+    try { db.prepare("UPDATE agent_tasks SET status='dispatched' WHERE token=? AND status='unbound'").run(token); }
+    finally { db.close(); }
+    const response = await fetch(`http://127.0.0.1:${this.port}/api/v1/agent/tasks/${token}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    assert.equal(response.status, 200);
+    return (await response.json()).value;
   }
 
   async handle(request, response) {
@@ -574,16 +590,16 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   assert.doesNotMatch(captureMarkdown, /react-inspection|computedStyle|inlineStyle/);
   assert.doesNotMatch(captureMarkdown, /"omittedNodeIds"/);
   assert.doesNotMatch(captureMarkdown, /^#{4,}/m);
-  const [event] = await fixture.agent("list_submissions", { after: 0 });
+  const [event] = fixture.submissions();
   assert.equal(event.rootId, captureRoot);
-  const submission = await fixture.agent("get_submission", { id: event.id });
+  const { submission } = await fixture.taskRead(event.token);
   assert.equal(submission.feedback[0].id, webNote.id);
   assert.equal(submission.attachments.length, 1);
-  assert.match(await fixture.agent("read_attachment", { id: event.id, hash: "unknown" }), /not authorized/);
-  const reply = { id: event.id, stamp: event.stamp, feedbackId: webNote.id, body: "Verified the selected element", requestId: "browser-test-reply" };
-  assert.equal((await fixture.agent("reply_to_feedback", reply)).body, reply.body);
-  await fixture.agent("reply_to_feedback", reply);
-  assert.equal((await fixture.agent("get_submission", { id: event.id })).replies.length, 1);
+  assert.equal((await fetch(`http://127.0.0.1:${fixture.port}/api/v1/agent/tasks/${event.token}/attachments/${"0".repeat(64)}`)).status, 404);
+  const reply = { round: 1, action: "reply", feedbackId: webNote.id, body: "Verified the selected element", requestId: "browser-test-reply" };
+  await fixture.taskUpdate(event.token, reply);
+  await fixture.taskUpdate(event.token, reply);
+  assert.equal((await fixture.taskRead(event.token)).submission.replies.length, 1);
   await capturePage.reload();
   await capturePage.goto(`${webURL}#${captureRoot}.1`);
   await capturePage.getByText(reply.body, { exact: true }).waitFor();
@@ -717,8 +733,8 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   await layoutPage.waitForURL(`${webURL}#*`);
   const exportedLayout = await new Workspace(layoutPage).export("导出");
   assert.deepEqual(exportedLayout.resources[0].data.layout, savedLayout);
-  const layoutSubmission = (await fixture.agent("list_submissions", { after: 0 })).find(({ rootId }) => rootId === exportedLayout.entry.rootId);
-  assert.deepEqual((await fixture.agent("get_submission", { id: layoutSubmission.id })).resources[0].data.layout, savedLayout);
+  const layoutSubmission = fixture.submissions().find(({ rootId }) => rootId === exportedLayout.entry.rootId);
+  assert.deepEqual((await fixture.taskRead(layoutSubmission.token)).submission.resources[0].data.layout, savedLayout);
   await layoutPage.close();
   const automationSettings = await context.newPage();
   await automationSettings.goto(`chrome-extension://${id}/options.html`);
@@ -738,9 +754,9 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   const automatic = await reactOverlay.finishAndOpen(context);
   await automatic.waitForURL(`${webURL}#*`);
   const automaticId = new URL(automatic.url()).hash.slice(1);
-  const automaticEvent = (await fixture.agent("list_submissions", { after: 0 })).find(({ rootId }) => rootId === automaticId);
+  const automaticEvent = fixture.submissions().find(({ rootId }) => rootId === automaticId);
   assert.ok(automaticEvent);
-  const automaticSubmission = await fixture.agent("get_submission", { id: automaticEvent.id });
+  const { submission: automaticSubmission } = await fixture.taskRead(automaticEvent.token);
   assert.equal(automaticSubmission.attachments.filter(({ mimeType }) => mimeType === "application/json").length, 0);
   assert.ok(automaticSubmission.resources.find(({ kind }) => kind === "dom-element").data.diagnostic.nodes.length);
   await automatic.close();
@@ -771,9 +787,9 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   const confirmedPage = await confirmedTab;
   await confirmedPage.waitForURL(`${webURL}#*`);
   const confirmedId = new URL(confirmedPage.url()).hash.slice(1);
-  const confirmedEvent = (await fixture.agent("list_submissions", { after: 0 })).find(({ rootId }) => rootId === confirmedId);
+  const confirmedEvent = fixture.submissions().find(({ rootId }) => rootId === confirmedId);
   assert.ok(confirmedEvent);
-  const confirmedSubmission = await fixture.agent("get_submission", { id: confirmedEvent.id });
+  const { submission: confirmedSubmission } = await fixture.taskRead(confirmedEvent.token);
   assert.equal(confirmedSubmission.attachments.length, 0);
   assert.equal(confirmedSubmission.resources.find(({ kind }) => kind === "dom-element").data.diagnostic, undefined);
   await confirmedPage.close();
@@ -1016,13 +1032,13 @@ test("unpacked extension saves, reopens, reconciles and recovers feedback", { ti
   fixture.dropSync = true;
   await worker.evaluate(() => chrome.alarms.create("annotation-library-sync", { when: Date.now() + 500 }));
   await work.page.goto(libraryURL + offlineHash);
-  await work.page.getByRole("button", { name: /Saved while server offline/ }).first().click();
+  await work.editor.getByRole("button", { name: /Saved while server offline/ }).first().click();
   await work.page.waitForURL(`${libraryURL}${offlineHash}.1`);
   await work.page.goto(`${webURL}${offlineHash}.1`);
   assert.match(await work.body.inputValue(), /Saved while server offline/);
-  const offlineEvents = (await fixture.agent("list_submissions", { after: 0 })).filter(({ rootId }) => `#${rootId}` === offlineHash);
+  const offlineEvents = fixture.submissions().filter(({ rootId }) => `#${rootId}` === offlineHash);
   assert.equal(offlineEvents.length, 1);
-  assert.deepEqual((await fixture.agent("get_submission", { id: offlineEvents[0].id })).attachments, []);
+  assert.deepEqual((await fixture.taskRead(offlineEvents[0].token)).submission.attachments, []);
   fixture.dropSync = false;
   await offlinePage.close();
   await work.page.goto(feedbackURL);

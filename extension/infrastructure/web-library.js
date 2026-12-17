@@ -22,10 +22,12 @@ export class WebLibrary {
   recoverWrite() { return this.#execute(null); }
 
   #execute(call) {
-    return navigator.locks.request("annotation-library-write", async () => {
+    const execute = async () => {
       const receipt = await this.#writes.execute(this.#target, this.#transport, call, { recover: call === null });
       if (receipt) await this.#writes.acknowledge(this.#target, receipt.key).catch(() => {});
       return receipt;
-    });
+    };
+    // Web Locks are unavailable on LAN HTTP origins. IndexedDB still serializes intent creation.
+    return navigator.locks ? navigator.locks.request("annotation-library-write", execute) : execute();
   }
 }

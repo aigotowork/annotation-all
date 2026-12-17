@@ -22,14 +22,14 @@ export class PageResources {
     this.#addresses.set(id, address.snapshot());
   }
 
-  constructor({ id, title, url, viewport, annotations, screenshots, pages, strokes, layout, grouped = false }, slots = []) {
+  constructor({ id, title, url, viewport, annotations, screenshots, pages, strokes, layout, appinfo, grouped = false }, slots = []) {
     this.#root = new ResourceAddress(id);
     this.#slots = new Map(slots);
     for (const [key, number] of slots) {
       const parent = JSON.parse(key)[0];
       this.#counts.set(parent, Math.max(this.#counts.get(parent) ?? 0, number));
     }
-    const source = { title: title.slice(0, 120), url, viewport, ...(!pages && { ...(strokes?.length && { strokes }), ...(layout?.items.length && { layout }) }) };
+    const source = { title: title.slice(0, 120), url, viewport, ...(appinfo && { appinfo }), ...(!pages && { ...(strokes?.length && { strokes }), ...(layout?.items.length && { layout }) }) };
     const primary = !grouped && !pages && annotations.length === 1 ? annotations[0] : null;
     this.#directNote = primary?.id;
     this.#annotations = new Map(annotations.map((note) => [note.id, new Set(note.resources.filter(({ target }) => !target).map(({ id }) => id))]));

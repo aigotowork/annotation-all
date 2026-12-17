@@ -3,6 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "annotation-all": "./bin/annotation-all.mjs"
+  },
   "engines": {
     "node": ">=24"
   },

@@ -62,8 +62,13 @@ export class ResourceMarkdown {
     return `[${linkLabel(this.#name(resource))}](${this.#url(resource.attachment.filename(resource.address))})`;
   }
 
-  #pageHeading({ url, title, viewport, strokes, layout }, depth) {
+  #pageHeading({ url, title, viewport, strokes, layout, appinfo }, depth) {
     this.#lines.push(`${"#".repeat(depth)} Page Feedback: ${inline(url)}`);
+    if (appinfo?.appId) {
+      const id = appinfo.projectId ? `${appinfo.appId}/${appinfo.projectId}` : appinfo.appId;
+      const label = appinfo.displayName && appinfo.displayName !== appinfo.appId ? `${inline(appinfo.displayName)} (${id})` : id;
+      this.#lines.push(`**App:** ${label}`);
+    }
     if (title) this.#lines.push(`**Page:** ${inline(title)}`);
     if (viewport) this.#lines.push(`**Viewport:** ${viewport.width}×${viewport.height}`);
     if (strokes?.length) this.#lines.push(`**Page strokes:** ${strokes.length}`);

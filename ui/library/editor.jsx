@@ -417,19 +417,21 @@ export function ResourceEditor({
         busy={busy}
         onOpen={actions.open}
       />
-      {leadingSlot}
       <div className="reader-toolbar">
-      {reviewControl}
-      <AdaptiveActionBar
-        className="editor-header-bar"
-        density="default"
-        maxInline={3}
-        ariaLabel="素材操作"
-        overflowLabel="更多操作"
-        actions={actionDescriptors}
-      />
+        {leadingSlot}
+        <div className="reader-toolbar-actions">
+          <AdaptiveActionBar
+            className="editor-header-bar"
+            density="compact"
+            maxInline={3}
+            ariaLabel="素材操作"
+            overflowLabel="更多操作"
+            actions={actionDescriptors}
+          />
+          {reviewControl}
+        </div>
       </div>
-      <DeliveryPanel editor={editor}/>
+      <DeliveryPanel editor={editor} onOpenRouting={actions.openRouting} />
       {previewOpen && address && (
         <MarkdownPreviewPanel
           markdown={effectivePreviewMarkdown}
