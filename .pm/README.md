@@ -16,7 +16,7 @@
 
 ## 当前快照（2026-12-18）
 
-- **里程碑进度**：M0 完成；M1–M3 已完成大部分收口（25 项 Backlog 已关闭 **16 项**，含 4/5 项 P0），当前剩余 P0 仅 1 项（B-001 扩展单体拆分）。
-- **最新全量验证（全绿）**：`npm run check:versions`、`npm run build`、`npm test`（42/42）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）。
-- **问题池概况**：25 项中 **16 项已关闭**，剩余 9 项（P0 1 项：B-001；P1 5 项；P2 3 项），见 [backlog.md](backlog.md)。
+- **里程碑进度**：M0 完成；M1–M4 核心收口已落地 3 轮（25 项 Backlog 已关闭 **18 项**，含 4/5 项 P0），当前剩余 7 项（P0 1 项为 `annotator.js`/`image-editor.js` 剩余模块拆分）。
+- **最新全量验证（全绿）**：`npm run check:versions`、`npm run build`、`npm test`（44/44）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）。
+- **问题池概况**：25 项中 **18 项已关闭**，剩余 7 项（P0 1 项：B-001 剩余拆分；P1 4 项；P2 2 项），见 [backlog.md](backlog.md)。
 - **决策入口**：[ADR-001 统一产品治理工作台与单一真相源收口](decisions/ADR-001-governance-and-single-source-of-truth.md)。

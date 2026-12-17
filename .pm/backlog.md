@@ -4,7 +4,7 @@
 
 | ID | 问题 | 发现维度 / 位置 | 严重度 | 根因层级 | 根因分析 | 状态 / 去向 |
 | --- | --- | --- | --- | --- | --- | --- |
-| B-001 | `extension/annotator.js`（2216 行）与 `extension/image-editor.js`（1136 行）为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 工具栏桥接、选区、评论卡、画笔、布局与跨世界 API 绑定混在单文件，缺少领域控制器边界 | open · M1 (T-105) |
+| B-001 | `extension/annotator.js` 与 `extension/image-editor.js` 为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 已抽离 `dom-capture.js`，剩余评论卡渲染与图片编辑控制器待拆 | partial · M1 (T-105) |
 | B-002 | 扩展侧 `react-inspection.js` 与无扩展 `agent-inspect.js` 各自维护一套 React Fiber 采集实现 | 架构 · `extension/capture/` | **P1** | 契约 | 未提炼共享的 Fiber/DOM 采集核心模块，两份逻辑易漂移 | **closed** · 抽离 `extension/capture/fiber-core.js` |
 | B-003 | OpenCode 配置残留单引擎（`url`/`token`）与多引擎（`engines[]`）双轨字段 | 架构/遗留 · `server/agent-tasks.mjs`, `server/agent-api.mjs`, `ui/library/opencode.jsx` | **P1** | 模型 | 引入多引擎时为兼容旧结构保留顶层字段 | **closed** · 全链路收口单一 `engines[]` |
 | B-004 | `server/agent-api.mjs`（473 行）与 `server/agent-tasks.mjs`（615 行）职责过载 | 架构 · `server/agent-api.mjs`, `server/agent-tasks.mjs` | **P1** | 模型 | HTTP 路由、配对、引擎管理、绑定校验、后台轮询与持久化混杂 | **closed** · 拆出 `opencode-registry.mjs` 与 `task-dispatcher.mjs` |
@@ -12,8 +12,8 @@
 | B-006 | `SqliteResourceRepository` 全局串行锁覆盖只读请求 | 架构 · `server/repository.mjs` | **P2** | 模型 | 读写共用单一 `#queue` | open · M3 |
 | B-007 | 无扩展 Agent（Headless/Playwright）采集与提交链路门槛高，与扩展体验割裂 | 使用场景 · `bin/annotation-all.mjs`, `server/agent-prompt.mjs` | **P0** | 路线 | 缺少无扩展一键采集提单 CLI 封装，Agent 需手写注入与 JSON 拼接 | **closed** · 新增 `annotation-all submit` CLI 并通过端到端测试 |
 | B-008 | 跨主机/Docker 部署下本机 `opencode pair` 受 `localRequest` 限制；扩展选项仅支持 IPv4 不支持主机名 | 使用场景 · `server/opencode-registry.mjs`, `ui/options.jsx` | **P1** | 路线 | 主机名与局域网本机配对均已放行 | **closed** · 主机名与局域网配对均已修复 |
-| B-009 | 非 React 页面（Vue/原生 HTML/Canvas/跨源 iframe）与 Portal/Modal 动态节点定位退化 | 使用场景 · `extension/capture/`, `docs/contracts/target-evidence-contract.md` | **P1** | 契约 | 仅有契约文档，缺少可插拔的运行时 `TargetAdapter` 与目标失效引导 | open · M4 (T-401) |
-| B-010 | 缺少可选的运行时 Console Error / Failed Network 证据采集 | 使用场景 · `extension/capture/` | **P2** | 路线 | 排障证据仅覆盖静态 DOM/样式/React，缺少运行时报错上下文 | open · M4 (T-401) |
+| B-009 | 非 React 页面（Vue/原生 HTML/Canvas/跨源 iframe）与 Portal/Modal 动态节点定位退化 | 使用场景 · `extension/capture/`, `docs/contracts/target-evidence-contract.md` | **P1** | 契约 | 落地 `TargetAdapterRegistry` + `CanvasSceneAdapter` + `CrossOriginFrameAdapter` 并接入 `inspect.js` | **closed** · `extension/capture/target-adapters.js` |
+| B-010 | 缺少可选的运行时 Console Error / Failed Network 证据采集 | 使用场景 · `extension/capture/` | **P2** | 路线 | 落地 `RuntimeEvidenceCollector` 并暴露 `installRuntimeCollector` / `readRuntimeEvidence` | **closed** · `extension/capture/target-adapters.js` |
 | B-011 | 治理文档多头并存且相互冲突（`tasks/plan.md`、`tasks/todo.md` 混写临时机与 `genimages`） | 历史遗留 · `tasks/` | **P0** | 方法论 | 缺乏唯一治理工作台，历史过程文档未收口清理 | **closed** · 已删除 `tasks/` 并统一归口 `.pm/` |
 | B-012 | `scripts/build-site.mjs` 硬编码旧版 ZIP SHA-256；`docs/deployment-docker.md` 写死 `192.168.10.9`、`49374`、`app_annotation-data` | 历史遗留 · `scripts/build-site.mjs`, `docs/deployment-docker.md` | **P0** | 契约 | 发版流程未自动化派生校验和；部署文档混入测试机参数 | **closed** · 动态清单校验 + 去硬编码中文文档 |
 | B-013 | 工作区滞留 50+ 未提交改动，根目录混放本地 SQLite 文件 | 历史遗留 · repo root | **P1** | 方法论 | 缺少阶段性 Git 检查点与清晰发版边界 | **closed** · commit `82ba732` + 清理根目录 SQLite |

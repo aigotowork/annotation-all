@@ -17,7 +17,7 @@
 | T-102 | 收口 OpenCode 配置为单一 `engines[]` 模型并清理过渡迁移补丁（B-003, B-014） | A1, A5 | done | 移除顶层 `url`/`token` 双轨、`#migrateRootHeaders`、`ALTER TABLE` 与 `annotation.autoSubmit` 双消息 | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 配置契约与消息通道单一无双轨 |
 | T-103 | 统一 React/DOM 采集核心并对齐文档与契约文案（B-002, B-017） | A1, A3 | done | 抽离 `extension/capture/fiber-core.js` 供扩展与 `inspect.js` 共享；修复 `README.md`、`server/design.md`、`opencode.jsx` 偏差 | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 消除两份 Fiber 采集漂移与文档不一致 |
 | T-104 | 拆分 `server/agent-api.mjs` 与 `server/agent-tasks.mjs` 领域聚合边界（B-004, B-005） | A5 | done | 抽离 `server/opencode-registry.mjs` 与事件唤醒 `server/task-dispatcher.mjs` | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 路由、注册表、任务存储与异步派发解耦 |
-| T-105 | 拆分 `extension/annotator.js` 与 `extension/image-editor.js` 领域控制器（B-001） | A5 | todo | 将 2216 行与 1136 行单体拆为模块化控制器，经 `build.mjs` 打包且 `npm run test:browser` 全绿 | — | 待下一批次推进 |
+| T-105 | 拆分 `extension/annotator.js` 与 `extension/image-editor.js` 领域控制器（B-001） | A5 | in_progress | 已抽离 `extension/capture/dom-capture.js`（坐标/选择器/定位/细节采集）并全绿；剩余 `annotator.js` 评论卡与 `image-editor.js` 控制器拆分 | `npm test` 44/44、`npm run test:browser` 9/9 通过 | 首刀解耦落地，继续拆余下 UI 控制器 |
 
 ## M2 · 外部依赖隔离与零摩擦分发
 
@@ -41,6 +41,6 @@
 
 | ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-401 | 补齐可插拔 `TargetAdapter` 与可选 Console/Network 证据采集（B-009, B-010） | A1, A3 | todo | 非 React / 动态 Portal / Canvas 边界提示与可选运行时错误采集 | — | 待下一批次推进 |
+| T-401 | 补齐可插拔 `TargetAdapter` 与可选 Console/Network 证据采集（B-009, B-010） | A1, A3 | done | 落地 `extension/capture/target-adapters.js`（`TargetAdapterRegistry`、`CanvasSceneAdapter`、`CrossOriginFrameAdapter`、`RuntimeEvidenceCollector`），接入扩展与 `inspect.js` | `tests/target-adapters.test.mjs` 新增 2 项单测通过（44/44）、`npm run test:browser` 9/9 通过 | 非 React / Canvas / 跨源 iframe 边界提示与运行时错误采集就位 |
 | T-402 | 执行 4 类异构项目接入实验与陌生 Agent 盲测 | A1–A4 | todo | 复杂 SPA、Monorepo、外部 Agent、非 React 4 类实验报告落盘 `.pm/experiments/` | — | 待下一批次推进 |
 | T-403 | 刷新官网 `site/` 叙事并完成连续两轮收敛审视（B-015, B-025） | A2, A4, A5 | in_progress | `site/index.html` 与 `site/app.js` 已清除全部旧 MCP/SSE/Webhook 叙事并通过 `build:site`；剩余商店审核材料与连续两轮终审 | `grep site/` 旧词 0 命中；`npm run build:site` 通过 | 官网叙事 100% 对齐 V2 |

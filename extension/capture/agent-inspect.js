@@ -71,6 +71,10 @@
     ).trim().slice(0, 240);
     const FiberInspector = globalThis.AnnotationFiberCore?.FiberInspector;
     const react = FiberInspector ? new FiberInspector(el).read(detail === true) : null;
+    const adapterDescriptor = globalThis.AnnotationTargetAdapters?.defaultRegistry?.resolve(
+      { element: el, x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) },
+      { url: globalThis.location?.href || "", includeDiagnostic: detail === true },
+    );
     return {
       selector: typeof selectorOrElement === "string" ? selectorOrElement.trim() : buildCssPath(el),
       tag: el.tagName,
@@ -85,6 +89,7 @@
       details: readDetails(el),
       ...(react?.summary ? { component: react.summary } : {}),
       ...(react?.diagnostic ? { diagnostic: react.diagnostic } : {}),
+      ...(adapterDescriptor ? { targetDescriptor: adapterDescriptor } : {}),
     };
   }
 
@@ -92,6 +97,13 @@
     inspectTarget,
     inspectAll(selectors, options) {
       return (selectors ?? []).map((sel) => inspectTarget(sel, options));
+    },
+    installRuntimeCollector() {
+      globalThis.AnnotationTargetAdapters?.runtimeCollector?.install();
+      return true;
+    },
+    readRuntimeEvidence() {
+      return globalThis.AnnotationTargetAdapters?.runtimeCollector?.snapshot() ?? { installed: false, consoleErrors: [], networkFailures: [] };
     },
   });
 })();

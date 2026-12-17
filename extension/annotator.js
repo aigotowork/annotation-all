@@ -4,6 +4,8 @@
   let notes = new globalThis.AnnotationAllSession();
   const { BrowserDownloadDestination, ImageClipboardDestination } =
     globalThis.AnnotationDeliveryAdapters;
+  const { pointInViewport, bounds, center, selectorFor, ElementLocator, elementDetails, elementAt } =
+    globalThis.AnnotationDomCapture;
   const references = globalThis.CommentReferences;
   const resourceId = globalThis.annotationRandomId;
   const reactInspection = new globalThis.AnnotationReactInspection();
@@ -550,7 +552,7 @@
       if (resource.kind !== "dom-element" || resource.target) continue;
       const selector = resource.locators.find(({ strategy }) => strategy === "css")?.value;
       try {
-        const { status, element } = ElementLocator.find(selector);
+        const { status, element } = ElementLocator.find(selector, { ignoreHost: overlay?.host });
         locations.set(resource.id, status);
         if (!element) continue;
         const text = (element.innerText || element.textContent || "").trim().slice(0, 240);
@@ -644,66 +646,6 @@
     }, 2000);
   }
 
-  function pointInViewport(x, y) {
-    return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 &&
-      x < innerWidth && y < innerHeight;
-  }
-
-  function bounds(element) {
-    let { x, y, width, height } = element.getBoundingClientRect();
-    for (let view = element.ownerDocument.defaultView; view?.frameElement; view = view.parent) {
-      const frame = view.frameElement;
-      const rect = frame.getBoundingClientRect();
-      const scaleX = rect.width / (frame.offsetWidth || rect.width || 1);
-      const scaleY = rect.height / (frame.offsetHeight || rect.height || 1);
-      x = rect.x + (frame.clientLeft + x) * scaleX;
-      y = rect.y + (frame.clientTop + y) * scaleY;
-      width *= scaleX;
-      height *= scaleY;
-    }
-    return { x, y, width, height };
-  }
-
-  function center(rect) {
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  }
-
-  function selectorFor(element) {
-    const root = element.getRootNode();
-    const segments = [];
-    for (let node = element; node; node = node.parentElement) {
-      const id = node.id && "#" + CSS.escape(node.id);
-      if (id && root.querySelectorAll(id).length === 1) {
-        segments.unshift(id);
-        break;
-      }
-      const siblings = Array.from(node.parentNode.children).filter((child) => child.localName === node.localName);
-      const tag = CSS.escape(node.localName);
-      segments.unshift(siblings.length > 1 ? tag + ":nth-of-type(" + (siblings.indexOf(node) + 1) + ")" : tag);
-    }
-    const selector = segments.join(" > ");
-    if (root.host) return selectorFor(root.host) + " >>> " + selector;
-    const frame = element.ownerDocument.defaultView?.frameElement;
-    return frame ? selectorFor(frame) + " ::frame " + selector : selector;
-  }
-
-  class ElementLocator {
-    static find(path) {
-      let root = document;
-      let element;
-      const parts = path.split(/ (>>>|::frame) /);
-      for (let index = 0; index < parts.length; index += 2) {
-        const matches = root?.querySelectorAll(parts[index]);
-        if (matches?.length !== 1 || matches[0] === overlay.host) {
-          return { status: matches?.length > 1 ? "ambiguous" : "missing" };
-        }
-        element = matches[0];
-        root = parts[index + 1] === "::frame" ? element.contentDocument : element.shadowRoot;
-      }
-      return { status: "matched", element };
-    }
-  }
-
   function anchorFor(element, point) {
     if (!element || element === document.body || element === document.documentElement) {
       const pagePoint = { x: point.x + scrollX, y: point.y + scrollY };
@@ -755,39 +697,6 @@
     };
   }
 
-  function elementDetails(element, style = getComputedStyle(element)) {
-    const properties = {};
-    const computedStyle = {};
-    const owner = element.ownerDocument;
-    const baseline = owner.createElementNS(element.namespaceURI, element.localName);
-    for (const name of ["value", "checked", "selected", "disabled", "readOnly", "multiple", "indeterminate", "open", "hidden", "tabIndex", "scrollTop", "scrollLeft", "clientWidth", "clientHeight", "scrollWidth", "scrollHeight"]) {
-      const value = element[name];
-      if (["string", "boolean", "number"].includes(typeof value) && value !== baseline[name]) properties[name] = value;
-    }
-    const host = owner.createElement("div");
-    host.style.cssText = "all: initial !important; position: fixed !important; opacity: 0 !important; pointer-events: none !important; z-index: -2147483648 !important;";
-    host.setAttribute("aria-hidden", "true");
-    host.attachShadow({ mode: "closed" }).append(baseline);
-    owner.documentElement.append(host);
-    try {
-      const baselineStyle = owner.defaultView.getComputedStyle(baseline);
-      for (const name of style) {
-        const value = style.getPropertyValue(name).trim();
-        if (value && value !== baselineStyle.getPropertyValue(name).trim()) computedStyle[name] = value;
-      }
-    } finally {
-      host.remove();
-    }
-    return {
-      capturedAt: new Date().toISOString(),
-      classes: [...element.classList],
-      attributes: Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value])),
-      inlineStyle: element.getAttribute("style") ?? "",
-      computedStyle,
-      properties,
-    };
-  }
-
   function geometry(anchor) {
     if (anchor.kind === "point") {
       return { point: { x: anchor.pagePoint.x - scrollX, y: anchor.pagePoint.y - scrollY }, rect: null };
@@ -820,42 +729,17 @@
     };
   }
 
-  function elementAt(x, y) {
-    const host = overlay?.host;
-    host?.setAttribute("data-annotation-hit-test", "");
-    try {
-      let element = document.elementFromPoint(x, y);
-      while (element) {
-        let nested;
-        if (element.shadowRoot) nested = element.shadowRoot.elementFromPoint(x, y);
-        else if (element.localName === "iframe" && element.contentDocument) {
-          const rect = element.getBoundingClientRect();
-          if (!rect.width || !rect.height) break;
-          x = (x - rect.x) * element.offsetWidth / rect.width - element.clientLeft;
-          y = (y - rect.y) * element.offsetHeight / rect.height - element.clientTop;
-          nested = element.contentDocument.elementFromPoint(x, y);
-          if (nested === element.contentDocument.body || nested === element.contentDocument.documentElement) break;
-        }
-        if (!nested || nested === element) break;
-        element = nested;
-      }
-      return element;
-    } finally {
-      host?.removeAttribute("data-annotation-hit-test");
-    }
-  }
-
   function resolveTarget(target) {
     ensureEditable();
     if (typeof target === "string" && target.trim()) {
-      const { element } = ElementLocator.find(target);
+      const { element } = ElementLocator.find(target, { ignoreHost: overlay?.host });
       if (!element) throw new Error("选择器必须匹配唯一的页面元素");
       const point = center(bounds(element));
       if (!pointInViewport(point.x, point.y)) throw new Error("目标中心不在当前视口");
       return anchorFor(element, point);
     }
     if (target && pointInViewport(target.x, target.y)) {
-      const element = elementAt(target.x, target.y);
+      const element = elementAt(target.x, target.y, { ignoreHost: overlay?.host });
       if (element === overlay.host) throw new Error("请指定网页内的目标");
       return anchorFor(element, target);
     }
@@ -865,7 +749,7 @@
   function onPointerMove(event) {
     reconcileUrl();
     if (capturing || imageEditor || loadingDraft) return;
-    const target = elementAt(event.clientX, event.clientY);
+    const target = elementAt(event.clientX, event.clientY, { ignoreHost: overlay?.host });
     const next = !target || target === document.body || target === document.documentElement ? null : target;
     if (next !== hovered && interaction.is("structure")) ComponentStructure.hover(structure, next && reactInspection.inspect(next)?.summary.name);
     hovered = next;
@@ -878,7 +762,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     if (capturing || !draft || loadingDraft) return;
-    const element = elementAt(event.clientX, event.clientY);
+    const element = elementAt(event.clientX, event.clientY, { ignoreHost: overlay?.host });
     if (interaction.is("layout")) {
       if (!pickingLayoutTarget) return;
       try {

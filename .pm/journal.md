@@ -53,4 +53,12 @@
 - **T-303（B-007）**：`bin/annotation-all.mjs` 新增 `annotation-all submit` 命令，支持 `--file <json>` 或 `--target/--comment/--selector/--screenshot/--app-id/--name` 自动编码截图 base64 并直投 `/api/v1/agent/submissions`。
 - **验证证据**：`npm run check:versions`、`npm run build`、`npm test`（42/42，含新增 CLI `submit` 端到端断言）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）全绿。
 
+## 2026-12-18 · Round 3：T-105 首刀解耦与 T-401 运行时适配器落地
+
+### 本轮完成
+- **T-105（B-001 进行中）**：从 `extension/annotator.js` 抽离 `extension/capture/dom-capture.js`（视口几何、`bounds`、`selectorFor`、`ElementLocator`、`elementDetails`、`elementAt`），降低单体耦合。
+- **T-401（B-009, B-010）**：落地 `extension/capture/target-adapters.js`（`TargetAdapterRegistry`、`CanvasSceneAdapter`、`CrossOriginFrameAdapter`、`RuntimeEvidenceCollector`），同时接入扩展注入链与自托管 `/api/v1/agent/guides/inspect.js`，补齐 `tests/target-adapters.test.mjs`。
+- **验证证据**：`npm run check:versions`、`npm run build`、`npm test`（44/44）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）全绿。
+
+
 

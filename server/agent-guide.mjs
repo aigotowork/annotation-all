@@ -55,6 +55,7 @@ const GUIDE_SPECS = [
     mimeType: "text/javascript; charset=utf-8",
     sources: [
       new URL("../extension/capture/fiber-core.js", import.meta.url),
+      new URL("../extension/capture/target-adapters.js", import.meta.url),
       new URL("../extension/capture/agent-inspect.js", import.meta.url),
     ],
     fallbackName: "Extension-free DOM & React Fiber Inspector",
