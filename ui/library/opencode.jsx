@@ -33,7 +33,8 @@ export function RoutingConsole({ prefillApp = null, onClearPrefill }) {
   const overview = useQuery({
     queryKey: ["opencode", "overview"],
     queryFn: () => request("overview"),
-    refetchInterval: 5000,
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
     gcTime: 0,
   });
   if (overview.isPending) return <section className="console-section"><p role="status">正在读取控制中心配置…</p></section>;

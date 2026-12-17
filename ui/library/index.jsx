@@ -53,7 +53,8 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       return (await response.json()).value;
     },
     enabled: !isExtension,
-    refetchInterval: 10000,
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
     retry: false,
   });
 

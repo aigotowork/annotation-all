@@ -14,8 +14,8 @@ export class FeedbackDelivery {
   }
 
   receipt() { return this.observation.delivery(); }
-  decide({ round, action, note = "" }) {
-    return this.observation.agentTaskDecision({ round, action, note });
+  decide({ round, action, note = "", feedbackId }) {
+    return this.observation.agentTaskDecision({ round, action, note, ...(feedbackId ? { feedbackId } : {}) });
   }
 
   async review(sharing) {

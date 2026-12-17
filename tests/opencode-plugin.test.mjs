@@ -604,4 +604,18 @@ test("CLI backup and gc maintain SQLite health, and OpenCodeClient.probe rejects
   assert.ok(submitted.rootId);
   assert.ok(submitted.submissionId);
   assert.equal(submitted.task?.status, "unbound");
+
+  // Per-feedback item decision (resolve_item / reopen_item)
+  const handoff = await json(`${annotationUrl}/api/v1/opencode/handoff/${submitted.submissionId}`);
+  const snap = await json(handoff.taskUrl);
+  const fbId = snap.submission.feedback[0].id;
+  await json(handoff.taskUrl, {
+    round: 1, action: "report", requestId: "rep-item", summary: "Done",
+    replies: [{ feedbackId: fbId, body: "Fixed alignment" }],
+  });
+  const rootObj = await library.resource({ rootId: submitted.rootId, localPath: [] }).open();
+  const itemResolved = await rootObj.agentTaskDecision({ round: 1, action: "resolve_item", feedbackId: fbId });
+  assert.equal(itemResolved.task.itemDecisions[fbId], "resolved");
+  const itemReopened = await rootObj.agentTaskDecision({ round: 1, action: "reopen_item", feedbackId: fbId });
+  assert.equal(itemReopened.task.itemDecisions[fbId], "open");
 });

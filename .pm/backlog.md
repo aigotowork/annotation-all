@@ -8,7 +8,7 @@
 | B-002 | 扩展侧 `react-inspection.js` 与无扩展 `agent-inspect.js` 各自维护一套 React Fiber 采集实现 | 架构 · `extension/capture/` | **P1** | 契约 | 未提炼共享的 Fiber/DOM 采集核心模块，两份逻辑易漂移 | **closed** · 抽离 `extension/capture/fiber-core.js` |
 | B-003 | OpenCode 配置残留单引擎（`url`/`token`）与多引擎（`engines[]`）双轨字段 | 架构/遗留 · `server/agent-tasks.mjs`, `server/agent-api.mjs`, `ui/library/opencode.jsx` | **P1** | 模型 | 引入多引擎时为兼容旧结构保留顶层字段 | **closed** · 全链路收口单一 `engines[]` |
 | B-004 | `server/agent-api.mjs`（473 行）与 `server/agent-tasks.mjs`（615 行）职责过载 | 架构 · `server/agent-api.mjs`, `server/agent-tasks.mjs` | **P1** | 模型 | HTTP 路由、配对、引擎管理、绑定校验、后台轮询与持久化混杂 | **closed** · 拆出 `opencode-registry.mjs` 与 `task-dispatcher.mjs` |
-| B-005 | 服务端派发与前端刷新完全依赖多层定时轮询 | 架构 · `server/task-dispatcher.mjs`, `ui/library/*.jsx` | **P1** | 路线 | 无事件驱动唤醒机制，造成不必要的读竞争与延迟 | partial · 服务端已事件唤醒，前端 SSE/按需刷新待 M3 |
+| B-005 | 服务端派发与前端刷新完全依赖多层定时轮询 | 架构 · `server/task-dispatcher.mjs`, `ui/library/*.jsx` | **P1** | 路线 | 服务端已事件唤醒；前端收敛轮询频率、非活跃态停止轮询且关闭后台标签页轮询 | **closed** · 服务端事件唤醒 + 前端按需降频/停后台轮询 |
 | B-006 | `SqliteResourceRepository` 全局串行锁覆盖只读请求 | 架构 · `server/repository.mjs` | **P2** | 模型 | 读写共用单一 `#queue` | open · M3 |
 | B-007 | 无扩展 Agent（Headless/Playwright）采集与提交链路门槛高，与扩展体验割裂 | 使用场景 · `bin/annotation-all.mjs`, `server/agent-prompt.mjs` | **P0** | 路线 | 缺少无扩展一键采集提单 CLI 封装，Agent 需手写注入与 JSON 拼接 | **closed** · 新增 `annotation-all submit` CLI 并通过端到端测试 |
 | B-008 | 跨主机/Docker 部署下本机 `opencode pair` 受 `localRequest` 限制；扩展选项仅支持 IPv4 不支持主机名 | 使用场景 · `server/opencode-registry.mjs`, `ui/options.jsx` | **P1** | 路线 | 主机名与局域网本机配对均已放行 | **closed** · 主机名与局域网配对均已修复 |
@@ -22,7 +22,7 @@
 | B-016 | 缺少零克隆分发闭环（无 npm 发布清单、无扩展 ZIP 打包脚本、无多文件版本号一致性校验） | 功能缺失 · `package.json`, `extension/manifest.json`, `opencode-plugin/package.json` | **P0** | 路线 | 仍假设用户 `git clone` + `npm run build` | **closed** · `check:versions` + `package:extension` + `npm pack` 就绪 |
 | B-017 | 文档/UI 文案与真实契约不匹配（`README.md` 与 `page-api.d.ts` 冲突；`opencode.jsx` 漏列第 5 个插件工具） | 设置/契约不匹配 · `README.md`, `ui/library/opencode.jsx` | **P1** | 契约 | 契约变更后未同步校验所有文档与界面文案 | **closed** · 全部对齐 |
 | B-018 | 服务端缺少存储生命周期管理（无备份/GC CLI） | 功能缺失 · `bin/annotation-all.mjs` | **P1** | 模型 | 长期运行会导致 SQLite 持续膨胀，备份恢复停留在手工命令 | **closed** · 新增 `backup` / `gc` CLI 并测试通过 |
-| B-019 | 多条 `feedbackId` 仅支持整单验收/返工，缺少逐条验收状态与收件箱批量归档 | 功能缺失 · `server/agent-tasks.mjs`, `ui/library/delivery.jsx` | **P2** | 模型 | 验收粒度只建模到 Task 级，未建模到 Feedback Item 级 | open · M3 (T-304) |
+| B-019 | 多条 `feedbackId` 仅支持整单验收/返工，缺少逐条验收状态 | 功能缺失 · `server/agent-tasks.mjs`, `ui/library/delivery.jsx` | **P2** | 模型 | 新增 `agent_feedback_decisions` 表、`resolve_item`/`reopen_item` 契约与控制中心逐条验收按钮 | **closed** · 服务端 + 契约 + UI + 单测全通 |
 | B-020 | 扩展选项页 `ui/options.jsx` 无连通性测试且使用原生 `window.confirm` | 交互不友好 · `ui/options.jsx` | **P1** | 路线 | 改主机/端口后无法即时验证 | **closed** · 新增一键「测试连接」与内联二次确认 |
 | B-021 | 控制中心 `ui/library/opencode.jsx`（716 行）配置心智偏重，工作目录需手工输入绝对路径 | 交互不友好 · `ui/library/opencode.jsx` | **P1** | 路线 | 接入指南与路由表单混杂且强制手填目录 | **closed** · 拆出 `integration-guide.jsx`，目录可留空默认项目根目录 |
 | B-022 | 控制中心使用阻塞式原生 `window.confirm` | 交互不友好 · `ui/library/index.jsx` | **P1** | 路线 | 缺少统一的非阻塞二次确认 Dialog 原语 | **closed** · 替换为设计系统 `DialogShell` |

@@ -20,7 +20,7 @@ const statusLabels = {
 function pollInterval(query) {
   const result = query.state.data;
   if (!result) return false;
-  return ["queued", "dispatched", "running"].includes(result.task?.status) ? 3000 : 15000;
+  return ["queued", "dispatched", "running"].includes(result.task?.status) ? 4000 : false;
 }
 
 export function DeliveryPanel({ editor, defaultOpen = true, onOpenRouting }) {
@@ -98,8 +98,8 @@ function Dispatch({ delivery, draft, displayedReplies, defaultOpen, onOpenRoutin
       ? `Agent 已回复 · ${replies.length} 条`
       : "已提交 · 等待派发";
 
-  function decide(action) {
-    decision.mutate({ round: task.round, action, note: action === "continue" ? note.trim() : "" });
+  function decide(action, feedbackId) {
+    decision.mutate({ round: task.round, action, note: action === "continue" ? note.trim() : "", ...(feedbackId ? { feedbackId } : {}) });
   }
   async function copyHandoff() {
     if (!result?.id) return;
@@ -209,7 +209,14 @@ function Dispatch({ delivery, draft, displayedReplies, defaultOpen, onOpenRoutin
             </>
           )}
           <DeliveryArtifacts artifacts={artifacts} />
-          <DeliveryReplies replies={replies} displayedReplies={displayedReplies} />
+          <DeliveryReplies
+            replies={replies}
+            displayedReplies={displayedReplies}
+            itemDecisions={task?.itemDecisions}
+            canToggleItem={Boolean(task && ["review", "resolved"].includes(task.status))}
+            busy={busy}
+            onToggleItem={(feedbackId, resolved) => decide(resolved ? "reopen_item" : "resolve_item", feedbackId)}
+          />
           {task?.status === "unbound" && (
             <div className="dispatch-line">
               {onOpenRouting && (
@@ -341,7 +348,7 @@ function DeliveryArtifacts({ artifacts }) {
   );
 }
 
-function DeliveryReplies({ replies, displayedReplies }) {
+function DeliveryReplies({ replies, displayedReplies, itemDecisions = {}, canToggleItem = false, busy = false, onToggleItem }) {
   const visible = replies.filter((reply) => !displayedReplies.some((item) =>
     item.id === reply.id && item.requestId === reply.requestId));
   if (!visible.length) return null;
@@ -357,12 +364,25 @@ function DeliveryReplies({ replies, displayedReplies }) {
     <>
       {rounds.map((round) => {
         const list = groups.get(round);
-        const content = list.map((reply) => (
-          <div key={reply.requestId} className="dispatch-entry dispatch-reply">
-            <span>{reply.round && `第 ${reply.round} 轮 · `}Agent 回复{reply.feedbackId && ` #${reply.feedbackId}`}</span>
-            <p>{reply.body}</p>
-          </div>
-        ));
+        const content = list.map((reply) => {
+          const itemResolved = reply.feedbackId && itemDecisions?.[reply.feedbackId] === "resolved";
+          return (
+            <div key={reply.requestId} className="dispatch-entry dispatch-reply">
+              <div className="dispatch-line">
+                <span>
+                  {reply.round && `第 ${reply.round} 轮 · `}Agent 回复{reply.feedbackId && ` #${reply.feedbackId}`}
+                  {itemResolved && " · 已验收"}
+                </span>
+                {canToggleItem && round === latest && reply.feedbackId && onToggleItem && (
+                  <Action disabled={busy} onClick={() => onToggleItem(reply.feedbackId, itemResolved)}>
+                    {itemResolved ? "撤销验收" : "标记已验收"}
+                  </Action>
+                )}
+              </div>
+              <p>{reply.body}</p>
+            </div>
+          );
+        });
         if (rounds.length === 1 || round === latest) return <div key={round} className="dispatch-round-group">{content}</div>;
         return (
           <details key={round} className="dispatch-round-history">

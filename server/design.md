@@ -107,4 +107,4 @@
 
 - `POST /api/v1/agent/tasks/<token>/artifacts`：上传修复后验证截图（`image/png` / `image/jpeg` / `image/webp`，单张 ≤ 5 MiB，单轮 ≤ 12 张，按 `requestId` 幂等、SHA-256 复用 `submission_blobs`），供控制中心与 Before 证据并排验收；只读读取地址为 `GET /api/v1/library/artifacts/<hash>`。
 - `GET /api/v1/agent/guides/target-contract.md`：统一目标与证据契约（`TargetAdapter` / `TargetDescriptor`，为未来 Canvas 等渲染载体预留同一协议）。
-- 人工决策 `agentTaskDecision` 支持 `resolve`、`continue`、`retry`、`dispatch` 与 `reset_session`（重置 OpenCode 主控会话并重新派发）。
+- 人工决策 `agentTaskDecision` 支持 `resolve`、`continue`、`retry`、`dispatch`、`reset_session`（重置 OpenCode 主控会话并重新派发），以及逐条反馈验收 `resolve_item` / `reopen_item`（传入 `feedbackId`）。

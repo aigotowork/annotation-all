@@ -98,7 +98,8 @@ export function IntegrationGuide() {
   const diagnostics = useQuery({
     queryKey: ["opencode", "overview"],
     queryFn: fetchOverview,
-    refetchInterval: 5000,
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
     retry: false,
   });
   const pageIdentity = typeof window.appinfo === "object" && window.appinfo

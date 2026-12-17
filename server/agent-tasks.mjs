@@ -102,6 +102,13 @@ export class AgentTasks {
       size INTEGER NOT NULL,
       created_at TEXT NOT NULL,
       PRIMARY KEY (submission_id, round, hash)
+    );
+    CREATE TABLE IF NOT EXISTS agent_feedback_decisions (
+      submission_id TEXT NOT NULL REFERENCES submissions(id),
+      feedback_id TEXT NOT NULL,
+      status TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (submission_id, feedback_id)
     );`);
   }
 
@@ -192,6 +199,8 @@ export class AgentTasks {
     const updatedMs = Date.parse(row.updated_at);
     const ageMs = Number.isFinite(updatedMs) ? Math.max(0, Date.now() - updatedMs) : 0;
     const stalled = ["dispatched", "running"].includes(row.status) && ageMs >= 15 * 60 * 1000;
+    const itemRows = this.#db.prepare("SELECT feedback_id, status FROM agent_feedback_decisions WHERE submission_id=?").all(row.submission_id);
+    const itemDecisions = itemRows.length ? Object.fromEntries(itemRows.map((r) => [r.feedback_id, r.status])) : undefined;
     return {
       id: row.submission_id,
       status: row.status,
@@ -211,6 +220,7 @@ export class AgentTasks {
         workingDirectory: route.workingDirectory,
         agentName: route.agentName,
       } : null,
+      ...(itemDecisions && { itemDecisions }),
       ...(sessionId && { sessionId, sessionUrl }),
     };
   }
@@ -450,9 +460,21 @@ export class AgentTasks {
     }
   }
 
-  decide(id, { round, action, note }) {
+  decide(id, { round, action, note, feedbackId }) {
     const task = this.readBySubmission(id);
     if (!task || round !== task.round) conflict();
+    if ((action === "resolve_item" || action === "reopen_item") && ["review", "resolved"].includes(task.status)) {
+      const submission = this.#repository.submission(id);
+      if (!submission?.feedback?.some((item) => item.id === feedbackId)) {
+        throw new SubmissionError(400, "BAD_REQUEST", "feedbackId 不属于本次提交");
+      }
+      const itemStatus = action === "resolve_item" ? "resolved" : "open";
+      this.#db.prepare(`
+        INSERT OR REPLACE INTO agent_feedback_decisions (submission_id, feedback_id, status, updated_at)
+        VALUES (?, ?, ?, ?)
+      `).run(id, feedbackId, itemStatus, now());
+      return;
+    }
     if (action === "resolve" && task.status === "review") {
       this.#db.prepare("UPDATE agent_tasks SET status='resolved', progress='用户已确认解决', updated_at=? WHERE submission_id=?")
         .run(now(), id);

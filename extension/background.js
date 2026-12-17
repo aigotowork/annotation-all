@@ -143,7 +143,7 @@ async function injectAnnotation(target, mode) {
   const [installed] = await chrome.scripting.executeScript({ target, files: [
     "domain/random-id-runtime.js", "domain/annotation.js", "application/browser-session.js", "application/comment-references.js", "application/capture-region.js",
     "infrastructure/document-objects.js", "infrastructure/feedback-destinations.js", "ui-build/picker.js",
-    "capture/dom-capture.js", "capture/target-adapters.js", "capture/react-inspection.js", "application/component-structure.js", "application/page-drawing.js", "ui-build/layout.js", "ui-build/overlay-chrome.js", "preview.js", "overlay-style.js", "image-editor.js", "annotator.js",
+    "capture/dom-capture.js", "capture/target-adapters.js", "capture/react-inspection.js", "application/component-structure.js", "application/page-drawing.js", "ui-build/layout.js", "ui-build/overlay-chrome.js", "preview.js", "overlay-style.js", "overlay-dom.js", "image-editor-style.js", "image-editor.js", "annotator.js",
   ] });
   const documentTarget = { tabId, documentIds: [installed.documentId] };
   await chrome.scripting.executeScript({ target: documentTarget, world: "MAIN",

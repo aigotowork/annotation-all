@@ -17,8 +17,9 @@ const rootId = (value) => Boolean(new ResourceAddress(value));
 const replicaId = (value) => text(value) && /^[A-Za-z0-9]{12}$/.test(value);
 const sharing = (value) => record(value) && typeof value.react === "boolean" && typeof value.images === "boolean";
 const taskDecision = value => record(value) && Number.isSafeInteger(value.round) && value.round > 0 &&
-  ["resolve", "continue", "retry", "dispatch", "reset_session"].includes(value.action) &&
-  (value.action !== "continue" || (text(value.note) && value.note.trim().length > 0 && value.note.length <= 10000));
+  ["resolve", "continue", "retry", "dispatch", "reset_session", "resolve_item", "reopen_item"].includes(value.action) &&
+  (value.action !== "continue" || (text(value.note) && value.note.trim().length > 0 && value.note.length <= 10000)) &&
+  (!["resolve_item", "reopen_item"].includes(value.action) || (text(value.feedbackId) && value.feedbackId.trim().length > 0));
 const submission = (value) => sharing(value) && replicaId(value.id) && rootId(value.rootId) && key(value.stamp) && optional(appinfo)(value.appinfo);
 const replicaChange = (value) => record(value) && replicaId(value.replicaId) && Array.isArray(value.roots) && value.roots.length > 0 &&
   value.roots.every((root) => record(root) && rootId(root.rootId) && optional(key)(root.base) &&

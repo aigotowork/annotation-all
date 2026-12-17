@@ -35,7 +35,7 @@
 | T-301 | 增强扩展选项页与服务端主机名支持并去除 `window.confirm`（B-008, B-020, B-022） | A2, A4 | done | 选项页支持 `localhost`/`*.local`/IPv4、一键「测试连接」与内联二次确认；控制中心用 `DialogShell` 替换全部 `window.confirm`；服务端放行合法本机主机名 | `npm run build`、`npm test` 42/42、`npm run test:browser` 9/9 通过 | 消除阻塞原生弹窗与裸配置盲填 |
 | T-302 | 拆分 `ui/library/opencode.jsx`、允许目录留空默认项目根并修复跨机配对限制（B-008, B-021） | A2, A4 | done | 拆出 `ui/library/integration-guide.jsx`；绑定表单工作目录留空默认使用项目根目录；`localPairLink` 允许可信局域网调用 | `npm run build`、`npm test` 42/42、`npm run storybook:typecheck`、`npm run test:browser` 9/9 通过 | 路由与接入指南解耦，局域网配对与目录配置减负 |
 | T-303 | 无扩展采集与提单 CLI 一体化（B-007） | A2, A3 | done | 新增 `annotation-all submit`（支持 `--file` 或 `--target/--comment/--selector/--screenshot/--app-id` 自动编码 base64 提交入控制中心） | `tests/opencode-plugin.test.mjs` 新增 CLI `submit` 端到端测试通过（42/42） | 抹平无扩展 Headless Agent 提单门槛 |
-| T-304 | 补齐存储运维 CLI `backup`/`gc` 与逐条 `feedbackId` 验收（B-018, B-019） | A1, A4 | in_progress | `annotation-all backup` / `gc` 已落地并有自动化测试；剩余逐条 `feedbackId` 验收模型与 UI | `tests/opencode-plugin.test.mjs` backup/gc 测试通过（42/42） | 运维闭环完成，逐条验收待补 |
+| T-304 | 补齐存储运维 CLI `backup`/`gc` 与逐条 `feedbackId` 验收（B-018, B-019） | A1, A4 | done | `annotation-all backup` / `gc` 与 `resolve_item` / `reopen_item` 契约、SQLite 表、控制中心 UI 均已落地 | `tests/opencode-plugin.test.mjs` backup/gc/resolve_item 测试通过（44/44）、`npm run test:browser` 9/9 通过 | 运维与逐条验收闭环完成 |
 
 ## M4 · 异构项目实战、官网对齐与收敛发布
 
