@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { DatabaseSync } from "node:sqlite";
 import { decodeBinaries, encodeBinaries } from "../extension/infrastructure/stored-binaries.js";
 import { Submission, SubmissionError } from "./submission.mjs";
@@ -5,12 +6,15 @@ import { ResourceAddress } from "../extension/domain/resource-address.js";
 import { AgentTasks } from "./agent-tasks.mjs";
 
 export class SqliteResourceRepository {
-  #db;
-  #queue = Promise.resolve();
+  #writeDb;
+  #readDb = null;
+  #activeDb = new AsyncLocalStorage();
+  #writeQueue = Promise.resolve();
+  #readQueue = Promise.resolve();
 
   constructor(filename) {
-    this.#db = new DatabaseSync(filename);
-    this.#db.exec(`
+    this.#writeDb = new DatabaseSync(filename);
+    this.#writeDb.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA busy_timeout = 5000;
       CREATE TABLE IF NOT EXISTS roots (
@@ -35,8 +39,18 @@ export class SqliteResourceRepository {
       );
       CREATE INDEX IF NOT EXISTS collaboration_replies_feedback ON collaboration_replies(feedback_id);
     `);
-    this.agentTasks = new AgentTasks(this.#db, this);
+    const dbProxy = {
+      prepare: (sql) => this.#db.prepare(sql),
+      exec: (sql) => this.#db.exec(sql),
+    };
+    this.agentTasks = new AgentTasks(dbProxy, this);
+    if (filename && filename !== ":memory:") {
+      this.#readDb = new DatabaseSync(filename, { readOnly: true });
+      this.#readDb.exec("PRAGMA busy_timeout = 5000;");
+    }
   }
+
+  get #db() { return this.#activeDb.getStore() ?? this.#writeDb; }
 
   #get(sql, ...args) { return this.#db.prepare(sql).get(...args); }
   #run(sql, ...args) { return this.#db.prepare(sql).run(...args); }
@@ -57,22 +71,29 @@ export class SqliteResourceRepository {
     }));
   }
 
-  close() { this.#db.close(); }
+  close() {
+    this.#readDb?.close();
+    this.#writeDb.close();
+  }
 
-  // One request owns this connection until its library operations and receipt settle.
+  // WAL mode separates read-only queries onto a dedicated read connection so reads never block behind async writes.
   request(write, operation) {
-    const result = this.#queue.then(async () => {
-      this.#db.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
+    const useRead = !write && this.#readDb;
+    const db = useRead ? this.#readDb : this.#writeDb;
+    const queue = useRead ? this.#readQueue : this.#writeQueue;
+    const result = queue.then(() => this.#activeDb.run(db, async () => {
+      db.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
       try {
-        const result = await operation();
-        this.#db.exec("COMMIT");
-        return result;
+        const value = await operation();
+        db.exec("COMMIT");
+        return value;
       } catch (error) {
-        this.#db.exec("ROLLBACK");
+        db.exec("ROLLBACK");
         throw error;
       }
-    });
-    this.#queue = result.catch(() => {});
+    }));
+    if (useRead) this.#readQueue = result.catch(() => {});
+    else this.#writeQueue = result.catch(() => {});
     return result;
   }
 

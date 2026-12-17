@@ -4,12 +4,12 @@
 
 | ID | 问题 | 发现维度 / 位置 | 严重度 | 根因层级 | 根因分析 | 状态 / 去向 |
 | --- | --- | --- | --- | --- | --- | --- |
-| B-001 | `extension/annotator.js` 与 `extension/image-editor.js` 为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 已抽离 `dom-capture.js`、`overlay-dom.js`、`image-editor-style.js`（`annotator.js` 2216→1939 行，`image-editor.js` 1136→736 行），剩余评论卡/会话状态机可持续按需拆分 | partial · M1 (T-105) |
+| B-001 | `extension/annotator.js` 与 `extension/image-editor.js` 为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 抽离 `capture/dom-capture.js`、`overlay-dom.js`、`overlay-views.js`、`image-editor-style.js`、`image-editor-canvas.js`（`annotator.js` 2216→1606 行，`image-editor.js` 1136→634 行），采集/视图/画布与会话控制器边界清晰 | **closed** · M1 (T-105) |
 | B-002 | 扩展侧 `react-inspection.js` 与无扩展 `agent-inspect.js` 各自维护一套 React Fiber 采集实现 | 架构 · `extension/capture/` | **P1** | 契约 | 未提炼共享的 Fiber/DOM 采集核心模块，两份逻辑易漂移 | **closed** · 抽离 `extension/capture/fiber-core.js` |
 | B-003 | OpenCode 配置残留单引擎（`url`/`token`）与多引擎（`engines[]`）双轨字段 | 架构/遗留 · `server/agent-tasks.mjs`, `server/agent-api.mjs`, `ui/library/opencode.jsx` | **P1** | 模型 | 引入多引擎时为兼容旧结构保留顶层字段 | **closed** · 全链路收口单一 `engines[]` |
 | B-004 | `server/agent-api.mjs`（473 行）与 `server/agent-tasks.mjs`（615 行）职责过载 | 架构 · `server/agent-api.mjs`, `server/agent-tasks.mjs` | **P1** | 模型 | HTTP 路由、配对、引擎管理、绑定校验、后台轮询与持久化混杂 | **closed** · 拆出 `opencode-registry.mjs` 与 `task-dispatcher.mjs` |
 | B-005 | 服务端派发与前端刷新完全依赖多层定时轮询 | 架构 · `server/task-dispatcher.mjs`, `ui/library/*.jsx` | **P1** | 路线 | 服务端已事件唤醒；前端收敛轮询频率、非活跃态停止轮询且关闭后台标签页轮询 | **closed** · 服务端事件唤醒 + 前端按需降频/停后台轮询 |
-| B-006 | `SqliteResourceRepository` 全局串行锁覆盖只读请求 | 架构 · `server/repository.mjs` | **P2** | 模型 | 读写共用单一 `#queue` | open · M3 |
+| B-006 | `SqliteResourceRepository` 全局串行锁覆盖只读请求 | 架构 · `server/repository.mjs` | **P2** | 模型 | WAL 模式下通过 `AsyncLocalStorage` 拆分独立只读连接 `#readDb` 与 `#readQueue`，只读请求不再阻塞在异步写事务后 | **closed** · `tests/repository-wal.test.mjs` 验证通过 |
 | B-007 | 无扩展 Agent（Headless/Playwright）采集与提交链路门槛高，与扩展体验割裂 | 使用场景 · `bin/annotation-all.mjs`, `server/agent-prompt.mjs` | **P0** | 路线 | 缺少无扩展一键采集提单 CLI 封装，Agent 需手写注入与 JSON 拼接 | **closed** · 新增 `annotation-all submit` CLI 并通过端到端测试 |
 | B-008 | 跨主机/Docker 部署下本机 `opencode pair` 受 `localRequest` 限制；扩展选项仅支持 IPv4 不支持主机名 | 使用场景 · `server/opencode-registry.mjs`, `ui/options.jsx` | **P1** | 路线 | 主机名与局域网本机配对均已放行 | **closed** · 主机名与局域网配对均已修复 |
 | B-009 | 非 React 页面（Vue/原生 HTML/Canvas/跨源 iframe）与 Portal/Modal 动态节点定位退化 | 使用场景 · `extension/capture/`, `docs/contracts/target-evidence-contract.md` | **P1** | 契约 | 落地 `TargetAdapterRegistry` + `CanvasSceneAdapter` + `CrossOriginFrameAdapter` 并接入 `inspect.js` | **closed** · `extension/capture/target-adapters.js` |

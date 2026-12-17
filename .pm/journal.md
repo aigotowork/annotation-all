@@ -81,6 +81,21 @@
 - `npm run storybook:test`：**23 files, 130/130 pass**
 - `npm run test:browser`：**10/10 pass**
 
+## 2026-12-18 · Round 6：M1 彻底清零、浏览器测试死锁根治与 Phase 2（M5–M7）整体规划
+
+### 本轮完成
+- **清零 B-006**：`server/repository.mjs` 在 WAL 模式下基于 `AsyncLocalStorage` 引入独立只读连接 `#readDb` 与 `#readQueue`，新增 `tests/repository-wal.test.mjs` 验证只读请求不再阻塞在异步写事务后。
+- **清零 B-001（T-105 / M1 关门）**：抽离 `extension/image-editor-canvas.js`（`image-editor.js` 降至 634 行）、`extension/overlay-views.js` 与 `dom-capture.js` 锚点序列化（`annotator.js` 降至 1606 行），更新 `extension/background.js` 注入链与 `ImageEditorHarness.tsx`。
+- **根治浏览器测试 20 分钟挂起**：定位 `tests/browser/annotation-evidence.test.mjs` 中 `t.after(server.close)` 先于 `t.after(browser.close)` 注册，因 `node:test` 按 FIFO 执行清理钩子，`server.close()` 死等 Chromium HTTP keep-alive 连接释放。合并清理钩子并调用 `server.closeAllConnections?.()`，同时在 `package.json` 的 `test:browser` 增加 `--test-timeout=60000`。
+- **Phase 2 整体架构路线（M5–M7）**：跳出“发现一点修一点”，围绕「最高效迭代、维护与设计使用」落盘 M5（SSE 实时事件流 + Before/After 滑块对比 + 收件箱治理）、M6（Vue/WC 适配器 + 跨 Agent 统一 CLI + 页内复验叠加层）、M7（架构适配度门禁 `check:arch` + CI/CD 自动发版 + 效能健康看板）。
+
+### 全量门禁证据
+- `npm test`：**45/45 pass**
+- `npm run storybook:typecheck`：0 errors
+- `npm run storybook:test`：**23 files, 130/130 pass**
+- `npm run test:browser`：**10/10 pass**（32.4s）
+
+
 
 
 

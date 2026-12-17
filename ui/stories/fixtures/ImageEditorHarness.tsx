@@ -3,6 +3,7 @@ import "../../../extension/domain/random-id-runtime.js";
 import "../../../extension/infrastructure/document-objects.js";
 import "../../../extension/overlay-style.js";
 import "../../../extension/image-editor-style.js";
+import "../../../extension/image-editor-canvas.js";
 import "../../../extension/image-editor.js";
 
 export function ImageEditorHarness({ broken = false, edited = false }: { broken?: boolean; edited?: boolean }) {

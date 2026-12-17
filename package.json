@@ -35,7 +35,7 @@
     "example:react": "vite --config examples/react/vite.config.mjs",
     "example:react:build": "vite build --config examples/react/vite.config.mjs",
     "test": "node --test tests/*.test.*",
-    "test:browser": "npm run build && node --test --test-concurrency=1 tests/browser/*.test.mjs",
+    "test:browser": "npm run build && node --test --test-concurrency=1 --test-timeout=60000 tests/browser/*.test.mjs",
     "server": "node server/index.mjs",
     "storybook": "storybook dev --host 0.0.0.0 -p 6012",
     "storybook:build": "storybook build -o .cache/storybook",

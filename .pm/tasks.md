@@ -17,7 +17,7 @@
 | T-102 | 收口 OpenCode 配置为单一 `engines[]` 模型并清理过渡迁移补丁（B-003, B-014） | A1, A5 | done | 移除顶层 `url`/`token` 双轨、`#migrateRootHeaders`、`ALTER TABLE` 与 `annotation.autoSubmit` 双消息 | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 配置契约与消息通道单一无双轨 |
 | T-103 | 统一 React/DOM 采集核心并对齐文档与契约文案（B-002, B-017） | A1, A3 | done | 抽离 `extension/capture/fiber-core.js` 供扩展与 `inspect.js` 共享；修复 `README.md`、`server/design.md`、`opencode.jsx` 偏差 | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 消除两份 Fiber 采集漂移与文档不一致 |
 | T-104 | 拆分 `server/agent-api.mjs` 与 `server/agent-tasks.mjs` 领域聚合边界（B-004, B-005） | A5 | done | 抽离 `server/opencode-registry.mjs` 与事件唤醒 `server/task-dispatcher.mjs` | `npm test` 42/42、`npm run test:browser` 9/9 通过 | 路由、注册表、任务存储与异步派发解耦 |
-| T-105 | 拆分 `extension/annotator.js` 与 `extension/image-editor.js` 领域控制器（B-001） | A5 | in_progress | 已抽离 `extension/capture/dom-capture.js`（坐标/选择器/定位/细节采集）并全绿；剩余 `annotator.js` 评论卡与 `image-editor.js` 控制器拆分 | `npm test` 44/44、`npm run test:browser` 9/9 通过 | 首刀解耦落地，继续拆余下 UI 控制器 |
+| T-105 | 拆分 `extension/annotator.js` 与 `extension/image-editor.js` 领域控制器（B-001, B-006） | A5 | done | 抽离 `capture/dom-capture.js`、`overlay-dom.js`、`overlay-views.js`、`image-editor-style.js`、`image-editor-canvas.js`；`SqliteResourceRepository` 落地 WAL 独立只读连接（B-006） | `annotator.js` 2216→1606 行、`image-editor.js` 1136→634 行；`tests/repository-wal.test.mjs` 通过；`npm test` 45/45、`storybook:test` 130/130、`test:browser` 10/10 全绿 | M1 全部收口，Phase 1 25/25 Backlog 清零 |
 
 ## M2 · 外部依赖隔离与零摩擦分发
 
@@ -43,4 +43,28 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | T-401 | 补齐可插拔 `TargetAdapter` 与可选 Console/Network 证据采集（B-009, B-010） | A1, A3 | done | 落地 `extension/capture/target-adapters.js`（`TargetAdapterRegistry`、`CanvasSceneAdapter`、`CrossOriginFrameAdapter`、`RuntimeEvidenceCollector`），接入扩展与 `inspect.js` | `tests/target-adapters.test.mjs` 新增 2 项单测通过（44/44）、`npm run test:browser` 9/9 通过 | 非 React / Canvas / 跨源 iframe 边界提示与运行时错误采集就位 |
 | T-402 | 执行 4 类异构项目接入实验与干净分发盲测 | A1–A4 | done | 复杂 SPA、严格 CSP Monorepo、无 OpenCode 外部 Agent + 干净 `npm pack`、非 React Canvas/iframe 全部实测通过并沉淀永久回归测试 | `tests/browser/heterogeneous-intake.test.mjs`、`verify-clean-dist.mjs`、`.pm/experiments/2026-12-18-heterogeneous-and-clean-dist.md` | 暴露并修复严格 CSP 下 `inspect.js` 注入指引 |
-| T-403 | 刷新官网 `site/` 叙事、商店权限材料与全量工程门禁收口（B-015, B-025） | A2, A4, A5 | done | `site/` 旧叙事 0 残留；`docs/chrome-web-store-review.md` 就位；8 项工程门禁全绿 | `test` 44/44、`storybook:test` 130/130、`test:browser` 10/10、`build:site` 通过 | 对外叙事与发布门禁 100% 对齐 |
+| T-403 | 刷新官网 `site/` 叙事、商店权限材料与全量工程门禁收口（B-015, B-025） | A2, A4, A5 | done | `site/` 旧叙事 0 残留；`docs/chrome-web-store-review.md` 就位；8 项工程门禁全绿 | `test` 45/45、`storybook:test` 130/130、`test:browser` 10/10、`build:site` 通过 | 对外叙事与发布门禁 100% 对齐 |
+
+## M5 · 实时双向状态与极致验收体验（Phase 2）
+
+| ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-501 | 服务端 SSE 事件流 `/api/v1/events` 与控制中心实时失效订阅 | A1, A4 | todo | 任务入队/派发/进度/产物/报告/决策即时推送，控制中心彻底移除定时轮询 | — | 规划就绪 |
+| T-502 | 控制中心 Before/After 滑块对比器与逐条 `feedbackId` 证据绑定 | A4 | todo | 支持并排/滑块对比 Before 与 After 截图，直接关联逐条验收状态 | — | 规划就绪 |
+| T-503 | 收件箱多维筛选（应用/状态/关键词）与批量归档 | A4 | todo | 高频多项目场景下快速过滤待验收/运行中/未绑定项并批量归档 | — | 规划就绪 |
+
+## M6 · 多框架采集生态与跨 Agent 零摩擦接入（Phase 2）
+
+| ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-601 | 补齐 Vue 3 / Web Component `TargetAdapter` 组件树与源码定位 | A1, A3 | todo | Vue 3 与 Shadow DOM 页面获得组件路径与源码定位，附浏览器回归测试 | — | 规划就绪 |
+| T-602 | 外部 Coding Agent 统一 CLI（`pull`/`progress`/`artifact`/`report`） | A2, A3 | todo | Claude Code / Cursor / Codex 无需手写 HTTP/curl，单命令完成接单与回写 | — | 规划就绪 |
+| T-603 | 扩展页内验收态叠加层（In-Page Verification Overlay） | A4 | todo | 在原网页直接查看 Agent 回复、状态与一键验收/返工，无需来回切页 | — | 规划就绪 |
+
+## M7 · 架构自守护与自动化发布流水线（Phase 2）
+
+| ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-701 | 架构适配度门禁脚本（契约同步/零私源/零硬编码 IP/单文件体积阈值） | A5 | todo | `npm run check:arch` 自动拦截架构退化与契约漂移 | — | 规划就绪 |
+| T-702 | GitHub Actions 全量 CI 与 Tag 自动发版（npm + 扩展 ZIP + Docker + 官网） | A2, A5 | todo | PR 全绿门禁 + 打标自动产出全部零克隆分发物 | — | 规划就绪 |
+| T-703 | 控制中心效能可观测面板（SQLite/Blob 健康、修复耗时、首轮通过率） | A1, A4 | todo | 用真实闭环指标驱动持续迭代，替代主观猜测 | — | 规划就绪 |

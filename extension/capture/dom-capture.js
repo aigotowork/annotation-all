@@ -118,6 +118,86 @@
     }
   }
 
+  function elementResource(element, id, { reactInspection, rect = bounds(element) } = {}) {
+    const root = element.getRootNode();
+    const component = reactInspection?.inspect(element)?.summary;
+    const style = getComputedStyle(element);
+    const locators = [];
+    if (element.id && root.querySelectorAll("#" + CSS.escape(element.id)).length === 1) {
+      locators.push({ strategy: "id", value: element.id });
+    }
+    locators.push({ strategy: "css", value: selectorFor(element) });
+    return {
+      id, kind: "dom-element", url: location.href, frame: element.ownerDocument === document ? "top" : element.ownerDocument.URL,
+      capturedAt: new Date().toISOString(), locators,
+      ...(component && { component }),
+      details: elementDetails(element, style),
+      observed: {
+        tag: element.localName, rect, previewColor: style.color,
+        previewBackground: style.backgroundColor === "rgba(0, 0, 0, 0)" ? undefined : style.backgroundColor,
+        accessibleName: element.getAttribute("aria-label")?.slice(0, 240) || undefined,
+        textExcerpt: (element.innerText || element.textContent || "").trim().slice(0, 240) || undefined,
+      },
+    };
+  }
+
+  function anchorFor(element, point, { resourceId, reactInspection }) {
+    if (!element || element === document.body || element === document.documentElement) {
+      const pagePoint = { x: point.x + scrollX, y: point.y + scrollY };
+      return { resourceId: resourceId(), kind: "point", element: null, pagePoint, capturePoint: point,
+        lastMaterial: 1, resources: [{ id: "1", kind: "viewport-point", url: location.href, point, scroll: { x: scrollX, y: scrollY } }] };
+    }
+    const rect = bounds(element);
+    const resource = elementResource(element, "1", { reactInspection, rect });
+    return {
+      resourceId: resourceId(),
+      capturePoint: point,
+      resources: [resource],
+      lastMaterial: 1,
+      elementResourceId: resource.id,
+      elementHandles: new Map([[resource.id, element]]),
+      kind: "element",
+      element,
+      text: resource.observed.textExcerpt || resource.observed.accessibleName || "",
+      offset: {
+        x: rect.width ? (point.x - rect.x) / rect.width : 0.5,
+        y: rect.height ? (point.y - rect.y) / rect.height : 0.5,
+      },
+    };
+  }
+
+  function geometry(anchor) {
+    if (anchor.kind === "point") {
+      return { point: { x: anchor.pagePoint.x - scrollX, y: anchor.pagePoint.y - scrollY }, rect: null };
+    }
+    if (!anchor.element?.isConnected || !anchor.element.getClientRects().length) {
+      return { point: null, rect: null };
+    }
+    const rect = bounds(anchor.element);
+    if (!rect.width || !rect.height) return { point: null, rect: null };
+    return { rect, point: { x: rect.x + anchor.offset.x * rect.width, y: rect.y + anchor.offset.y * rect.height } };
+  }
+
+  function publicResource({ dataUrl, previewDataUrl, capture, imageReview, ...entry }) {
+    return imageReview ? { ...entry, imageReview: {
+      ...imageReview,
+      attachments: imageReview.attachments.map(publicResource),
+    } } : entry;
+  }
+
+  function serialize(anchor, includeFiles = false) {
+    const resources = includeFiles ? anchor.resources : anchor.resources.map(publicResource);
+    return {
+      id: anchor.id,
+      label: anchor.label,
+      comment: anchor.comment,
+      styleChanges: anchor.changes ?? [],
+      resources,
+      lastMaterial: anchor.lastMaterial,
+      ...geometry(anchor),
+    };
+  }
+
   globalThis.AnnotationDomCapture = Object.freeze({
     pointInViewport,
     bounds,
@@ -126,5 +206,10 @@
     ElementLocator,
     elementDetails,
     elementAt,
+    elementResource,
+    anchorFor,
+    geometry,
+    publicResource,
+    serialize,
   });
 })();
