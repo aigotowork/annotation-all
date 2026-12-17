@@ -14,9 +14,16 @@
 | [experiments/](experiments/) | 用户走查、异构项目接入与 Agent 盲测实验记录 |
 | [journal.md](journal.md) | 迭代日志与系统性复盘 |
 
-## 当前快照（2026-12-18）
+## 当前快照（2026-12-18 · 收敛检查点）
 
-- **里程碑进度**：M0 完成；M1–M4 核心收口已落地 3 轮（25 项 Backlog 已关闭 **18 项**，含 4/5 项 P0），当前剩余 7 项（P0 1 项为 `annotator.js`/`image-editor.js` 剩余模块拆分）。
-- **最新全量验证（全绿）**：`npm run check:versions`、`npm run build`、`npm test`（44/44）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）。
-- **问题池概况**：25 项中 **18 项已关闭**，剩余 7 项（P0 1 项：B-001 剩余拆分；P1 4 项；P2 2 项），见 [backlog.md](backlog.md)。
-- **决策入口**：[ADR-001 统一产品治理工作台与单一真相源收口](decisions/ADR-001-governance-and-single-source-of-truth.md)。
+- **里程碑进度**：M0、M2、M3、M4 均已完成；M1 剩余 `extension/annotator.js` 进一步细拆（B-001 partial）与 `SqliteResourceRepository` 只读连接池（B-006 P2）作为后续结构优化项。
+- **全量工程门禁（8/8 全绿）**：
+  - `npm run check:versions`（v0.2.0 三端一致）
+  - `npm run build` + `npm run package:extension`（617,245 B + SHA-256）+ `npm run build:site`
+  - `npm pack` 干净隔离目录启动 + `doctor` + `submit` + 外部 Agent 闭环 + `backup`/`gc` 全通
+  - `npm test`：**44/44 pass**
+  - `npm run storybook:typecheck`：0 errors
+  - `npm run storybook:test`：**23 files, 130/130 pass**（含 a11y）
+  - `npm run test:browser`：**10/10 pass**（含严格 CSP Monorepo、非 React Canvas/iframe 与运行时 404 采集）
+- **问题池概况**：25 项中 **23 项已关闭**，剩余 2 项（B-001 partial、`annotator.js` 已从 2216 行降至 1939 行、`image-editor.js` 从 1136 行降至 736 行；B-006 P2），见 [backlog.md](backlog.md)。
+- **决策与实验**：[ADR-001](decisions/ADR-001-governance-and-single-source-of-truth.md)、[ADR-002](decisions/ADR-002-runtime-zero-deps-and-distribution.md)、[异构项目与干净分发实测报告](experiments/2026-12-18-heterogeneous-and-clean-dist.md)。

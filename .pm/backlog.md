@@ -4,7 +4,7 @@
 
 | ID | 问题 | 发现维度 / 位置 | 严重度 | 根因层级 | 根因分析 | 状态 / 去向 |
 | --- | --- | --- | --- | --- | --- | --- |
-| B-001 | `extension/annotator.js` 与 `extension/image-editor.js` 为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 已抽离 `dom-capture.js`，剩余评论卡渲染与图片编辑控制器待拆 | partial · M1 (T-105) |
+| B-001 | `extension/annotator.js` 与 `extension/image-editor.js` 为巨型过程式单体 | 架构 · `extension/annotator.js`, `extension/image-editor.js` | **P0** | 模型 | 已抽离 `dom-capture.js`、`overlay-dom.js`、`image-editor-style.js`（`annotator.js` 2216→1939 行，`image-editor.js` 1136→736 行），剩余评论卡/会话状态机可持续按需拆分 | partial · M1 (T-105) |
 | B-002 | 扩展侧 `react-inspection.js` 与无扩展 `agent-inspect.js` 各自维护一套 React Fiber 采集实现 | 架构 · `extension/capture/` | **P1** | 契约 | 未提炼共享的 Fiber/DOM 采集核心模块，两份逻辑易漂移 | **closed** · 抽离 `extension/capture/fiber-core.js` |
 | B-003 | OpenCode 配置残留单引擎（`url`/`token`）与多引擎（`engines[]`）双轨字段 | 架构/遗留 · `server/agent-tasks.mjs`, `server/agent-api.mjs`, `ui/library/opencode.jsx` | **P1** | 模型 | 引入多引擎时为兼容旧结构保留顶层字段 | **closed** · 全链路收口单一 `engines[]` |
 | B-004 | `server/agent-api.mjs`（473 行）与 `server/agent-tasks.mjs`（615 行）职责过载 | 架构 · `server/agent-api.mjs`, `server/agent-tasks.mjs` | **P1** | 模型 | HTTP 路由、配对、引擎管理、绑定校验、后台轮询与持久化混杂 | **closed** · 拆出 `opencode-registry.mjs` 与 `task-dispatcher.mjs` |
@@ -27,5 +27,5 @@
 | B-021 | 控制中心 `ui/library/opencode.jsx`（716 行）配置心智偏重，工作目录需手工输入绝对路径 | 交互不友好 · `ui/library/opencode.jsx` | **P1** | 路线 | 接入指南与路由表单混杂且强制手填目录 | **closed** · 拆出 `integration-guide.jsx`，目录可留空默认项目根目录 |
 | B-022 | 控制中心使用阻塞式原生 `window.confirm` | 交互不友好 · `ui/library/index.jsx` | **P1** | 路线 | 缺少统一的非阻塞二次确认 Dialog 原语 | **closed** · 替换为设计系统 `DialogShell` |
 | B-023 | 强耦合 OpenCode V2 私有内部 API，无版本能力探测 | 外部依赖 · `server/opencode.mjs` | **P0** | 契约 | 直接把上游内部实现写死，升级缺乏握手检测 | **closed** · 新增 `OpenCodeClient.probe()` 与版本校验 |
-| B-024 | `Dockerfile` 单阶段打入全部 devDependencies；`package.json` 依赖外部 GitHub tarball `storyfeedback` | 外部依赖 · `Dockerfile`, `package.json` | **P1** | 路线 | 生产镜像已多阶段零依赖化；开发期 `storyfeedback` tarball 待收口 | partial · Dockerfile 已完成，tarball 待 T-204 |
-| B-025 | `package-lock.json` 混入私有镜像源 URL；扩展 `<all_urls>` 权限在商店审核面临高阻力 | 外部依赖 · `package-lock.json`, `extension/manifest.json` | **P1** | 路线 | 锁文件源污染与商店权限最小化评估待收口 | open · M2/M4 (T-204, T-403) |
+| B-024 | `Dockerfile` 单阶段打入全部 devDependencies；`package.json` 依赖外部 GitHub tarball `storyfeedback` | 外部依赖 · `Dockerfile`, `package.json` | **P1** | 路线 | 两阶段零 `node_modules` Docker 已落地，ADR-002 明确 `storyfeedback` 隔离于开发期 Storybook | **closed** · 多阶段 Docker + ADR-002 |
+| B-025 | `package-lock.json` 混入私有镜像源 URL；扩展 `<all_urls>` 权限在商店审核面临高阻力 | 外部依赖 · `package-lock.json`, `docs/chrome-web-store-review.md` | **P1** | 路线 | 418 处私有镜像源替换为官方 npm registry，补齐商店权限最小化与零云端隐私审核文档 | **closed** · 锁文件洁净 + 商店审核说明就位 |

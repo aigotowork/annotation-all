@@ -26,7 +26,7 @@
 | T-201 | 隔离 OpenCode V2 协议版本探测与错误边界（B-023） | A3, A5 | done | `OpenCodeClient.probe()` 校验主版本并返回 `protocol`/`capabilities`，低版本抛 `OPENCODE_UNSUPPORTED_VERSION` | `tests/opencode-plugin.test.mjs` 新增 probe 断言通过（42/42） | 协议握手显式化 |
 | T-202 | 重构多阶段精简 Dockerfile 与去硬编码部署文档（B-012, B-024） | A2, A5 | done | 多阶段零 `node_modules` 生产镜像 + HEALTHCHECK；`docs/deployment-docker.md` 去除 `192.168.10.9`/`49374`/`app_annotation-data` | `Dockerfile` 与 `docs/deployment-docker.md` 重写完成 | 生产部署无开发依赖与临时机耦合 |
 | T-203 | 建立单一版本源、扩展打包脚本与 npm CLI 分发清单（B-012, B-016） | A2, A5 | done | `scripts/package-extension.mjs` 校验三端版本并产出 ZIP + SHA-256；`build-site.mjs` 动态校验；`package.json` 就绪 `npm pack` | `check:versions`、`package:extension`、`build:site`、`npm pack --dry-run`（603.7 kB）全绿 | 零克隆分发基础打通 |
-| T-204 | 清理 `package-lock.json` 私有源与 `storyfeedback` 外部 tarball 风险（B-024, B-025） | A5 | todo | 评估并收口锁文件公共源与开发期外部 tarball 依赖 | — | 待下一批次推进 |
+| T-204 | 清理 `package-lock.json` 私有源与外部依赖边界（B-024, B-025） | A5 | done | 418 处 `mirrors.tencent.com` 替换为 `registry.npmjs.org`；写入 ADR-002 隔离 `storyfeedback` 开发态边界；补齐 `docs/chrome-web-store-review.md`；`npm pack` 干净环境实测通过 | `grep mirrors.tencent.com package-lock.json` 0 命中；`verify-clean-dist.mjs` 全通 | 锁文件洁净、运行时零外部依赖 |
 
 ## M3 · 交互打磨与核心场景补齐
 
@@ -42,5 +42,5 @@
 | ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
 | T-401 | 补齐可插拔 `TargetAdapter` 与可选 Console/Network 证据采集（B-009, B-010） | A1, A3 | done | 落地 `extension/capture/target-adapters.js`（`TargetAdapterRegistry`、`CanvasSceneAdapter`、`CrossOriginFrameAdapter`、`RuntimeEvidenceCollector`），接入扩展与 `inspect.js` | `tests/target-adapters.test.mjs` 新增 2 项单测通过（44/44）、`npm run test:browser` 9/9 通过 | 非 React / Canvas / 跨源 iframe 边界提示与运行时错误采集就位 |
-| T-402 | 执行 4 类异构项目接入实验与陌生 Agent 盲测 | A1–A4 | todo | 复杂 SPA、Monorepo、外部 Agent、非 React 4 类实验报告落盘 `.pm/experiments/` | — | 待下一批次推进 |
-| T-403 | 刷新官网 `site/` 叙事并完成连续两轮收敛审视（B-015, B-025） | A2, A4, A5 | in_progress | `site/index.html` 与 `site/app.js` 已清除全部旧 MCP/SSE/Webhook 叙事并通过 `build:site`；剩余商店审核材料与连续两轮终审 | `grep site/` 旧词 0 命中；`npm run build:site` 通过 | 官网叙事 100% 对齐 V2 |
+| T-402 | 执行 4 类异构项目接入实验与干净分发盲测 | A1–A4 | done | 复杂 SPA、严格 CSP Monorepo、无 OpenCode 外部 Agent + 干净 `npm pack`、非 React Canvas/iframe 全部实测通过并沉淀永久回归测试 | `tests/browser/heterogeneous-intake.test.mjs`、`verify-clean-dist.mjs`、`.pm/experiments/2026-12-18-heterogeneous-and-clean-dist.md` | 暴露并修复严格 CSP 下 `inspect.js` 注入指引 |
+| T-403 | 刷新官网 `site/` 叙事、商店权限材料与全量工程门禁收口（B-015, B-025） | A2, A4, A5 | done | `site/` 旧叙事 0 残留；`docs/chrome-web-store-review.md` 就位；8 项工程门禁全绿 | `test` 44/44、`storybook:test` 130/130、`test:browser` 10/10、`build:site` 通过 | 对外叙事与发布门禁 100% 对齐 |

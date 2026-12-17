@@ -172,7 +172,7 @@ export class AgentTaskPrompt {
         "     await window.annotation.session.flush();",
         "     const receipt = await window.annotation.session.submit();",
         "     ```",
-        `   - **通道 B（无扩展兜底，当 \`typeof window.annotation === 'undefined'\` 时，例如独立 Headless / Ego Browser / Playwright 环境）**：先在页面上下文注入/执行 \`${guidesRoot}/inspect.js\`，调用 \`window.AnnotationAgentInspect.inspectTarget('<CSS选择器>')\` 自动提取完整 \`target\`（含 DOM rect、details、React \`component.componentPath\` / \`source\` 与 Fiber \`diagnostic\` 树），再向 \`POST ${guidesBaseUrl.replace(/\/+$/, "")}/api/v1/agent/submissions\` 提交结构化反馈与本地截图：`,
+        `   - **通道 B（无扩展兜底，当 \`typeof window.annotation === 'undefined'\` 时，例如独立 Headless / Ego Browser / Playwright 环境）**：先加载 \`${guidesRoot}/inspect.js\`（严格 CSP 页面请使用 Playwright \`page.addInitScript({ content })\` 而非内联 \`addScriptTag\`），调用 \`window.AnnotationAgentInspect.inspectTarget('<CSS选择器>')\` 提取完整 \`target\`（含 DOM rect、details、React \`component.componentPath\` / \`source\`、Fiber \`diagnostic\` 树及 Canvas/iframe \`targetDescriptor\`），再用 \`npx annotation-all submit\` 或 \`POST ${guidesBaseUrl.replace(/\/+$/, "")}/api/v1/agent/submissions\` 提交结构化反馈与本地截图：`,
         "     ```json",
         "     {",
         "       \"url\": \"<当前页面 URL>\",",

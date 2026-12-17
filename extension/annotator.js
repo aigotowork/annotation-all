@@ -6,7 +6,7 @@
     globalThis.AnnotationDeliveryAdapters;
   const { pointInViewport, bounds, center, selectorFor, ElementLocator, elementDetails, elementAt } =
     globalThis.AnnotationDomCapture;
-  const { colorHex, node, button, icon, iconButton, dragHandle } = globalThis.AnnotationOverlayDom;
+  const { colorHex, node, button, icon, iconButton, dragHandle, place, placePanel, imageThumbnail, createRegionPicker } = globalThis.AnnotationOverlayDom;
   const references = globalThis.CommentReferences;
   const resourceId = globalThis.annotationRandomId;
   const reactInspection = new globalThis.AnnotationReactInspection();
@@ -1287,24 +1287,6 @@
     return imageEditor;
   }
 
-  function imageThumbnail(entry) {
-    const thumbnail = node("canvas", "resource-thumbnail");
-    thumbnail.width = 84;
-    thumbnail.height = 64;
-    const source = entry.previewDataUrl || entry.dataUrl;
-    const comma = source.indexOf(",");
-    const bytes = Uint8Array.from(atob(source.slice(comma + 1)), (char) => char.charCodeAt(0));
-    createImageBitmap(new Blob([bytes], { type: source.slice(5, source.indexOf(";")) })).then((bitmap) => {
-      const scale = Math.min(thumbnail.width / bitmap.width, thumbnail.height / bitmap.height);
-      const width = bitmap.width * scale;
-      const height = bitmap.height * scale;
-      thumbnail.getContext("2d").drawImage(bitmap, (thumbnail.width - width) / 2,
-        (thumbnail.height - height) / 2, width, height);
-      bitmap.close();
-    }).catch(() => {});
-    return thumbnail;
-  }
-
   function removeResource(editor, entry) {
     editor.resources = editor.resources.filter(({ id }) => id !== entry.id);
     overlay.input.value = overlay.input.value.replaceAll(materialMention(entry), "");
@@ -1404,46 +1386,6 @@
     render();
   }
 
-  function createRegionPicker() {
-    const surface = node("div", "capture-region");
-    const frame = node("div", "capture-region-frame");
-    surface.setAttribute("aria-label", "拖动选择截图范围，按 Esc 取消");
-    surface.tabIndex = -1;
-    surface.append(frame, node("span", "capture-region-guide", "拖动选择截图范围 · Esc 取消"));
-    let start = null;
-    const point = (event) => ({
-      x: Math.max(0, Math.min(innerWidth, event.clientX)),
-      y: Math.max(0, Math.min(innerHeight, event.clientY)),
-    });
-    surface.addEventListener("pointerdown", (event) => {
-      if (!event.isTrusted || event.button !== 0 || start) return;
-      event.preventDefault();
-      start = point(event);
-      frame.hidden = true;
-      surface.setPointerCapture(event.pointerId);
-    });
-    surface.addEventListener("pointermove", (event) => {
-      if (!start) return;
-      const box = captureRegion.rectangle(start, point(event));
-      place(frame, box.x, box.y);
-      frame.style.width = box.width + "px";
-      frame.style.height = box.height + "px";
-      frame.hidden = false;
-    });
-    surface.addEventListener("pointerup", (event) => {
-      if (!event.isTrusted || !start) return;
-      const box = captureRegion.rectangle(start, point(event));
-      start = null;
-      frame.hidden = true;
-      if (box.width < 8 || box.height < 8) return;
-      interaction.set("selection");
-      void captureScreenshot(box);
-    });
-    surface.addEventListener("lostpointercapture", () => { start = null; frame.hidden = true; });
-    frame.hidden = true;
-    return surface;
-  }
-
   function beginRegion() {
     if (!canCapture()) return;
     interaction.set("region");
@@ -1482,7 +1424,10 @@
     const markerLayer = node("div", "markers");
     const draftResources = node("div");
     draftResources.setAttribute("aria-hidden", "true");
-    const regionPicker = createRegionPicker();
+    const regionPicker = createRegionPicker(captureRegion, (box) => {
+      interaction.set("selection");
+      void captureScreenshot(box);
+    });
     const statusNotice = node("div", "notice");
     statusNotice.setAttribute("role", "status");
     const clearDraft = () => {
@@ -1661,17 +1606,6 @@
       deleteNote, adjustment, elementBar, elementLabel, properties, footer,
        resourceList, draftResources, cancelCompact, styleScope, resourceNote, resourceNoteTitle, resourceNoteInput,
       libraryPicker: picker, ink, layoutPanel };
-  }
-
-  function place(element, x, y) {
-    element.style.left = x + "px";
-    element.style.top = y + "px";
-  }
-
-  function placePanel(element, x, y) {
-    const { width, height } = element.getBoundingClientRect();
-    place(element, Math.max(8, Math.min(x, innerWidth - width - 8)),
-      Math.max(8, Math.min(y, innerHeight - height - 8)));
   }
 
   function markerLayout() {

@@ -60,5 +60,27 @@
 - **T-401（B-009, B-010）**：落地 `extension/capture/target-adapters.js`（`TargetAdapterRegistry`、`CanvasSceneAdapter`、`CrossOriginFrameAdapter`、`RuntimeEvidenceCollector`），同时接入扩展注入链与自托管 `/api/v1/agent/guides/inspect.js`，补齐 `tests/target-adapters.test.mjs`。
 - **验证证据**：`npm run check:versions`、`npm run build`、`npm test`（44/44）、`npm run storybook:typecheck`、`npm run test:browser`（9/9）全绿。
 
+## 2026-12-18 · Round 4 & 5：方法论自检、M2/M3/M4 收敛与异构/干净分发实测
+
+### 本轮完成
+- **方法论自检与升级**：修正 `.pm/methodology.md` 第 7 条，明确禁止批次间停下来汇报等待确认，形成连续自主推进闭环。
+- **M1 / M3 收口（commit `bdfa36e`）**：
+  - 抽离 `extension/overlay-dom.js`（含 `imageThumbnail`、`createRegionPicker`、`placePanel` 等）与 `extension/image-editor-style.js`，`annotator.js` 降至 1939 行、`image-editor.js` 降至 736 行。
+  - 落地逐条 `feedbackId` 验收（`agent_feedback_decisions` 表、`resolve_item`/`reopen_item` 契约与控制中心按钮）。
+  - 控制中心前端轮询降频并在非活跃态/后台标签页停止轮询。
+- **M2 / M4 收口**：
+  - 标准化 `package-lock.json` 418 处 `mirrors.tencent.com` 为 `registry.npmjs.org`，写入 `ADR-002` 与 `docs/chrome-web-store-review.md`。
+  - 实测 `npm pack` 解压到干净隔离目录启动服务、`doctor`、`submit`、外部 Agent 闭环、`backup`/`gc` 全通（611.3 kB，零 `node_modules`）。
+  - 新增永久浏览器回归测试 `tests/browser/heterogeneous-intake.test.mjs`（严格 CSP Monorepo + 非 React Portal/Canvas/跨源 iframe + 404 运行时错误采集），暴露并回写「严格 CSP 页面须用 `page.addInitScript` 注入 `inspect.js`」到自托管指南与 Prompt。
+
+### 全量门禁证据（8/8 全绿）
+- `npm run check:versions`：v0.2.0 三端一致
+- `npm run build` + `npm run package:extension`（617,245 B）+ `npm run build:site`
+- `npm test`：**44/44 pass**
+- `npm run storybook:typecheck`：0 errors
+- `npm run storybook:test`：**23 files, 130/130 pass**
+- `npm run test:browser`：**10/10 pass**
+
+
 
 
