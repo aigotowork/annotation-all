@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
-import { basename, dirname, extname, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { createLibraryServer } from "../server/index.mjs";
 import { lanAddress } from "../server/agent-api.mjs";
@@ -15,16 +16,20 @@ function parseArgs(argv) {
     if (arg.startsWith("--")) {
       const eq = arg.indexOf("=");
       if (eq > 2) {
-        flags[arg.slice(2, eq)] = arg.slice(eq + 1);
+        const key = arg.slice(2, eq);
+        const val = arg.slice(eq + 1);
+        if (flags[key] !== undefined) flags[key] = Array.isArray(flags[key]) ? [...flags[key], val] : [flags[key], val];
+        else flags[key] = val;
       } else {
         const key = arg.slice(2);
         const next = argv[i + 1];
+        let val = true;
         if (next !== undefined && !next.startsWith("--")) {
-          flags[key] = next;
+          val = next;
           i++;
-        } else {
-          flags[key] = true;
         }
+        if (flags[key] !== undefined) flags[key] = Array.isArray(flags[key]) ? [...flags[key], val] : [flags[key], val];
+        else flags[key] = val;
       }
     } else {
       positionals.push(arg);
@@ -63,6 +68,18 @@ function printHelp() {
 
   annotation-all submit [--file <payload.json> | --target <pageUrl> --comment "..."] [--title "..."] [--selector "..."] [--screenshot <img.png>] [--app-id <id>] [--name <displayName>] [--url http://127.0.0.1:4400]
       无扩展一键向控制中心提交结构化视觉反馈与截图（自动编码 base64 并返回提交回执与任务状态）。
+
+  annotation-all pull <taskUrl> [--out-dir <dir>]
+      拉取任务快照 JSON；指定 --out-dir 时自动下载全部授权附件到本地目录。
+
+  annotation-all progress <taskUrl> --round <n> --message "..." [--action progress|blocked|failed]
+      向控制中心上报实时修复进度、阻塞状态或失败原因（供外部 Agent 零样板调用）。
+
+  annotation-all artifact <taskUrl> --round <n> --file <after.png> [--caption "..."] [--feedback-id <id>]
+      上传修复后的 After 验证截图到控制中心。
+
+  annotation-all report <taskUrl> --round <n> --summary "..." --reply <feedbackId=body> [--reply ...]
+      提交最终修复报告与逐条 feedbackId 回复，将任务流转至 review 验收态。
 
   annotation-all backup [--db annotation-library.sqlite] --out <backup-file>
       使用 SQLite Online Backup API 导出一致性热备份（服务运行期间安全）。
@@ -337,6 +354,99 @@ async function cmdSubmit(flags) {
   console.log(JSON.stringify(receipt, null, 2));
 }
 
+async function cmdPull(positionals, flags) {
+  const taskUrl = String(positionals[1] || flags.task || "").trim().replace(/\/+$/, "");
+  if (!taskUrl) {
+    console.error("错误: 请提供任务能力链接，例如 annotation-all pull http://127.0.0.1:4400/api/v1/agent/tasks/<token>");
+    process.exit(1);
+  }
+  const snap = await fetchJson(taskUrl);
+  const downloaded = [];
+  if (typeof flags["out-dir"] === "string" && flags["out-dir"].trim()) {
+    const outDir = resolve(flags["out-dir"].trim());
+    mkdirSync(outDir, { recursive: true });
+    for (const att of snap?.submission?.attachments ?? []) {
+      if (!att?.hash) continue;
+      const item = await fetchJson(`${taskUrl}/attachments/${att.hash}`);
+      const safeName = (att.name || `${att.hash.slice(0, 12)}.bin`).replace(/[^A-Za-z0-9._-]/g, "_");
+      const filePath = join(outDir, `${att.hash.slice(0, 8)}-${safeName}`);
+      writeFileSync(filePath, Buffer.from(item.base64, "base64"));
+      downloaded.push({ hash: att.hash, name: att.name, filePath });
+    }
+  }
+  console.log(JSON.stringify({ ...snap, ...(downloaded.length ? { downloadedAttachments: downloaded } : {}) }, null, 2));
+}
+
+async function cmdProgress(positionals, flags) {
+  const taskUrl = String(positionals[1] || flags.task || "").trim().replace(/\/+$/, "");
+  const round = Number(flags.round || 1);
+  const action = String(flags.action || "progress").trim();
+  const progress = String(flags.message || flags.progress || "").trim();
+  if (!taskUrl || !progress || !["progress", "blocked", "failed"].includes(action)) {
+    console.error("错误: 用法 annotation-all progress <taskUrl> --round <n> --message \"...\" [--action progress|blocked|failed]");
+    process.exit(1);
+  }
+  const result = await fetchJson(taskUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ round, action, progress, requestId: String(flags["request-id"] || randomUUID()) }),
+  });
+  console.log(JSON.stringify(result, null, 2));
+}
+
+async function cmdArtifact(positionals, flags) {
+  const taskUrl = String(positionals[1] || flags.task || "").trim().replace(/\/+$/, "");
+  const round = Number(flags.round || 1);
+  const file = String(flags.file || "").trim();
+  if (!taskUrl || !file) {
+    console.error("错误: 用法 annotation-all artifact <taskUrl> --round <n> --file <after.png> [--caption \"...\"] [--feedback-id <id>]");
+    process.exit(1);
+  }
+  const abs = resolve(file);
+  const bytes = readFileSync(abs);
+  const result = await fetchJson(`${taskUrl}/artifacts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      round,
+      requestId: String(flags["request-id"] || randomUUID()),
+      name: basename(abs),
+      mimeType: inferMimeType(abs),
+      base64: bytes.toString("base64"),
+      ...(typeof flags.caption === "string" && flags.caption.trim() ? { caption: flags.caption.trim() } : {}),
+      ...(typeof flags["feedback-id"] === "string" && flags["feedback-id"].trim() ? { feedbackId: flags["feedback-id"].trim() } : {}),
+    }),
+  });
+  console.log(JSON.stringify(result, null, 2));
+}
+
+async function cmdReport(positionals, flags) {
+  const taskUrl = String(positionals[1] || flags.task || "").trim().replace(/\/+$/, "");
+  const round = Number(flags.round || 1);
+  const summary = String(flags.summary || "").trim();
+  let replies = [];
+  if (typeof flags["replies-file"] === "string" && flags["replies-file"].trim()) {
+    replies = JSON.parse(readFileSync(resolve(flags["replies-file"].trim()), "utf8"));
+  } else if (flags.reply) {
+    const raw = Array.isArray(flags.reply) ? flags.reply : [flags.reply];
+    replies = raw.map((item) => {
+      const sep = String(item).indexOf("=");
+      if (sep <= 0) throw new Error(`无效的 --reply 参数（需 feedbackId=body）: ${item}`);
+      return { feedbackId: String(item).slice(0, sep).trim(), body: String(item).slice(sep + 1).trim() };
+    });
+  }
+  if (!taskUrl || !summary || !replies.length) {
+    console.error("错误: 用法 annotation-all report <taskUrl> --round <n> --summary \"...\" --reply <feedbackId=body>");
+    process.exit(1);
+  }
+  const result = await fetchJson(taskUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ round, action: "report", summary, replies, requestId: String(flags["request-id"] || randomUUID()) }),
+  });
+  console.log(JSON.stringify(result, null, 2));
+}
+
 async function cmdBackup(flags) {
   const dbPath = resolve(String(flags.db || process.env.ANNOTATION_DB || "annotation-library.sqlite"));
   const outPath = flags.out ? resolve(String(flags.out)) : "";
@@ -416,6 +526,14 @@ if (!command || command === "help" || flags.help || flags.h) {
   await cmdReview(positionals, flags);
 } else if (command === "submit") {
   await cmdSubmit(flags);
+} else if (command === "pull") {
+  await cmdPull(positionals, flags);
+} else if (command === "progress") {
+  await cmdProgress(positionals, flags);
+} else if (command === "artifact") {
+  await cmdArtifact(positionals, flags);
+} else if (command === "report") {
+  await cmdReport(positionals, flags);
 } else if (command === "backup") {
   await cmdBackup(flags);
 } else if (command === "gc") {

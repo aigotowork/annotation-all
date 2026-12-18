@@ -11,6 +11,7 @@ import { SqliteResourceRepository } from "./repository.mjs";
 import { SubmissionError } from "./submission.mjs";
 import { agentRequest, lanAddress, PendingPairs, startDispatch } from "./agent-api.mjs";
 import { agentGuideCatalog } from "./agent-guide.mjs";
+import { ServerEventBus } from "./event-bus.mjs";
 import { OpenCodeError } from "./opencode.mjs";
 
 const libraryErrorStatus = new Map([
@@ -48,6 +49,7 @@ async function readRequest(request) {
 export function createLibraryServer({ filename }) {
   const repository = new SqliteResourceRepository(filename);
   const pairs = new PendingPairs();
+  const events = new ServerEventBus();
   const library = new ResourceLibrary(repository);
   const ready = repository.request(true, () => repository.transact("readwrite", async (records) => {
     for (const { rootId } of await records.headers()) new ResourceAddress(rootId);
@@ -60,7 +62,9 @@ export function createLibraryServer({ filename }) {
   async function handle(request) {
     if (request.url.startsWith("/api/v1/opencode/") || request.url.startsWith("/api/v1/agent/")) {
       await ready;
-      return JSON.stringify({ value: await agentRequest(repository, request, readRequest, pairs, library, () => dispatcher?.wake()) });
+      return JSON.stringify({
+        value: await agentRequest(repository, request, readRequest, pairs, library, () => dispatcher?.wake(), (event, payload) => events.publish(event, payload)),
+      });
     }
     if (request.method !== "POST" || request.url !== "/api/v1/library") {
       request.resume();
@@ -88,9 +92,13 @@ export function createLibraryServer({ filename }) {
         ? await library.format(body.args[0], `http://${request.headers.host}`)
         : await dispatchLibrary(library, body, command);
       const response = JSON.stringify({ value });
-      if (write) repository.recordReceipt(key, hash, response);
+      if (write) {
+        repository.recordReceipt(key, hash, response);
+        events.publish("library.changed", { operation: body.operation });
+      }
       if (write && ["submit", "submitPageDraft", "applyReplicaChange", "agentTaskDecision"].includes(body.operation)) {
         dispatcher?.wake();
+        events.publish("task.changed", { operation: body.operation });
       }
       return response;
     });
@@ -116,6 +124,10 @@ export function createLibraryServer({ filename }) {
       if (origin && origin !== `http://${reqHost}` && !extension) throw new HttpError(403, "FORBIDDEN", "跨站请求被拒绝");
       if (request.method === "GET" && ["/", "/library"].includes(request.url)) {
         response.writeHead(308, { Location: "/library/" }).end();
+        return;
+      }
+      if (request.method === "GET" && request.url.split("?")[0] === "/api/v1/events") {
+        events.subscribe(response);
         return;
       }
       const guideRawMatch = request.method === "GET" && request.url.split("?")[0].match(/^\/api\/v1\/agent\/guides\/([A-Za-z0-9_-]+\.(?:md|d\.ts|js))$/);
@@ -186,8 +198,16 @@ export function createLibraryServer({ filename }) {
       }));
     }
   });
-  dispatcher = startDispatch(server, repository, ready);
-  server.on("close", () => repository.close());
+  dispatcher = startDispatch(server, repository, ready, (payload) => events.publish("task.changed", payload));
+  const originalClose = server.close.bind(server);
+  server.close = (callback) => {
+    events.close();
+    return originalClose(callback);
+  };
+  server.on("close", () => {
+    events.close();
+    repository.close();
+  });
   return server;
 }
 

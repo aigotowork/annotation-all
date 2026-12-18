@@ -23,7 +23,7 @@ import { startDispatch } from "./task-dispatcher.mjs";
 
 export { lanAddress, PendingPairs, startDispatch };
 
-export async function agentRequest(repository, request, read, pairs, library = null, onWake = null) {
+export async function agentRequest(repository, request, read, pairs, library = null, onWake = null, onEvent = null) {
   const tasks = repository.agentTasks;
   const baseUrl = `http://${request.headers.host}`;
   const path = request.url.split("?")[0];
@@ -76,6 +76,8 @@ export async function agentRequest(repository, request, read, pairs, library = n
     const published = await library.publish((address) => intake.buildResource(address.rootId));
     const delivery = await library.submit(published.address, published.stamp, { images: true, react: true });
     onWake?.();
+    onEvent?.("library.changed", { rootId: published.address.rootId });
+    onEvent?.("task.changed", { submissionId: delivery.id, status: delivery.task?.status ?? "unbound" });
     return {
       rootId: published.address.rootId,
       stamp: published.stamp,
@@ -86,8 +88,14 @@ export async function agentRequest(repository, request, read, pairs, library = n
   }
   if (request.method === "POST" && match && !match[3]) {
     const { body, bytes } = await read(request);
-    if (match[4] === "artifacts") return repository.request(true, () => tasks.uploadArtifact(match[1], body, bytes));
-    return repository.request(true, () => tasks.update(match[1], body, bytes));
+    if (match[4] === "artifacts") {
+      const result = await repository.request(true, () => tasks.uploadArtifact(match[1], body, bytes));
+      onEvent?.("task.changed", { action: "artifact", feedbackId: body?.feedbackId ?? null });
+      return result;
+    }
+    const result = await repository.request(true, () => tasks.update(match[1], body, bytes));
+    onEvent?.("task.changed", { action: body?.action ?? "update", status: result?.status ?? null });
+    return result;
   }
   if (request.method === "POST" && path === "/api/v1/opencode/pair") {
     const { body } = await read(request);
@@ -107,6 +115,7 @@ export async function agentRequest(repository, request, read, pairs, library = n
     await repository.request(true, () => repository.transact("readwrite", (records) => records.setting("opencode-config", next)));
     pairs.remove(body.pairId);
     onWake?.();
+    onEvent?.("task.changed", { action: "engine.upsert" });
     return publicConfig(next);
   }
   if (request.method === "DELETE" && engineDeleteMatch) {
@@ -141,6 +150,7 @@ export async function agentRequest(repository, request, read, pairs, library = n
     await repository.request(true, () => repository.transact("readwrite", (records) => records.setting("opencode-config", config)));
     if (body?.pairId) pairs.remove(body.pairId);
     if (config.enabled) onWake?.();
+    onEvent?.("task.changed", { action: "config.update" });
     return publicConfig(config);
   }
   if (request.method === "PUT" && path === "/api/v1/opencode/bindings") {
@@ -162,6 +172,7 @@ export async function agentRequest(repository, request, read, pairs, library = n
       records.setting("opencode-config", { ...config, bindings: checked })));
     if (body?.pairId) pairs.remove(body.pairId);
     if (config.enabled) onWake?.();
+    onEvent?.("task.changed", { action: "bindings.update" });
     return checked;
   }
   if (request.method === "POST" && ["/api/v1/opencode/test", "/api/v1/opencode/agents"].includes(path)) {

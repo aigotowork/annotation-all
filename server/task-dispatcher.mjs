@@ -23,15 +23,17 @@ export class TaskDispatcher {
   #server;
   #repository;
   #ready;
+  #onEvent;
   #stopped = false;
   #running = false;
   #pendingWake = false;
   #timer = null;
 
-  constructor(server, repository, ready) {
+  constructor(server, repository, ready, onEvent = null) {
     this.#server = server;
     this.#repository = repository;
     this.#ready = ready;
+    this.#onEvent = onEvent;
   }
 
   start() {
@@ -73,9 +75,15 @@ export class TaskDispatcher {
         if (!await current()) return true;
         await client.prompt({ sessionID: job.sessionID, messageID: job.messageID, text: job.prompt });
       }
-      if (!this.#stopped) await this.#repository.request(true, () => tasks.dispatched(job));
+      if (!this.#stopped) {
+        await this.#repository.request(true, () => tasks.dispatched(job));
+        this.#onEvent?.({ action: "dispatched", submissionId: job.id });
+      }
     } catch (error) {
-      if (!this.#stopped) await this.#repository.request(true, () => tasks.failed(job, error.message));
+      if (!this.#stopped) {
+        await this.#repository.request(true, () => tasks.failed(job, error.message));
+        this.#onEvent?.({ action: "failed", submissionId: job.id });
+      }
     }
     return true;
   }
@@ -100,6 +108,6 @@ export class TaskDispatcher {
   }
 }
 
-export function startDispatch(server, repository, ready) {
-  return new TaskDispatcher(server, repository, ready).start();
+export function startDispatch(server, repository, ready, onEvent = null) {
+  return new TaskDispatcher(server, repository, ready, onEvent).start();
 }

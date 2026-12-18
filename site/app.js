@@ -128,7 +128,7 @@
   let pins = createInitialPins();
   let selectedTargetId = 'status-delay';
   let viewMode = 'annotate'; // 'annotate' | 'react' | 'wireframe'
-  let outputTab = 'markdown'; // 'markdown' | 'mcp'
+  let outputTab = 'markdown'; // 'markdown' | 'agent'
 
   const mockBrowser = document.getElementById('mock-browser');
   const reactTreeBar = document.getElementById('react-tree-bar');
@@ -194,7 +194,7 @@
     return lines.join('\n').trim();
   }
 
-  function buildMcpOutput() {
+  function buildAgentTaskOutput() {
     const payload = {
       taskUrl: 'http://127.0.0.1:4400/api/v1/agent/tasks/Ab12Cd34Ef56',
       guidesUrl: 'http://127.0.0.1:4400/api/v1/agent/guides',
@@ -316,7 +316,7 @@
 
     // 5. Update live structured output
     if (outputCode) {
-      outputCode.textContent = outputTab === 'markdown' ? buildMarkdownOutput() : buildMcpOutput();
+      outputCode.textContent = outputTab === 'markdown' ? buildMarkdownOutput() : buildAgentTaskOutput();
     }
     if (outputHint) {
       outputHint.textContent =
@@ -387,7 +387,7 @@
       if (!activePin) return;
       activePin.note = e.target.value;
       if (outputCode) {
-        outputCode.textContent = outputTab === 'markdown' ? buildMarkdownOutput() : buildMcpOutput();
+        outputCode.textContent = outputTab === 'markdown' ? buildMarkdownOutput() : buildAgentTaskOutput();
       }
     });
   }
@@ -477,7 +477,7 @@ node bin/annotation-all.mjs start --host 0.0.0.0 --port 4400
 
 # 访问控制中心：http://127.0.0.1:4400/library/`
     },
-    mcp: {
+    agent: {
       title: '零污染接入 OpenCode 或任意外部 Coding Agent',
       desc: '无需向全局安装 Skill。在页面声明 window.appinfo 即可自动路由给 OpenCode；也可在控制中心一键复制任务包交给 Claude Code / Cursor / Codex 回写状态与 After 截图。',
       lang: 'js · appinfo & guides',

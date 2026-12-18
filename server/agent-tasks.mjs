@@ -148,9 +148,33 @@ export class AgentTasks {
 
   stats() {
     const rows = this.#db.prepare("SELECT status, count(*) AS count FROM agent_tasks GROUP BY status").all();
+    const counts = Object.fromEntries(rows.map(({ status, count }) => [status, count]));
+    const resolvedRows = this.#db.prepare(`
+      SELECT t.round, t.updated_at AS resolvedAt, json_extract(s.snapshot, '$.createdAt') AS createdAt
+      FROM agent_tasks t
+      JOIN submissions s ON s.id = t.submission_id
+      WHERE t.status = 'resolved'
+    `).all();
+    const firstRoundResolved = resolvedRows.filter((row) => row.round === 1).length;
+    const durations = resolvedRows
+      .map((row) => (Date.parse(row.resolvedAt) - Date.parse(row.createdAt)) / 60000)
+      .filter((minutes) => Number.isFinite(minutes) && minutes >= 0);
+    const avgResolutionMinutes = durations.length
+      ? Math.round((durations.reduce((sum, v) => sum + v, 0) / durations.length) * 10) / 10
+      : null;
+    const storage = {
+      submissions: this.#db.prepare("SELECT count(*) AS c FROM submissions").get().c,
+      artifacts: this.#db.prepare("SELECT count(*) AS c FROM agent_artifacts").get().c,
+      blobs: this.#db.prepare("SELECT count(*) AS c FROM submission_blobs").get().c,
+      blobBytes: this.#db.prepare("SELECT coalesce(sum(length(bytes)), 0) AS b FROM submission_blobs").get().b,
+      receipts: this.#db.prepare("SELECT count(*) AS c FROM receipts").get().c,
+    };
     return {
       total: rows.reduce((sum, row) => sum + row.count, 0),
-      counts: Object.fromEntries(rows.map(({ status, count }) => [status, count])),
+      counts,
+      firstRoundPassRate: resolvedRows.length ? Math.round((firstRoundResolved / resolvedRows.length) * 100) : null,
+      avgResolutionMinutes,
+      storage,
     };
   }
 

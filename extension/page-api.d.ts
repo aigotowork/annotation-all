@@ -33,6 +33,11 @@ export interface AnnotationSessionHandle {
     rootId: string;
     submissionId: string | null;
   }>;
+  delivery(address?: { rootId: string; localPath: string[] }): Promise<Record<string, unknown> | null>;
+  decide(
+    decision: { round: number; action: "resolve" | "continue" | "retry" | "dispatch" | "reset_session" | "resolve_item" | "reopen_item"; note?: string; feedbackId?: string },
+    address?: { rootId: string; localPath: string[] },
+  ): Promise<Record<string, unknown>>;
 }
 
 export interface AnnotationToolbarHandle {

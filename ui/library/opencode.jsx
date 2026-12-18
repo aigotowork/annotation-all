@@ -324,14 +324,19 @@ export function OpenCodeForm({
           </div>
         </div>
 
-        {stats?.total > 0 && (
+        {(stats?.total > 0 || stats?.storage) && (
           <div className="opencode-stats">
-            <strong>任务总览 · {stats.total} 项</strong>
+            <strong>
+              任务总览 · {stats.total} 项
+              {stats.firstRoundPassRate !== null && stats.firstRoundPassRate !== undefined && ` · 首轮通过率 ${stats.firstRoundPassRate}%`}
+              {stats.avgResolutionMinutes !== null && stats.avgResolutionMinutes !== undefined && ` · 平均修复 ${stats.avgResolutionMinutes} 分钟`}
+            </strong>
             <p>
               {Object.entries(statusNames)
                 .filter(([key]) => stats.counts[key])
                 .map(([key, name]) => `${name} ${stats.counts[key]}`)
-                .join(" · ")}
+                .join(" · ") || "暂无任务"}
+              {stats.storage && ` · 存储 ${stats.storage.submissions} 提交 / ${stats.storage.artifacts} 验证图 / ${(stats.storage.blobBytes / (1024 * 1024)).toFixed(2)} MiB`}
             </p>
           </div>
         )}

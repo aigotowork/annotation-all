@@ -73,6 +73,7 @@ export function Catalog({
   selected,
   autoFocus = false,
   renderRowActions,
+  onBatchRemove = undefined,
   inboxMode = false,
 }) {
   const [text, setText] = useState("");
@@ -183,6 +184,14 @@ export function Catalog({
         <div className="inbox-title">
           <h2>{scope ? "内部素材" : "反馈收件箱"}</h2>
           <span>{rows?.length ?? 0}</span>
+          {!scope && onBatchRemove && Array.isArray(rows) && rows.some((r) => r.task?.status === "resolved") && (
+            <Action
+              className="catalog-button"
+              onClick={() => onBatchRemove(rows.filter((r) => r.task?.status === "resolved").map((r) => r.address))}
+            >
+              清理已解决（{rows.filter((r) => r.task?.status === "resolved").length}）
+            </Action>
+          )}
         </div>
       )}
       {scope ? (

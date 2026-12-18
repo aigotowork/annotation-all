@@ -177,6 +177,18 @@
       if (!address) throw new Error("当前草稿没有可提交的内容");
       return { address, rootId: address.rootId, submissionId: lastSubmissionId };
     }
+    async delivery(address = lastSubmissionAddress) {
+      if (!address) return null;
+      const observation = await materials.library.resource(address).open();
+      if (observation.state === "missing" || !observation.delivery) return null;
+      return observation.delivery();
+    }
+    async decide(decision, address = lastSubmissionAddress) {
+      if (!address) throw new Error("当前页面尚无已提交的反馈任务");
+      const observation = await materials.library.resource(address).open();
+      if (observation.state === "missing" || !observation.agentTaskDecision) throw new Error("找不到对应的已提交反馈");
+      return observation.agentTaskDecision(decision);
+    }
   }
 
   class Selection extends DocumentObject {

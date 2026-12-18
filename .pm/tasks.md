@@ -49,22 +49,22 @@
 
 | ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-501 | 服务端 SSE 事件流 `/api/v1/events` 与控制中心实时失效订阅 | A1, A4 | todo | 任务入队/派发/进度/产物/报告/决策即时推送，控制中心彻底移除定时轮询 | — | 规划就绪 |
-| T-502 | 控制中心 Before/After 滑块对比器与逐条 `feedbackId` 证据绑定 | A4 | todo | 支持并排/滑块对比 Before 与 After 截图，直接关联逐条验收状态 | — | 规划就绪 |
-| T-503 | 收件箱多维筛选（应用/状态/关键词）与批量归档 | A4 | todo | 高频多项目场景下快速过滤待验收/运行中/未绑定项并批量归档 | — | 规划就绪 |
+| T-501 | 服务端 SSE 事件流 `/api/v1/events` 与控制中心实时失效订阅 | A1, A4 | done | 新增 `server/event-bus.mjs`、`GET /api/v1/events` 与控制中心 `EventSource` 订阅，移除 Web 控制中心定时轮询 | `tests/server-events.test.mjs` 通过（46/46）、`test:browser` 10/10（24.3s） | 毫秒级实时刷新且优雅停服 |
+| T-502 | 控制中心 Before/After 滑块对比器与逐条 `feedbackId` 证据绑定 | A4 | done | 新增 `ui/library/before-after.jsx` 支持滑块/并排/网格三种对比视图并接入 `DeliveryPanel` | `npm run build`、`storybook:typecheck`、`storybook:test` 130/130 通过 | 视觉验收直观对比 |
+| T-503 | 收件箱多维筛选（应用/状态/关键词）与批量归档 | A4 | done | 收件箱支持应用/状态/关键词筛选与「清理已解决」批量删除（`DialogShell` 二次确认） | `storybook:typecheck`、`test:browser` 10/10 通过 | 高频多项目收件箱治理就位 |
 
 ## M6 · 多框架采集生态与跨 Agent 零摩擦接入（Phase 2）
 
 | ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-601 | 补齐 Vue 3 / Web Component `TargetAdapter` 组件树与源码定位 | A1, A3 | todo | Vue 3 与 Shadow DOM 页面获得组件路径与源码定位，附浏览器回归测试 | — | 规划就绪 |
-| T-602 | 外部 Coding Agent 统一 CLI（`pull`/`progress`/`artifact`/`report`） | A2, A3 | todo | Claude Code / Cursor / Codex 无需手写 HTTP/curl，单命令完成接单与回写 | — | 规划就绪 |
-| T-603 | 扩展页内验收态叠加层（In-Page Verification Overlay） | A4 | todo | 在原网页直接查看 Agent 回复、状态与一键验收/返工，无需来回切页 | — | 规划就绪 |
+| T-601 | 补齐 Vue 3 / Web Component `TargetAdapter` 组件树与源码定位 | A1, A3 | done | `VueComponentAdapter` 与 `WebComponentAdapter` 接入 `TargetAdapterRegistry` 并覆盖单测 | `tests/target-adapters.test.mjs` 通过（47/47） | 非 React 技术栈同样获得组件层级与源码定位 |
+| T-602 | 外部 Coding Agent 统一 CLI（`pull`/`progress`/`artifact`/`report`） | A2, A3 | done | `bin/annotation-all.mjs` 落地 4 个闭环子命令并同步 `resolver/SKILL.md` | `tests/cli-agent-loop.test.mjs` 端到端闭环通过 | Claude Code / Cursor / Codex 零样板接单回写 |
+| T-603 | 扩展页内验收态叠加层与页内复验 API（In-Page Verification） | A4 | done | `window.annotation.session.delivery()` 与 `decide()` 落地并同步 `page-api.d.ts` | `npm run build`、`test:browser` 10/10 通过 | 原网页内可直接复验与验收/返工 |
 
 ## M7 · 架构自守护与自动化发布流水线（Phase 2）
 
 | ID | 标题 | 关联锚点 | 状态 | 验收标准 | 证据 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-701 | 架构适配度门禁脚本（契约同步/零私源/零硬编码 IP/单文件体积阈值） | A5 | todo | `npm run check:arch` 自动拦截架构退化与契约漂移 | — | 规划就绪 |
-| T-702 | GitHub Actions 全量 CI 与 Tag 自动发版（npm + 扩展 ZIP + Docker + 官网） | A2, A5 | todo | PR 全绿门禁 + 打标自动产出全部零克隆分发物 | — | 规划就绪 |
-| T-703 | 控制中心效能可观测面板（SQLite/Blob 健康、修复耗时、首轮通过率） | A1, A4 | todo | 用真实闭环指标驱动持续迭代，替代主观猜测 | — | 规划就绪 |
+| T-701 | 架构适配度门禁脚本（契约同步/零私源/零硬编码 IP/单文件体积阈值） | A5 | done | `npm run check:arch` 落地并清零 `site/` 残留 `mcp` 标识符 | `npm run check:arch` 0 regressions 通过 | 架构退化自动化拦截 |
+| T-702 | GitHub Actions 全量 CI 与 Tag 自动发版（npm + 扩展 ZIP + Docker + 官网） | A2, A5 | done | 新增 `.github/workflows/ci.yml` 与 `release.yml` 覆盖全量门禁与 tag 发版 | CI/Release YAML 落盘并对齐本地 9 项门禁命令 | 零手工发版流水线就位 |
+| T-703 | 控制中心效能可观测面板（SQLite/Blob 健康、修复耗时、首轮通过率） | A1, A4 | done | `stats()` 新增首轮通过率、平均修复耗时与存储健康统计并在控制中心展示 | `npm run build`、`test` 47/47、`storybook:test` 130/130 通过 | 闭环指标可观测 |

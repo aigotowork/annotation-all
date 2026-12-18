@@ -95,6 +95,31 @@
 - `npm run storybook:test`：**23 files, 130/130 pass**
 - `npm run test:browser`：**10/10 pass**（32.4s）
 
+## 2026-12-18 · Round 7 & 8：Phase 2（M5–M7）全面落地与最终收敛
+
+### 本轮完成
+- **M5（实时双向状态与极致验收体验）**：
+  - 新增 `server/event-bus.mjs` 暴露 `GET /api/v1/events` SSE 事件流并在 `server.close()` 主动断开长连接；控制中心 `ui/library/index.jsx` 与 `delivery.jsx` 切换为 `EventSource` 实时失效，消除 Web 控制中心定时轮询。
+  - 新增 `ui/library/before-after.jsx` 滑块/并排/网格三视图 Before/After 对比器；收件箱 `ui/catalog.jsx` 新增「清理已解决」批量清理（`DialogShell` 确认）。
+- **M6（多框架采集生态与跨 Agent 零摩擦接入）**：
+  - `extension/capture/target-adapters.js` 新增 `VueComponentAdapter`（Vue 3/2 层级与 `__file` 源码定位）与 `WebComponentAdapter`（Shadow Host 链与 `slot`）。
+  - `bin/annotation-all.mjs` 新增外部 Agent 零样板闭环 CLI：`pull`（支持 `--out-dir` 下载附件）、`progress`、`artifact`、`report`，并同步 `skills/annotation-all-resolver/SKILL.md`。
+  - `extension/annotator.js` 与 `extension/page-api.d.ts` 新增页内复验接口 `session.delivery()` 与 `session.decide()`。
+- **M7（架构自守护与自动化发布流水线）**：
+  - 新增 `scripts/check-arch.mjs`（`npm run check:arch`），首次运行即捕获并清零 `site/` 中残留的 `data-output="mcp"` / `buildMcpOutput` 标识符。
+  - 新增 `.github/workflows/ci.yml` 与 `.github/workflows/release.yml`。
+  - `server/agent-tasks.mjs#stats()` 扩展首轮通过率、平均修复耗时与 SQLite/Blob 存储健康统计，接入控制中心 `ui/library/opencode.jsx`。
+
+### 最终收敛全量门禁证据（9/9 全绿）
+- `npm run check:arch`：0 regressions
+- `npm run check:versions`：v0.2.0
+- `npm run build` + `npm run package:extension`（623,215 B）+ `npm run build:site`
+- `npm test`：**47/47 pass**
+- `npm run storybook:typecheck`：0 errors
+- `npm run storybook:test`：**23 files, 130/130 pass**
+- `npm run test:browser`：**10/10 pass**（25.5s）
+
+
 
 
 

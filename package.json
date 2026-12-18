@@ -28,6 +28,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:site": "node scripts/build-site.mjs",
+    "check:arch": "node scripts/check-arch.mjs",
     "check:versions": "node scripts/package-extension.mjs --check-versions",
     "package:extension": "node scripts/package-extension.mjs",
     "prepack": "npm run check:versions && npm run build",

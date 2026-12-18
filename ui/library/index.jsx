@@ -53,10 +53,28 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
       return (await response.json()).value;
     },
     enabled: !isExtension,
-    refetchInterval: 30000,
-    refetchIntervalInBackground: false,
     retry: false,
   });
+
+  useEffect(() => {
+    if (isExtension || typeof EventSource !== "function") return;
+    const stream = new EventSource("/api/v1/events");
+    const onLibraryChanged = () => {
+      void workspace.cache.invalidateQueries({ queryKey: ["catalog"] });
+    };
+    const onTaskChanged = () => {
+      void workspace.cache.invalidateQueries({ queryKey: ["catalog"] });
+      void workspace.cache.invalidateQueries({ queryKey: ["delivery"] });
+      void workspace.cache.invalidateQueries({ queryKey: ["opencode"] });
+    };
+    stream.addEventListener("library.changed", onLibraryChanged);
+    stream.addEventListener("task.changed", onTaskChanged);
+    return () => {
+      stream.removeEventListener("library.changed", onLibraryChanged);
+      stream.removeEventListener("task.changed", onTaskChanged);
+      stream.close();
+    };
+  }, [workspace, isExtension]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -378,6 +396,28 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
           connection={workspace.connection}
           selected={editor?.address && addressKey(editor.address)}
           onSelect={({ address }) => actions.open({ address })}
+          onBatchRemove={(addresses) => {
+            setConfirmDialog({
+              title: `批量清理 ${addresses.length} 条已解决反馈`,
+              detail: `确认删除这 ${addresses.length} 条已解决反馈及其收纳的证据？此操作不可撤销。`,
+              confirmLabel: "确认清理",
+              onConfirm: () => {
+                setConfirmDialog(null);
+                void run(async () => {
+                  for (const addr of addresses) {
+                    const obs = await workspace.library.resource(addr).open();
+                    if (obs.state !== "missing") await obs.remove();
+                  }
+                  void workspace.refreshCatalog();
+                  if (editor?.address && addresses.some((a) => addressKey(a) === addressKey(editor.address))) {
+                    setEditor(null);
+                    history.replaceState(null, "", location.pathname);
+                  }
+                  setStatus(`已清理 ${addresses.length} 条已解决反馈`);
+                });
+              },
+            });
+          }}
           renderRowActions={(row) => {
             const key = addressKey(row.address);
             const isCopied = copiedKey === key;

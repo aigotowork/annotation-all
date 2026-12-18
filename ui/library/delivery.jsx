@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Copy, ExternalLink, Link2, RefreshCw, Send } from "lucide-react";
-import { Action } from "../catalog.jsx";
+import { Action, addressKey } from "../catalog.jsx";
 import { Checkbox } from "../design-system/index.ts";
+import { BeforeAfterCompare } from "./before-after.jsx";
 import { copyTextToClipboard } from "./clipboard.js";
 import { FeedbackDelivery } from "./delivery.js";
 
@@ -18,9 +19,34 @@ const statusLabels = {
 };
 
 function pollInterval(query) {
+  if (typeof window !== "undefined" && window.location?.protocol !== "chrome-extension:" && typeof EventSource === "function") {
+    return false;
+  }
   const result = query.state.data;
   if (!result) return false;
   return ["queued", "dispatched", "running"].includes(result.task?.status) ? 4000 : false;
+}
+
+function extractBeforeImages(editor) {
+  const images = [];
+  const seen = new Set();
+  const add = (url, label) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    images.push({ url, label });
+  };
+  for (const child of editor.snapshot?.children ?? []) {
+    if (child.kind === "image" && child.address) {
+      const key = addressKey(child.address);
+      add(`/api/v1/library/resources/${key}.png`, child.title || `#${key}`);
+    }
+  }
+  for (const ev of editor.savedEvidence ?? []) {
+    if (ev.kind === "image" && ev.data?.content) {
+      add(`data:${ev.data.mimeType || "image/png"};base64,${ev.data.content}`, ev.data.name || "原图");
+    }
+  }
+  return images;
 }
 
 export function DeliveryPanel({ editor, defaultOpen = true, onOpenRouting }) {
@@ -32,13 +58,14 @@ export function DeliveryPanel({ editor, defaultOpen = true, onOpenRouting }) {
       delivery={delivery}
       defaultOpen={defaultOpen}
       onOpenRouting={onOpenRouting}
+      beforeImages={extractBeforeImages(editor)}
       draft={editor.hasDraft || editor.stale}
       displayedReplies={editor.snapshot?.replies ?? editor.snapshot?.children?.flatMap((child) => child.replies ?? []) ?? []}
     />
   );
 }
 
-function Dispatch({ delivery, draft, displayedReplies, defaultOpen, onOpenRouting }) {
+function Dispatch({ delivery, draft, displayedReplies, beforeImages, defaultOpen, onOpenRouting }) {
   const cache = useQueryClient();
   const [expanded, setExpanded] = useState(null);
   const [sharing, setSharing] = useState({ images: true, react: true });
@@ -208,7 +235,7 @@ function Dispatch({ delivery, draft, displayedReplies, defaultOpen, onOpenRoutin
               {task.lastError && <p role="alert">{task.lastError}</p>}
             </>
           )}
-          <DeliveryArtifacts artifacts={artifacts} />
+          <BeforeAfterCompare beforeImages={beforeImages} artifacts={artifacts} />
           <DeliveryReplies
             replies={replies}
             displayedReplies={displayedReplies}
@@ -323,28 +350,6 @@ function Dispatch({ delivery, draft, displayedReplies, defaultOpen, onOpenRoutin
         </div>
       )}
     </section>
-  );
-}
-
-function DeliveryArtifacts({ artifacts }) {
-  if (!artifacts?.length) return null;
-  return (
-    <div className="dispatch-artifacts" aria-label="Agent 验证截图">
-      <strong>Agent 验证截图（{artifacts.length}）</strong>
-      <div className="dispatch-artifact-grid">
-        {artifacts.map((item) => (
-          <figure key={`${item.round}:${item.hash}`} className="dispatch-artifact-card">
-            <a href={item.url} target="_blank" rel="noreferrer" title={`查看原图：${item.name}`}>
-              <img src={item.url} alt={item.caption || item.name} loading="lazy" />
-            </a>
-            <figcaption>
-              <span>第 {item.round} 轮 · {item.caption || item.name}</span>
-              {item.feedbackId && <code>#{item.feedbackId}</code>}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
   );
 }
 

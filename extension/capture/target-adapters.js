@@ -109,10 +109,148 @@
     }
   }
 
+  class VueComponentAdapter {
+    id = "vue-component";
+
+    #findVueInstance(element) {
+      let cursor = element;
+      while (cursor) {
+        if (cursor.__vueParentComponent) return { version: 3, instance: cursor.__vueParentComponent, hostElement: cursor };
+        if (cursor.__vue__) return { version: 2, instance: cursor.__vue__, hostElement: cursor };
+        cursor = cursor.parentElement || cursor.getRootNode?.()?.host || null;
+      }
+      return null;
+    }
+
+    supports(element) {
+      return Boolean(element && this.#findVueInstance(element));
+    }
+
+    hitTest({ element }) {
+      const found = this.#findVueInstance(element);
+      return found ? { element, ...found } : null;
+    }
+
+    describe({ element, version, instance }, { url = globalThis.location?.href || "", includeDiagnostic = false } = {}) {
+      const rect = element.getBoundingClientRect?.() ?? { x: 0, y: 0, width: 0, height: 0 };
+      const viewportRect = {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      };
+      const hierarchyPath = [];
+      let sourceLocation = null;
+      let cur = instance;
+      let depth = 0;
+      while (cur && depth < 24) {
+        const type = version === 3 ? cur.type : cur.$options;
+        const name = type?.name || type?.__name || type?._componentTag || null;
+        const file = type?.__file || null;
+        if (!sourceLocation && file) sourceLocation = String(file);
+        if (name) hierarchyPath.unshift(String(name));
+        cur = version === 3 ? cur.parent : cur.$parent;
+        depth++;
+      }
+      const label = hierarchyPath.at(-1) || "VueComponent";
+      const rawProps = version === 3 ? instance.props : instance.$props;
+      const safeProps = includeDiagnostic && rawProps && typeof rawProps === "object"
+        ? Object.fromEntries(Object.entries(rawProps).slice(0, 12).map(([k, v]) => [
+          k,
+          typeof v === "string" || typeof v === "number" || typeof v === "boolean" || v === null ? v : `[${typeof v}]`,
+        ]))
+        : undefined;
+      return {
+        schemaVersion: 1,
+        adapter: this.id,
+        kind: "vue-component",
+        url,
+        locators: [
+          ...(sourceLocation ? [{ strategy: "vue-file", value: sourceLocation }] : []),
+          { strategy: "vue-component", value: hierarchyPath.join(" > ") || label },
+        ],
+        geometry: { viewportRect },
+        semantic: {
+          label,
+          tagOrType: `Vue${version}:${label}`,
+          ...(hierarchyPath.length ? { hierarchyPath } : {}),
+          ...(sourceLocation ? { sourceLocation } : {}),
+        },
+        ...(safeProps ? { diagnostic: { vueVersion: version, props: safeProps } } : {}),
+      };
+    }
+  }
+
+  class WebComponentAdapter {
+    id = "web-component";
+
+    #shadowHostChain(element) {
+      const chain = [];
+      let cursor = element;
+      while (cursor) {
+        const tag = String(cursor.tagName || "").toLowerCase();
+        if (tag.includes("-")) chain.unshift(tag);
+        const root = cursor.getRootNode?.();
+        if (root && root.host) {
+          cursor = root.host;
+        } else {
+          break;
+        }
+      }
+      return chain;
+    }
+
+    supports(element) {
+      if (!element) return false;
+      const tag = String(element.tagName || "").toLowerCase();
+      if (tag.includes("-")) return true;
+      const root = element.getRootNode?.();
+      return Boolean(root && root.host);
+    }
+
+    hitTest({ element }) {
+      const chain = this.#shadowHostChain(element);
+      return chain.length ? { element, chain } : null;
+    }
+
+    describe({ element, chain }, { url = globalThis.location?.href || "" } = {}) {
+      const rect = element.getBoundingClientRect?.() ?? { x: 0, y: 0, width: 0, height: 0 };
+      const tag = String(element.tagName || "").toLowerCase();
+      const slot = element.getAttribute?.("slot") || null;
+      const label = chain.at(-1) || tag;
+      return {
+        schemaVersion: 1,
+        adapter: this.id,
+        kind: "web-component",
+        url,
+        locators: [{ strategy: "shadow-host-path", value: `${chain.join(" >>> ")}${tag && tag !== label ? ` >>> ${tag}` : ""}` }],
+        geometry: {
+          viewportRect: {
+            x: Math.round(rect.x),
+            y: Math.round(rect.y),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          },
+        },
+        semantic: {
+          label,
+          tagOrType: tag.toUpperCase(),
+          hierarchyPath: chain,
+          ...(slot ? { slot } : {}),
+        },
+      };
+    }
+  }
+
   class TargetAdapterRegistry {
     #adapters = [];
 
-    constructor(adapters = [new CanvasSceneAdapter(), new CrossOriginFrameAdapter()]) {
+    constructor(adapters = [
+      new CanvasSceneAdapter(),
+      new CrossOriginFrameAdapter(),
+      new VueComponentAdapter(),
+      new WebComponentAdapter(),
+    ]) {
       this.#adapters = [...adapters];
     }
 
@@ -198,6 +336,8 @@
   globalThis.AnnotationTargetAdapters = Object.freeze({
     CanvasSceneAdapter,
     CrossOriginFrameAdapter,
+    VueComponentAdapter,
+    WebComponentAdapter,
     TargetAdapterRegistry,
     RuntimeEvidenceCollector,
     defaultRegistry,

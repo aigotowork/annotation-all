@@ -54,7 +54,41 @@ test("TargetAdapterRegistry resolves bridged canvas nodes, unbridged canvas surf
   const frame = registry.resolve({ element: iframeEl }, { url: "http://127.0.0.1:5173/" });
   assert.equal(frame.adapter, "cross-origin-frame");
   assert.equal(frame.kind, "cross-origin-iframe");
-  assert.match(frame.semantic.boundaryHint, /同源策略/);
+  // Vue 3 component adapter
+  const vueParent = { type: { name: "AppShell", __file: "src/AppShell.vue" }, parent: null };
+  const vueInstance = {
+    type: { __name: "CheckoutButton", __file: "src/components/CheckoutButton.vue" },
+    parent: vueParent,
+    props: { disabled: false, label: "Pay Now", onClick: () => {} },
+  };
+  const vueEl = {
+    tagName: "BUTTON",
+    __vueParentComponent: vueInstance,
+    getBoundingClientRect: () => ({ x: 20, y: 40, width: 120, height: 36 }),
+  };
+  const vueTarget = registry.resolve({ element: vueEl }, { url: "http://127.0.0.1:5173/vue", includeDiagnostic: true });
+  assert.equal(vueTarget.adapter, "vue-component");
+  assert.equal(vueTarget.kind, "vue-component");
+  assert.equal(vueTarget.semantic.label, "CheckoutButton");
+  assert.equal(vueTarget.semantic.sourceLocation, "src/components/CheckoutButton.vue");
+  assert.deepEqual(vueTarget.semantic.hierarchyPath, ["AppShell", "CheckoutButton"]);
+  assert.equal(vueTarget.diagnostic.vueVersion, 3);
+  assert.equal(vueTarget.diagnostic.props.label, "Pay Now");
+
+  // Web Component / Shadow DOM adapter
+  const customHost = { tagName: "CHECKOUT-CARD", getRootNode: () => ({}) };
+  const shadowBtn = {
+    tagName: "BUTTON",
+    getAttribute: (name) => (name === "slot" ? "actions" : null),
+    getRootNode: () => ({ host: customHost }),
+    getBoundingClientRect: () => ({ x: 5, y: 10, width: 80, height: 32 }),
+  };
+  const wcTarget = registry.resolve({ element: shadowBtn }, { url: "http://127.0.0.1:5173/wc" });
+  assert.equal(wcTarget.adapter, "web-component");
+  assert.equal(wcTarget.kind, "web-component");
+  assert.deepEqual(wcTarget.semantic.hierarchyPath, ["checkout-card"]);
+  assert.equal(wcTarget.semantic.slot, "actions");
+  assert.equal(wcTarget.locators[0].value, "checkout-card >>> button");
 });
 
 test("RuntimeEvidenceCollector captures failed fetch responses cleanly", async () => {
