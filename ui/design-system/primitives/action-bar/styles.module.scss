@@ -30,6 +30,42 @@
   flex-shrink: 0;
 }
 
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ba-space-2);
+  height: var(--ba-control-h-md);
+  padding: 0 var(--ba-space-4);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-pill);
+  background: var(--ba-surface-subtle);
+  color: var(--ba-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--ba-duration-fast) ease,
+    border-color var(--ba-duration-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--ba-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ba-border-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
 .primaryButton {
   display: inline-flex;
   align-items: center;

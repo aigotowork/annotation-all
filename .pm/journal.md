@@ -119,6 +119,18 @@
 - `npm run storybook:test`：**23 files, 130/130 pass**
 - `npm run test:browser`：**10/10 pass**（25.5s）
 
+## 2026-12-18 · Round 9：真实端到端全场景走查、视觉缺陷根治与远端发布
+
+### 走查发现与根因修复
+- 搭建真实局域网（`192.168.10.4`）端到端走查，覆盖 Vue 3 / Web Component 采集、SSE 零刷新推送、外部 Agent CLI 全闭环（`submit`/`pull`/`progress`/`artifact`/`report`）、Before/After 滑块与并排对比、逐条验收、效能看板、批量清理弹窗与 `doctor`/`backup`/`gc`。
+- 真实视觉走查捕获并根治 4 处单测未覆盖的体验缺陷：
+  1. `AdaptiveActionBar` 支持纯文本 `inline` 按钮（`secondaryButton`），修复 `DialogShell` 确认弹窗动作被折叠到 `...` 菜单的问题。
+  2. `WorkspaceLayout` 修复空读区渲染条件（`reading ? children : <Empty>`）。
+  3. `.compare-frame` 改为 `width: fit-content; margin: 0 auto`，消除滑块对比器两侧白边。
+  4. `extension/library/index.html` 补充内联 SVG favicon，消除 `/favicon.ico` 404 报错。
+- 实验报告落盘 `.pm/experiments/2026-12-18-real-e2e-visual-walkthrough.md`。
+
+
 
 
 

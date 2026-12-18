@@ -82,6 +82,7 @@ export const AdaptiveActionBar = ({
 
   const controlSize = density === "compact" ? "sm" : "md";
   const hasLeading = Boolean(leadingSlot || leadingDangerAction);
+  const isTextOnly = (action: ActionDescriptor) => !action.icon && !action.monogram;
 
   return (
     <div
@@ -116,24 +117,37 @@ export const AdaptiveActionBar = ({
       )}
 
       <div className={styles.trailing}>
-        {partitioned.inline.map((action) => (
-          <IconButton
-            key={action.id}
-            label={action.label}
-            aria-label={action.ariaLabel ?? action.label}
-            tooltip={action.tooltip ?? action.label}
-            icon={action.icon}
-            monogram={action.monogram}
-            tone={action.tone ?? "secondary"}
-            size={controlSize}
-            shape="circle"
-            disabled={action.disabled}
-            loading={action.loading}
-            active={action.active}
-            requireTrusted={action.requireTrusted}
-            onClick={(event) => invokeAction(action, event)}
-          />
-        ))}
+        {partitioned.inline.map((action) =>
+          isTextOnly(action) ? (
+            <button
+              key={action.id}
+              type="button"
+              disabled={action.disabled || action.loading}
+              aria-label={action.ariaLabel ?? action.label}
+              className={styles.secondaryButton}
+              onClick={(event) => invokeAction(action, event)}
+            >
+              <span>{action.label}</span>
+            </button>
+          ) : (
+            <IconButton
+              key={action.id}
+              label={action.label}
+              aria-label={action.ariaLabel ?? action.label}
+              tooltip={action.tooltip ?? action.label}
+              icon={action.icon}
+              monogram={action.monogram}
+              tone={action.tone ?? "secondary"}
+              size={controlSize}
+              shape="circle"
+              disabled={action.disabled}
+              loading={action.loading}
+              active={action.active}
+              requireTrusted={action.requireTrusted}
+              onClick={(event) => invokeAction(action, event)}
+            />
+          ),
+        )}
 
         {hasOverflow && (
           <div className={styles.overflowWrap}>

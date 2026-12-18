@@ -85,7 +85,7 @@ export function WorkspaceLayout({
               </Action>
             )}
             <div className="reader" ref={reader}>
-              {children || (
+              {reading ? children : (
                 <div className="reader-empty">
                   <Inbox size={38} />
                   <h2>尚未选择反馈</h2>

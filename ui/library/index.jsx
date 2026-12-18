@@ -463,8 +463,8 @@ function LibraryPage({ workspace, isExtension, hostElement }) {
           width="sm"
           onClose={() => setConfirmDialog(null)}
           actions={[
-            { id: "cancel", label: "取消", tone: "secondary", onSelect: () => setConfirmDialog(null) },
-            { id: "confirm", label: confirmDialog.confirmLabel, tone: "danger", onSelect: confirmDialog.onConfirm },
+            { id: "cancel", label: "取消", tone: "secondary", priority: "inline", onSelect: () => setConfirmDialog(null) },
+            { id: "confirm", label: confirmDialog.confirmLabel, tone: "danger", priority: "primary", onSelect: confirmDialog.onConfirm },
           ]}
         >
           <p style={{ margin: 0 }}>{confirmDialog.detail}</p>
